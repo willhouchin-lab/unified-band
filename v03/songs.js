@@ -17,6 +17,7 @@ function requirements(es){return {pitches:[...new Set(es.filter(e=>e.degree!==nu
 function missing(es,p){p=S.normalize(p);const req=requirements(es);return {pitches:req.pitches.filter(d=>!S.pitches(p.pitches).includes(d)),rhythms:req.rhythms.filter(t=>!S.rhythms(p.rhythms).includes(t))};}
 function ready(es,p){const m=missing(es,p);return !m.pitches.length&&!m.rhythms.length;}
 function query(search,key){try{return new URLSearchParams(search).get(key)||'';}catch{return '';}}
-function link(path,p,song,part='all',tempo=p.tempo){return S.link(path,{...p,tempo})+'&song='+encodeURIComponent(song.id)+'&part='+encodeURIComponent(section(song,part).id);}
-return {catalogue,get,sections,section,events,requirements,missing,ready,query,link};
+function songTempo(search,fallback){const v=Number(query(search,'songTempo'));return Number.isInteger(v)&&v>=50&&v<=120&&v%5===0?v:Number(fallback);}
+function link(path,p,song,part='all',tempo=p.tempo){return S.link(path,p)+'&songTempo='+encodeURIComponent(tempo)+'&song='+encodeURIComponent(song.id)+'&part='+encodeURIComponent(section(song,part).id);}
+return {catalogue,get,sections,section,events,requirements,missing,ready,query,songTempo,link};
 })();if(typeof module!=='undefined')module.exports=UBSongs;
