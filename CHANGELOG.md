@@ -1,3 +1,8 @@
+# v0.6.1 — student five-line staff and independent pitch toggles
+- Educator requested removal of reduced-staff option and independent Do/Re/Mi/Fa/Sol selection. Student notation always uses five lines, including rhythm-only student notation. Teacher-review pages remain unchanged. Default Do/Re/Mi, keep at least one pitch selected; legacy level preferences migrate to their original pitch sets.
+- Exact selected pitch sets control Note Detective, all Fingering Match modes and generated melodies; Rhythm Lab remains independent of pitch. Melody ends on lowest selected degree if Do is not selected. Preserve colors, tuning and fingerings.
+- Passed 219,317 preference, quiz and melody assertions, plus 434 simulated page checks across all 31 nonempty subsets in five student views. Real browser/Chromebook review pending.
+
 # v0.6 — student platform preview
 - Separate student homepage at v03/student.html and four linked student views. Device-local, validated preferences and link-based fallback; no student identifiers, accounts or saved scores. Shared navigation, consistent cards, large controls, optional learning supports and mode selection.
 - Generate student Note Detective, Fingering Match and Rhythm Lab views from review activity sources using node v03/build-student.js; preserve all original review pages. Play Your Instrument uses approved Bravura and calibrated samples, optional chart-derived fingering reference and generated four-measure melodies constrained by pitch and rhythm preferences.
