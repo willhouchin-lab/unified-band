@@ -12,3 +12,6 @@ Open `v03/student.html` on the hosted website. Choose instrument, notes and prac
 
 ## Space Adventure v0.7
 Open `v03/space-adventure.html` through the student homepage. Practice a generated melody in the Crystal Moon-inspired world, or repeat it in three increasing-tempo rounds. Timing and note choices follow student preferences. Original SVG scene and synthesized percussion are prototype assets. Run `node v03/adventure.test.js` for timing invariants. Browser/device and educator review required.
+
+## Student UX v0.8
+Student landing, emoji instrument selection, session-only nickname, collapsible settings and mode cards. Expanded exact rhythmic selections support half notes and half rests in student activities. Run node v03/rhythm-expanded.test.js in addition to student/adventure/notation tests. Existing educator review remains available. See UI_UX_STANDARDS.md for decisions and audio candidates.
