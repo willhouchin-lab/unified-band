@@ -15,7 +15,10 @@ function verify(UB,UBFingering,NoteDetective){
  ok(!UBFingering.matches('Trumpet',0,UBFingering.blank('Trumpet')),'partial selection required');
  ok(!UBFingering.model('Trumpet',0).upper&&UBFingering.model('Trumpet',4).upper,'trumpet partial cue');
  ok(UBFingering.model('Violin',0).string===2&&UBFingering.model('Violin',4).string===3,'retuned strings');
- ok(UBFingering.levels('Flute').join(',')==='1,2','unverified flute Sol excluded');
+ ok(UBFingering.levels('Flute').join(',')==='1,2,3','flute Sol enabled');
+ ok(UBFingering.model('Flute',4).pressed.join(',')==='1,2,3,4,P,T','educator-confirmed flute Sol keys');
+ ok(!UBFingering.matches('Flute',4,{kind:'flute',pressed:['T','2','3','4','P'],upper:false}),'reject former flute Sol fingering');
+ ok(UB.pitch(4,'Flute').playbackMidi===77,'flute Sol pitch unchanged');
  ok(UB.pitch(4,'Trumpet').color==='#00805E','approved Sol');
  return n;
 }
