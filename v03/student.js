@@ -8,6 +8,8 @@ function save(storage,p){try{if(!storage)return false;storage.setItem(key,JSON.s
 function storage(){try{return window.localStorage}catch{return null}}
 function link(path,p){return path+'?'+Object.entries(normalize(p)).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(typeof v==='boolean'?(v?'1':'0'):v)).join('&');}
 function apply(p,map){for(const [id,k] of Object.entries(map)){const el=document.getElementById(id);if(!el)throw Error('Missing setting '+id);if(typeof p[k]==='boolean')el.checked=p[k];else el.value=p[k];}}
+function displayName(){try{return (window.sessionStorage.getItem('ub-display-name')||'').slice(0,40);}catch{return '';}}
+function setDisplayName(s){try{window.sessionStorage.setItem('ub-display-name',String(s).trim().slice(0,40));return true;}catch{return false;}}
 function attach(p,title){document.getElementById('studentHome').href=link('student.html',p);document.getElementById('studentSupports').href=link('student.html',p)+'#supports';document.getElementById('studentContext').textContent=p.instrument+' · '+pitches(p.pitches).map(d=>names[d]).join(' · ');document.title=title+' | Unified Band';}
 function toggle(p,d){if(!Number.isInteger(d)||d<0||d>4)return p;const ds=pitches(normalize(p).pitches);if(ds.includes(d)&&ds.length===1)return p;return normalize({...p,pitches:ds.includes(d)?ds.filter(x=>x!==d):[...ds,d]});}
 function pick(ds,prev=-1,rng=Math.random){const a=ds.filter(d=>d!==prev);const opts=a.length?a:ds;return opts[Math.floor(rng()*opts.length)];}
@@ -17,5 +19,5 @@ function answer(s,d){return s.degrees.includes(d)?mark(s,d===s.degree):s;}
 function advance(s,rng=Math.random){if(!s.solved||s.done)return s;if(s.completed===s.total)return {...s,done:true};return {...s,degree:pick(s.degrees,s.degree,rng),attempts:0,solved:false,feedback:''};}
 function choices(ds,rng=Math.random){const a=[...ds];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function melody(p,measures=4,rng=Math.random){p=normalize(p);const ds=pitches(p.pitches),ev=[];let prev=ds[0];for(let b=0;b<measures*4;b++){let r=rng(),type=r<.19&&p.rhythm==='2'?'rest':r<.49?'pair':'quarter';if(b===0||b===measures*4-1)type='quarter';let count=type==='pair'?2:1;for(let j=0;j<count;j++){let d=null;if(type!=='rest'){const near=ds.filter(x=>Math.abs(x-prev)<=2),pool=near.filter(x=>x!==prev).length?near:ds;d=b===measures*4-1?ds[0]:pick(pool,prev,rng);prev=d;}ev.push({beat:b+j/count,duration:1/count,degree:d,type});}}return ev;}
-return {defaults,values,names,pitches,normalize,read,save,storage,link,apply,attach,toggle,start,mark,answer,advance,choices,melody};
+return {defaults,values,names,displayName,setDisplayName,pitches,normalize,read,save,storage,link,apply,attach,toggle,start,mark,answer,advance,choices,melody};
 })();if(typeof module!=='undefined')module.exports=UBStudent;
