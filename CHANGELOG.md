@@ -1,3 +1,8 @@
+# Proposed v0.4 — Fingering Match teacher-review prototype
+- Add three chart-derived practice modes with optional color, solfège, reduced/full staff, calibrated sample playback, untimed sessions, retries and first-attempt summary.
+- Distinguish trumpet Do/Sol by partial; require explicit partial selection in builder. Defer flute Sol until chart review. Preserve existing games and musical engine.
+- Add 34,291 fingering/model assertions across 1,100 simulated sessions. Browser/device and chart fidelity review pending.
+
 # v0.3.3 — restore intended sounding register
 - Based on educator listening feedback, remove the redundant v0.3.1 octave-down offset while preserving the measured v0.3.2 sample roots. All playback modes now use nominal concert pitch. Trumpet/sax Do Bb3; flute/violin Do Bb4. No notation, fingering or palette changes.
 - Update register tests and cache-bust audio/engine/sample requests. Educator approved v0.3.3 playback on December 2, 2026. Preserve as baseline; Chromebook and comprehensive accessibility validation remain outstanding.
