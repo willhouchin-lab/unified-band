@@ -24,3 +24,5 @@ Virtuosity Drums: CC0 (https://versilian-studios.com/virtuosity-drums/), sfzinst
 
 ## v0.8.2 original electronic percussion
 Generated in-repository by generate-electronic-kit.js: 22.05 kHz mono PCM16 WAV, deterministic original synthesis with downward kick sweep, short envelope and upper harmonics, noise/tone snare, two metallic/noise hats. No third-party audio or actual Roland TR-808 samples used. Kick duration 180 ms; measured final-quarter energy approximately 0.12% of total. Peak targets 0.17 kick (accent multiplier 1.16), 0.16 snare, 0.065 hat; these are provisional mix settings. Existing Virtuosity bank remains unchanged. Educator approved Iowa MF trumpet tone; retain it. Listening and device review of electronic kit pending.
+
+v0.8.3: educator requested electronic kit only in Space Adventure. Virtuosity remains in repository but is not loaded by the student activity. Iowa trumpet remains approved and unchanged.

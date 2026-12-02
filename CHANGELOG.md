@@ -1,3 +1,6 @@
+# v0.8.3 — simplify drum backing
+- Remove drum kit selection per educator direction. Electronic kit only, with existing on/off control; retain unused acoustic assets in repository. No changes to samples, melody, timing or other controls. Inline script syntax and selector removal validated; device playback pending.
+
 # v0.8.2 — short-decay electronic drum kit
 - Educator approves Iowa MF trumpet tone; preserve bank and calibrated pitch register. Educator found acoustic kick too boomy. Space Adventure defaults to an original 808-inspired electronic kit with a 180 ms kick, crisp snare and alternating closed hats. Moderate playback gains; retain Virtuosity acoustic kit via two buttons and backing-off control. Rhythm schedule and melody unchanged. Original generated WAVs, no Roland or other third-party samples.
 - 7,653 renderer/mock-audio regressions, 26 reproducibility/waveform checks, 9 simulated kit-selection/scheduling checks passed. Actual listening, browser deployment and Chromebook review pending.
