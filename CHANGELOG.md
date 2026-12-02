@@ -1,3 +1,8 @@
+# v0.5 — Rhythm Lab review prototype
+- Add Rhythm Detective, Echo and Builder using a single four-beat event timeline, Bravura rhythm glyphs, Ta, Ta-di and quarter rests. Optional syllable labels, beat guides, adjustable tempo, touch/Space input and retryable echo scoring. No changes to prior activities or approved musical engine.
+- Passed 4,262 rhythm-model checks and 1,216 simulated page-control checks across 48 interface sessions. Real browser/audio latency and Chromebook review pending.
+- Educator confirmed Fingering Match v0.4.1 works; preserve this baseline.
+
 # v0.4.1 — flute Sol fingering correction
 - Educator confirmed first finger down on flute Sol (F5). Correct shared profile to T, 1, 2, 3, 4, P and enable Do–Sol in all three Fingering Match modes. Preserve pitch, audio, palette and all other fingerings.
 - 37,420 fingering assertions across 1,200 simulated sessions; shared pitch tests and inline syntax checks passed. Device review pending.
