@@ -14,3 +14,6 @@ Spectral analysis of the actual delivered PCM data found all six wind clips one 
 
 ## v0.3.3 target register correction
 Educator reported v0.3.2 sounded one octave too low. The shared engine no longer applies the additional v0.3.1 -12 semitone offset. The measured roots and audio bytes are unchanged. The new target equals nominal sounding MIDI pitch; listening confirmation pending.
+
+## v0.8 prospective audio replacements (not imported)
+FreePats synthesizer percussion CC0 SF2 and Virtuosity Drums CC0 acoustic SFZ are candidates. University of Iowa trumpet recordings at mf/ff have source permission for use in any projects without restrictions (not labeled CC0); alternate VSCO CE loud sustain layers are CC0. Keep current samples until audition, licensing and root validation. Half notes can exceed finite pitch-shifted sample length at slower tempos; looped sustains are a follow-up audio improvement.
