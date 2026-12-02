@@ -1,0 +1,43 @@
+/* Unified Band Bravura renderer. Requires engine.js and Bravura metrics. */
+const UBNotation=(()=>{
+ const glyphs={noteheadBlack:0xe0a4,restQuarter:0xe4e5,gClef:0xe050,accidentalFlat:0xe260,accidentalNatural:0xe261,accidentalSharp:0xe262,timeSig4:0xe084,flag8thUp:0xe240,flag8thDown:0xe241};
+ const space=22,step=space/2,rowH=236,W=830,ink='#1a2b38',M=UBBravuraMetrics,defs=M.engravingDefaults;
+ const line=(x,y,x2,y2,w=space*defs.staffLineThickness,fill=ink)=>'<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+fill+'" stroke-width="'+w+'"/>';
+ function glyph(name,x,y,fill=ink,center=false){const box=M.glyphBBoxes[name];if(center&&box)x-=(box.bBoxNE[0]+box.bBoxSW[0])*space/2;return '<text class="music-glyph" x="'+x+'" y="'+y+'" fill="'+fill+'" font-family="UBBravura" font-size="'+(space*4)+'" aria-hidden="true">&#'+glyphs[name]+';</text>';}
+ const text=(x,y,s,sz=13,fill=ink)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="'+sz+'" fill="'+fill+'">'+s+'</text>';
+ function contrast(c){let a=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]>.179?'#111':'#fff';}
+ function fixture(level){const patterns=[0,[1,2],null,2,1,[2,1],0,null,2,[3,4],3,2,1,[2,1],0,0],max=level+1;return patterns.flatMap((v,i)=>Array.isArray(v)?v.map((d,j)=>({beat:i+j*.5,duration:.5,degree:Math.min(d,max),type:'pair'})):[{beat:i,duration:1,degree:v===null?null:Math.min(v,max),type:v===null?'rest':'quarter'}]);}
+ function layout(config){let trad=config.staff==='traditional',reduced=config.staff==='reduced';return {trad,reduced,low:reduced?2:0,high:reduced?(config.level===3?6:4):8,position:p=>trad?p.letter-30:p.staff};}
+ function render(events,c,legacy=false){
+  const L=layout(c),i=UB.instr[c.instrument],rows=Math.ceil(Math.max(...events.map(e=>e.beat+e.duration))/8);let s='';
+  for(let row=0;row<rows;row++){let origin=row*rowH,base=origin+158,y=d=>base-d*step,firstX=170,bw=76,barX=[18,firstX+28+3.75*bw,W-18];
+   for(let d=L.low;d<=L.high;d+=2)s+=line(18,y(d),W-18,y(d),legacy?1.4:space*defs.staffLineThickness);
+   for(let k=0;k<3;k++)s+=line(barX[k],y(L.high),barX[k],y(L.low),space*defs.thinBarlineThickness);
+   s+=text(31,origin+17,1+row*2,12,'#627585')+text(barX[1]+12,origin+17,2+row*2,12,'#627585');
+   if(L.trad){if(legacy){s+='<text x="26" y="'+(y(2)+10)+'" font-size="58" fill="'+ink+'">𝄞</text>';if(i.key===-2)s+=text(92,y(4)+6,'♭',30)+text(112,y(7)+6,'♭',30);if(i.key===1)s+=text(92,y(8)+6,'♯',30);}else{s+=glyph('gClef',27,y(2));if(i.key===-2)s+=glyph('accidentalFlat',91,y(4))+glyph('accidentalFlat',113,y(7));if(i.key===1)s+=glyph('accidentalSharp',91,y(8));}}
+   if(row===0&&!L.reduced){const x=L.trad?158:55;if(legacy)s+=text(x,y(6)+7,'4',20)+text(x,y(2)+7,'4',20);else s+=glyph('timeSig4',x,y(6),ink,true)+glyph('timeSig4',x,y(2),ink,true);}
+   const items=events.map((e,k)=>({e,k})).filter(({e})=>e.beat>=row*8&&e.beat<(row+1)*8).map(({e,k})=>{const p=e.degree===null?null:UB.pitch(e.degree,c.instrument);return {e,k,p,d:p?L.position(p):(L.low+L.high)/2,x:firstX+28+(e.beat-row*8)*bw};});
+   const coords=new Map();
+   for(const a of items){const {e,k,p,d,x}=a,yy=y(d);s+='<rect class="active-note" data-event="'+k+'" x="'+(x-22)+'" y="'+(origin+24)+'" width="44" height="184" rx="9" fill="#cbe9f6" opacity="0"/>';if(!p){s+=legacy?'<path d="M'+(x-3)+' '+(yy-23)+' l9 12 -7 9 7 10 q-14 -5 -7 9 q-12 -7 -2 -13 l-8 -10 7 -8 z" fill="'+ink+'"/>':glyph('restQuarter',x,yy,ink,true);continue;}
+    const c0=c.color?p.color:ink,rx=c.labels?17:space*1.18/2,ry=c.labels?11:space/2,up=d<(L.low+L.high)/2;
+    const ledgerHalf=rx+space*defs.legerLineExtension;
+    for(let j=L.low-2;j>=d;j-=2)s+=line(x-ledgerHalf,y(j),x+ledgerHalf,y(j),space*defs.legerLineThickness);
+    for(let j=L.high+2;j<=d;j+=2)s+=line(x-ledgerHalf,y(j),x+ledgerHalf,y(j),space*defs.legerLineThickness);
+    if(legacy||c.labels)s+='<ellipse cx="'+x+'" cy="'+yy+'" rx="'+(legacy&&!c.labels?11:rx)+'" ry="'+(legacy&&!c.labels?8:ry)+'" fill="'+c0+'" stroke="'+ink+'" stroke-width="1"/>';else s+=glyph('noteheadBlack',x,yy,c0,true);
+    if(c.labels)s+=text(x,yy+3.6,p.solfege,10.5,contrast(c0));
+    const stemX=dir=>x+(dir?1:-1)*(legacy?(c.labels?16:10):(rx-space*defs.stemThickness/2));
+    const stemY=dir=>yy+(legacy||c.labels?0:(dir?-1:1)*space*.168);
+    coords.set(k,{...a,yy,up,stemX,stemY});
+   }
+   for(const a of coords.values()){const {e,k,up,stemX,stemY,d}=a,sw=legacy?2:space*defs.stemThickness;
+    if(e.type==='pair'&&e.beat%1===0&&coords.has(k+1)){const z=coords.get(k+1),mid=(L.low+L.high)/2,dir=legacy?true:Math.abs(d-mid)>=Math.abs(z.d-mid)?d<mid:z.d<mid;let ax=stemX(dir),bx=z.stemX(dir),ay=stemY(dir),by=z.stemY(dir),h=3.15*space,dy=legacy?0:Math.max(-step/2,Math.min(step/2,(by-ay)*.35)),top=dir?Math.min(ay,by-dy)-h:Math.max(ay,by-dy)+h;
+      s+=line(ax,ay,ax,top,sw)+line(bx,by,bx,top+dy,sw)+line(ax-sw/2,top,bx+sw/2,top+dy,legacy?5:space*defs.beamThickness);
+    }else if(e.type==='pair'&&e.beat%1!==0&&coords.has(k-1))continue;
+    else{let dir=legacy?true:up,x=stemX(dir),yy=stemY(dir),end=yy+(dir?-1:1)*space*3.1;s+=line(x,yy,x,end,sw);if(e.duration===.5)s+=glyph(dir?'flag8thUp':'flag8thDown',x,end);}
+   }
+  }
+  return '<svg viewBox="0 0 '+W+' '+rows*rowH+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(legacy?'Legacy-style':'Bravura')+' notation, four measures">'+s+'</svg>';
+ }
+ return {fixture,layout,render,glyphs,space};
+})();
+if(typeof module!=='undefined')module.exports=UBNotation;

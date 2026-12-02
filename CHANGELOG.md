@@ -1,3 +1,11 @@
+# Proposed v0.3 — separate Notation & Audio Lab
+- Added v03/index.html as a separate review application with shared Bravura renderer, responsive two-measure systems, independent notation supports and a legacy-style comparison.
+- Added official Bravura v1.482 (verified font version) with OFL license and matching compact engraving metadata.
+- Added ten CC0 source recordings across trumpet, flute, alto saxophone, solo violin and piano, with source paths and blob SHAs, on-demand bank loading and sample-based playback. Wind/string clips trimmed and level-scaled; two piano FLACs remain original.
+- Added fixed comparison fixture, generated exercises, count-in, playback highlighting, reference pitches, written/sounding/fingering text and original/neutral audio comparison.
+- Passed 1,737 renderer and mocked-audio assertions; all ten asset headers verified and eight WAV roots checked with coarse autocorrelation. Actual browser decoding, audible listening, long-note loops, complete sample coverage, true perceived loudness and device testing pending.
+- No changes to original Music Lab or Note Detective; no new student data collection. Not deployed; review before integration.
+
 # Proposed v0.2 — Note Detective
 - Added separate, untimed visual pitch identification activity with ten-question sessions, neutral answer buttons, retry feedback, and independent staff/color/label settings.
 - Added session-model tests. Browser and classroom validation pending. Music Lab unchanged.
