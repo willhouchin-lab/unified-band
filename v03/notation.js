@@ -8,15 +8,22 @@ const UBNotation=(()=>{
  function contrast(c){let a=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]>.179?'#111':'#fff';}
  function fixture(level){const patterns=[0,[1,2],null,2,1,[2,1],0,null,2,[3,4],3,2,1,[2,1],0,0],max=level+1;return patterns.flatMap((v,i)=>Array.isArray(v)?v.map((d,j)=>({beat:i+j*.5,duration:.5,degree:Math.min(d,max),type:'pair'})):[{beat:i,duration:1,degree:v===null?null:Math.min(v,max),type:v===null?'rest':'quarter'}]);}
  function layout(config){let trad=config.staff==='traditional',reduced=config.staff==='reduced';return {trad,reduced,low:reduced?2:0,high:reduced?(config.level===3?6:4):8,position:p=>trad?p.letter-30:p.staff};}
+ // Equal usable measure widths; reserve space only for symbols actually drawn.
+ function systemSpacing(c,row){const L=layout(c),i=UB.instr[c.instrument],left=18,right=W-18,pad=32;let headerEnd=left,timeX=null;
+  if(L.trad)headerEnd=i.key===-2?138:i.key===1?116:92;
+  if(row===0&&!L.reduced){timeX=L.trad?headerEnd+23:55;headerEnd=timeX+M.glyphBBoxes.timeSig4.bBoxNE[0]*space/2+7;}
+  const measureWidth=(right-headerEnd)/2,barX=[left,headerEnd+measureWidth,right],beatWidth=(measureWidth-2*pad)/3.5;
+  return {barX,headerEnd,timeX,pad,beatWidth,xFor:b=>{const m=Math.floor(b/4);return headerEnd+m*measureWidth+pad+(b-m*4)*beatWidth;}};
+ }
  function render(events,c,legacy=false){
   const L=layout(c),i=UB.instr[c.instrument],rows=Math.ceil(Math.max(...events.map(e=>e.beat+e.duration))/8);let s='';
-  for(let row=0;row<rows;row++){let origin=row*rowH,base=origin+158,y=d=>base-d*step,firstX=170,bw=76,barX=[18,firstX+28+3.75*bw,W-18];
+  for(let row=0;row<rows;row++){let origin=row*rowH,base=origin+158,y=d=>base-d*step,spacing=systemSpacing(c,row),barX=spacing.barX;
    for(let d=L.low;d<=L.high;d+=2)s+=line(18,y(d),W-18,y(d),legacy?1.4:space*defs.staffLineThickness);
    for(let k=0;k<3;k++)s+=line(barX[k],y(L.high),barX[k],y(L.low),space*defs.thinBarlineThickness);
    s+=text(31,origin+17,1+row*2,12,'#627585')+text(barX[1]+12,origin+17,2+row*2,12,'#627585');
    if(L.trad){if(legacy){s+='<text x="26" y="'+(y(2)+10)+'" font-size="58" fill="'+ink+'">𝄞</text>';if(i.key===-2)s+=text(92,y(4)+6,'♭',30)+text(112,y(7)+6,'♭',30);if(i.key===1)s+=text(92,y(8)+6,'♯',30);}else{s+=glyph('gClef',27,y(2));if(i.key===-2)s+=glyph('accidentalFlat',91,y(4))+glyph('accidentalFlat',113,y(7));if(i.key===1)s+=glyph('accidentalSharp',91,y(8));}}
-   if(row===0&&!L.reduced){const x=L.trad?158:55;if(legacy)s+=text(x,y(6)+7,'4',20)+text(x,y(2)+7,'4',20);else s+=glyph('timeSig4',x,y(6),ink,true)+glyph('timeSig4',x,y(2),ink,true);}
-   const items=events.map((e,k)=>({e,k})).filter(({e})=>e.beat>=row*8&&e.beat<(row+1)*8).map(({e,k})=>{const p=e.degree===null?null:UB.pitch(e.degree,c.instrument);return {e,k,p,d:p?L.position(p):(L.low+L.high)/2,x:firstX+28+(e.beat-row*8)*bw};});
+   if(row===0&&!L.reduced){const x=spacing.timeX;if(legacy)s+=text(x,y(6)+7,'4',20)+text(x,y(2)+7,'4',20);else s+=glyph('timeSig4',x,y(6),ink,true)+glyph('timeSig4',x,y(2),ink,true);}
+   const items=events.map((e,k)=>({e,k})).filter(({e})=>e.beat>=row*8&&e.beat<(row+1)*8).map(({e,k})=>{const p=e.degree===null?null:UB.pitch(e.degree,c.instrument);return {e,k,p,d:p?L.position(p):(L.low+L.high)/2,x:spacing.xFor(e.beat-row*8)};});
    const coords=new Map();
    for(const a of items){const {e,k,p,d,x}=a,yy=y(d);s+='<rect class="active-note" data-event="'+k+'" x="'+(x-22)+'" y="'+(origin+24)+'" width="44" height="184" rx="9" fill="#cbe9f6" opacity="0"/>';if(!p){s+=legacy?'<path d="M'+(x-3)+' '+(yy-23)+' l9 12 -7 9 7 10 q-14 -5 -7 9 q-12 -7 -2 -13 l-8 -10 7 -8 z" fill="'+ink+'"/>':glyph('restQuarter',x,yy,ink,true);continue;}
     const c0=c.color?p.color:ink,rx=c.labels?17:space*1.18/2,ry=c.labels?11:space/2,up=d<(L.low+L.high)/2;
@@ -38,6 +45,6 @@ const UBNotation=(()=>{
   }
   return '<svg viewBox="0 0 '+W+' '+rows*rowH+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(legacy?'Legacy-style':'Bravura')+' notation, four measures">'+s+'</svg>';
  }
- return {fixture,layout,render,glyphs,space};
+ return {fixture,layout,systemSpacing,render,glyphs,space};
 })();
 if(typeof module!=='undefined')module.exports=UBNotation;
