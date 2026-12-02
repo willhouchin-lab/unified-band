@@ -13,3 +13,6 @@ Default instrument-like synthesis; piano-like and pure-tone options. Not real in
 
 ## Approved playback register adjustment — v0.3.1
 Educator requested all wind playback one octave lower than the initial engine. Trumpet and alto saxophone Do play Bb2 (MIDI 46), flute Do plays Bb3 (MIDI 58), violin remains Bb4 (MIDI 70). This is an audio-register adjustment, not a change to written notation, fingerings or physical instrument transposition. All sound modes (including piano and neutral reference) use playbackMidi; the reference UI distinguishes nominal instrument pitch and actual playback pitch. Sample transposition may sound less natural below the recorded range; review with educator.
+
+## v0.3.2 sample calibration
+Wind sample metadata uses measured recorded pitch, not filename-derived pitch. Six wind roots corrected upward by 12 semitones so the existing playbackMidi targets are actually produced. Do not apply an additional octave offset to the pitch engine for this bug. Violin unchanged. Spectral regression checks verify actual sample energy at the calibrated root versus the lower octave.
