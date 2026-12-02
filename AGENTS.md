@@ -15,4 +15,6 @@ Read UI_UX_STANDARDS.md before modifying student interface. v0.8 expands rhythms
 
 Audio v0.8.1: Iowa MF trumpet uses separate assets/trumpet-iowa-mf.json (documented processed mirror); existing trumpet.json remains VSCO. Preserve calibrated playback targets; validate decoded roots before playback and do not claim auditory approval until educator listens. Virtuosity Drums CC0 local sample bank for accompaniment, no pitch shifting. See ASSET_PROVENANCE.md. No external runtime dependencies.
 
-Audio v0.8.2: educator confirmed Iowa MF trumpet sounds fine. Keep it unchanged. Electronic backing is a short-decay original 808-inspired kit, default in Space Adventure; preserve acoustic alternative. Generate asset with node v03/generate-electronic-kit.js > v03/assets/electronic-drums.json. Avoid long sub-bass tails that obscure the practice pulse. No external sound library dependencies.
+Audio v0.8.2: educator confirmed Iowa MF trumpet sounds fine. Keep it unchanged. Electronic backing is a short-decay original 808-inspired kit, sole student-facing kit in Space Adventure; retain unused acoustic assets for future development. Generate asset with node v03/generate-electronic-kit.js > v03/assets/electronic-drums.json. Avoid long sub-bass tails that obscure the practice pulse. No external sound library dependencies.
+
+Audio v0.8.3: educator requested no drum kit selector. Electronic backing only; keep backing on/off. Do not add sound-selection controls unless requested.
