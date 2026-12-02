@@ -1,3 +1,8 @@
+# v0.3.1 — educator review adjustments
+- Sol color changed globally to #00805E, including the legacy Music Lab and Note Detective.
+- Trumpet, flute and alto saxophone playback lowered 12 semitones; violin unchanged. Written notation and fingering profiles unchanged. Reference labels distinguish nominal instrument and playback pitches.
+- Added register and palette regression tests, including all playback modes. Actual audio audition and device deployment validation pending.
+
 # Proposed v0.3 — separate Notation & Audio Lab
 - Added v03/index.html as a separate review application with shared Bravura renderer, responsive two-measure systems, independent notation supports and a legacy-style comparison.
 - Added official Bravura v1.482 (verified font version) with OFL license and matching compact engraving metadata.
