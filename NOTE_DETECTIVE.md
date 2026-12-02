@@ -1,0 +1,3 @@
+# Note Detective development prototype
+
+Open `note-detective.html` from the same directory as `engine.js` and `quiz.js`. It is additive; the existing Music Lab is unchanged. Run `node quiz.test.js` to check session transitions and pitch ranges. Visual identification only; no timer, penalties, audio, automatic scaffold fading or persistent data. Ten questions per session is a provisional design default. Neutral solfège response buttons avoid answer color cues. Color and labels may be toggled independently before a new session. Reduced and full Unified Clef supported. Browser and student testing are required before classroom use.
