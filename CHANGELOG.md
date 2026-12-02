@@ -1,3 +1,8 @@
+# v0.6 — student platform preview
+- Separate student homepage at v03/student.html and four linked student views. Device-local, validated preferences and link-based fallback; no student identifiers, accounts or saved scores. Shared navigation, consistent cards, large controls, optional learning supports and mode selection.
+- Generate student Note Detective, Fingering Match and Rhythm Lab views from review activity sources using node v03/build-student.js; preserve all original review pages. Play Your Instrument uses approved Bravura and calibrated samples, optional chart-derived fingering reference and generated four-measure melodies constrained by pitch and rhythm preferences.
+- Passed 2,308 preference assertions and five mocked page-flow smoke sessions (15 checks). Actual rendering, touch/audio latency and school Chromebook testing pending. Student interface is a review prototype. Teacher-assigned paths and progress storage deferred.
+
 # v0.5 — Rhythm Lab review prototype
 - Add Rhythm Detective, Echo and Builder using a single four-beat event timeline, Bravura rhythm glyphs, Ta, Ta-di and quarter rests. Optional syllable labels, beat guides, adjustable tempo, touch/Space input and retryable echo scoring. No changes to prior activities or approved musical engine.
 - Passed 4,262 rhythm-model checks and 1,216 simulated page-control checks across 48 interface sessions. Real browser/audio latency and Chromebook review pending.

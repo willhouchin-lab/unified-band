@@ -6,3 +6,6 @@ Try instrument selection, pitch level, notation mode, color/labels, rhythm vocab
 Source: engine.js, template.html (replace /*ENGINE*/ with engine.js to rebuild index.html), test.js (run `node test.js`). PROJECT_SPEC.md, MUSIC_STANDARDS.md and CURRICULUM.md are the baseline. Keep the original ZIP and version subsequent changes. No third-party libraries required.
 
 Known limitations: instrument timbres are approximate; no MusicXML, accounts, play-along games, persistent progress, fully engraved traditional notation, full chromatic UI or extended fingering library. Actual Chromebook deployment and audio listening still need review. Automated exercise checks and headless Chromium interaction checks are not equivalent to classroom testing.
+
+## Student platform v0.6 preview
+Open `v03/student.html` on the hosted website. Choose instrument, notes and practice supports; four activity tiles open simplified student versions. Settings are local to the browser and passed in links for storage-blocked devices. No student names or scores are stored. Original review pages remain available. Run `node v03/build-student.js` to regenerate three student views after editing their original source pages; `node v03/student.test.js` checks preference handling. School Chromebook and device review are pending.
