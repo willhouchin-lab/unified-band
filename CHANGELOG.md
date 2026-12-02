@@ -1,3 +1,7 @@
+# v0.4.1 — flute Sol fingering correction
+- Educator confirmed first finger down on flute Sol (F5). Correct shared profile to T, 1, 2, 3, 4, P and enable Do–Sol in all three Fingering Match modes. Preserve pitch, audio, palette and all other fingerings.
+- 37,420 fingering assertions across 1,200 simulated sessions; shared pitch tests and inline syntax checks passed. Device review pending.
+
 # Proposed v0.4 — Fingering Match teacher-review prototype
 - Add three chart-derived practice modes with optional color, solfège, reduced/full staff, calibrated sample playback, untimed sessions, retries and first-attempt summary.
 - Distinguish trumpet Do/Sol by partial; require explicit partial selection in builder. Defer flute Sol until chart review. Preserve existing games and musical engine.
