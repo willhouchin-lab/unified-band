@@ -42,9 +42,11 @@ const UBNotation=(()=>{
     }else if(e.type==='pair'&&e.beat%1!==0&&coords.has(k-1))continue;
     else{let dir=legacy?true:up,x=stemX(dir),yy=stemY(dir),end=yy+(dir?-1:1)*space*3.1;s+=line(x,yy,x,end,sw);if(e.duration===.5)s+=glyph(dir?'flag8thUp':'flag8thDown',x,end);}
    }
+   for(const a of items)if(a.p)s+='<rect data-audition="'+a.k+'" x="'+(a.x-17)+'" y="'+(origin+24)+'" width="34" height="184" fill="transparent" pointer-events="none"/>';
   }
   return '<svg viewBox="0 0 '+W+' '+rows*rowH+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(legacy?'Legacy-style':'Bravura')+' notation, four measures">'+s+'</svg>';
  }
- return {fixture,layout,systemSpacing,render,glyphs,space};
+ function bindAudition(container,events,callback){container.querySelectorAll('[data-audition]').forEach(el=>{const k=+el.dataset.audition,e=events[k];if(!e||e.degree===null)return;el.setAttribute('pointer-events','all');el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label','Hear note '+(k+1));el.classList.add('pitch-audition');el.onclick=()=>callback(e,k);el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();el.onclick();}};});}
+ return {fixture,layout,systemSpacing,render,bindAudition,glyphs,space};
 })();
 if(typeof module!=='undefined')module.exports=UBNotation;
