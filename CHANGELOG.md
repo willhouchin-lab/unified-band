@@ -1,3 +1,6 @@
+# v0.8.1 — Iowa MF trumpet and Virtuosity drumset
+- Add four Iowa non-vibrato mezzo-forte trumpet recordings from documented processed mirror and four CC0 Virtuosity acoustic drum hits. Default sampled trumpet now loads Iowa; previous VSCO bank retained. Space Adventure uses actual drum samples rather than oscillator percussion. Preserve pitch targets, event timeline and count-in. Runtime octave guard checks decoded trumpet samples before playback. Direct original Iowa archive download unavailable; browser decode and educator listening pending. 7,653 renderer/mock-audio checks passed including synthetic octave guard tests.
+
 # v0.8 — student UI/UX and expanded rhythms review
 - Add player landing with tab-only display name and instrument emoji buttons; collapsible notes/rhythms sidebar and practice supports, +/- tempo; no visible student dropdowns. Add illustrated mode choices, direct note audition, trumpet arrow cues, beat-aligned Rhythm Detective and graphical drag/drop Builder with tap fallback.
 - Add independent quarter/paired-eighth/quarter-rest/half-note/half-rest selections to student melodies, Rhythm Lab and Space Adventure. Preserve exact selected pitch/rhythm sets and four-beat bars. Half-note Echo measures attacks, not duration. Preserve original review activity pages and audio assets.
