@@ -1,3 +1,7 @@
+# v0.8.2 — short-decay electronic drum kit
+- Educator approves Iowa MF trumpet tone; preserve bank and calibrated pitch register. Educator found acoustic kick too boomy. Space Adventure defaults to an original 808-inspired electronic kit with a 180 ms kick, crisp snare and alternating closed hats. Moderate playback gains; retain Virtuosity acoustic kit via two buttons and backing-off control. Rhythm schedule and melody unchanged. Original generated WAVs, no Roland or other third-party samples.
+- 7,653 renderer/mock-audio regressions, 26 reproducibility/waveform checks, 9 simulated kit-selection/scheduling checks passed. Actual listening, browser deployment and Chromebook review pending.
+
 # v0.8.1 — Iowa MF trumpet and Virtuosity drumset
 - Add four Iowa non-vibrato mezzo-forte trumpet recordings from documented processed mirror and four CC0 Virtuosity acoustic drum hits. Default sampled trumpet now loads Iowa; previous VSCO bank retained. Space Adventure uses actual drum samples rather than oscillator percussion. Preserve pitch targets, event timeline and count-in. Runtime octave guard checks decoded trumpet samples before playback. Direct original Iowa archive download unavailable; browser decode and educator listening pending. 7,653 renderer/mock-audio checks passed including synthetic octave guard tests.
 
