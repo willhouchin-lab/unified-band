@@ -21,3 +21,6 @@ Open `v03/listening-lab.html` from the student homepage. Pitch Detective, Melody
 
 ## Song Library v0.10
 Open `v03/song-library.html` from the student homepage. Select a traditional melody, practice the entire song or two-measure sections, adjust tempo, repeat with count-in, mute melody or backing, or launch the same excerpt in Space Adventure. `node v03/songs.test.js` verifies event timelines, readiness and section accuracy. Original simplified arrangements and device playback require educator review.
+
+## Melody Maker v0.11
+Open `v03/melody-maker.html` from student homepage. Choose rhythm and pitch (two pitches for eighths), place/drag into four measures, undo/redo/erase, hear the shared score and play a complete composition in Space Adventure. Drafts are browser-tab session only; no permanent storage, recording or assessment. Run `node v03/compose.test.js`; real browser and educator review pending.
