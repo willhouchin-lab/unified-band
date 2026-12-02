@@ -5,6 +5,28 @@ async function check(UB,UBNotation,UBAudioLab,env){
   for(let measure=0;measure<4;measure++)ok(es.filter(e=>Math.floor(e.beat/4)===measure).reduce((a,b)=>a+b.duration,0)===4,'measure');
   for(const legacy of [false,true]){const svg=UBNotation.render(es,{instrument,level,staff,color,labels},legacy);ok(svg.startsWith('<svg')&&!svg.includes('NaN')&&!svg.includes('undefined'),'valid markup');ok((svg.match(/data-event=/g)||[]).length===es.length,'one highlight per event');ok(svg.includes('class="music-glyph"')===!legacy || legacy&&svg.includes('class="music-glyph"')===false,'correct glyph mode');}
  }
+ // Regression: every event must retain clearance and actual musical measure widths must agree.
+ for(const instrument of Object.keys(UB.instr))for(const staff of ['full','reduced','traditional'])for(const legacy of [false,true])for(const labels of [false,true]){
+  const cfg={instrument,staff,level:3,color:true,labels};
+  const dense=Array.from({length:32},(_,k)=>({beat:k*.5,duration:.5,degree:k%5,type:'pair'}));
+  for(const es of [UBNotation.fixture(3),dense]){
+   const svg=UBNotation.render(es,cfg,legacy),marks=[...svg.matchAll(/data-event="(\d+)" x="([^"]+)"/g)];
+   ok(marks.length===es.length,'all layout events');
+   for(let row=0;row<2;row++){const g=UBNotation.systemSpacing(cfg,row),b=g.barX;
+    ok(Math.abs((b[1]-g.headerEnd)-(b[2]-b[1]))<1e-9,'equal usable measure widths');
+    ok(g.xFor(0)-g.headerEnd>=31.999&&g.xFor(4)-b[1]>=31.999,'start clearance');
+    ok(b[1]-g.xFor(3.5)>=31.999&&b[2]-g.xFor(7.5)>=31.999,'end clearance');
+    if(staff!=='traditional'&&row===1)ok(g.headerEnd===b[0]&&g.xFor(0)===50,'no phantom header on second system');
+    if(staff==='reduced')ok(g.headerEnd===b[0],'no phantom reduced header');
+    if(staff==='full'&&row===0)ok(g.timeX!==null&&g.xFor(0)<130&&g.xFor(0)>g.timeX+40,'first system time signature clearance');
+    if(staff==='traditional')ok(g.xFor(0)>g.headerEnd,'clef/key clearance');
+    for(const e of es.filter(e=>Math.floor(e.beat/8)===row)){const k=es.indexOf(e),x=+marks[k][2]+22,local=e.beat-row*8,m=Math.floor(local/4);
+     ok(Math.abs(x-g.xFor(local))<1e-8,'actual SVG position');
+     ok(x-b[m]>=31.999&&b[m+1]-x>=31.999,'actual barline clearance');
+    }
+   }
+  }
+ }
  const bank=[{root:58,buffer:{duration:3.2}},{root:65,buffer:{duration:3.2}}];
  ok(UBAudioLab.nearest(bank,58).root===58,'root exact');ok(UBAudioLab.nearest(bank,64).root===65,'nearest');
  let audio=new UBAudioLab(),statuses=[],active=[],c={instrument:'Trumpet',tempo:80,countIn:true,metronome:true};

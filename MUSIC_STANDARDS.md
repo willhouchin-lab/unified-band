@@ -22,3 +22,6 @@ Educator reports v0.3.2 is one octave too low. Remove the extra v0.3.1 playback 
 
 ## Student interface notation and vocabulary — v0.6.1
 Educator requested five-line notation throughout student-facing activities, without a reduced-staff selector, and independent Do/Re/Mi/Fa/Sol pitch toggles. Earlier reduced-staff conventions remain available only in teacher-review pages. Student pitch-based exercises use precisely the selected set, including nonconsecutive or single-pitch selections. At least one pitch is required (prototype guard); default Do/Re/Mi. Student rhythm-only notation uses a five-line staff, with attacks on its middle line, without a pitch task. No changes to approved audio/fingerings/colors.
+
+## Global score spacing — v0.7.1
+Educator requested balanced measures and adequate clearance after barlines. Reserve leading space only for notation symbols actually present. Divide the remaining musical width equally; use consistent start/end note-center insets within each measure (32 renderer units in the Bravura score, 22 in the compact standalone legacy score). The second system of Unified Clef has no header reservation. Keep rhythmic spacing proportional within measures, and align highlights to event positions. Do not change pitch/rhythm data or audio timing for engraving adjustments.
