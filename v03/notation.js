@@ -1,6 +1,6 @@
 /* Unified Band Bravura renderer. Requires engine.js and Bravura metrics. */
 const UBNotation=(()=>{
- const glyphs={noteheadBlack:0xe0a4,restQuarter:0xe4e5,gClef:0xe050,accidentalFlat:0xe260,accidentalNatural:0xe261,accidentalSharp:0xe262,timeSig4:0xe084,flag8thUp:0xe240,flag8thDown:0xe241};
+ const glyphs={noteheadBlack:0xe0a4,noteheadHalf:0xe0a3,restQuarter:0xe4e5,restHalf:0xe4e4,gClef:0xe050,accidentalFlat:0xe260,accidentalNatural:0xe261,accidentalSharp:0xe262,timeSig4:0xe084,flag8thUp:0xe240,flag8thDown:0xe241};
  const space=22,step=space/2,rowH=236,W=830,ink='#1a2b38',M=UBBravuraMetrics,defs=M.engravingDefaults;
  const line=(x,y,x2,y2,w=space*defs.staffLineThickness,fill=ink)=>'<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+fill+'" stroke-width="'+w+'"/>';
  function glyph(name,x,y,fill=ink,center=false){const box=M.glyphBBoxes[name];if(center&&box)x-=(box.bBoxNE[0]+box.bBoxSW[0])*space/2;return '<text class="music-glyph" x="'+x+'" y="'+y+'" fill="'+fill+'" font-family="UBBravura" font-size="'+(space*4)+'" aria-hidden="true">&#'+glyphs[name]+';</text>';}
@@ -25,13 +25,13 @@ const UBNotation=(()=>{
    if(row===0&&!L.reduced){const x=spacing.timeX;if(legacy)s+=text(x,y(6)+7,'4',20)+text(x,y(2)+7,'4',20);else s+=glyph('timeSig4',x,y(6),ink,true)+glyph('timeSig4',x,y(2),ink,true);}
    const items=events.map((e,k)=>({e,k})).filter(({e})=>e.beat>=row*8&&e.beat<(row+1)*8).map(({e,k})=>{const p=e.degree===null?null:UB.pitch(e.degree,c.instrument);return {e,k,p,d:p?L.position(p):(L.low+L.high)/2,x:spacing.xFor(e.beat-row*8)};});
    const coords=new Map();
-   for(const a of items){const {e,k,p,d,x}=a,yy=y(d);s+='<rect class="active-note" data-event="'+k+'" x="'+(x-22)+'" y="'+(origin+24)+'" width="44" height="184" rx="9" fill="#cbe9f6" opacity="0"/>';if(!p){s+=legacy?'<path d="M'+(x-3)+' '+(yy-23)+' l9 12 -7 9 7 10 q-14 -5 -7 9 q-12 -7 -2 -13 l-8 -10 7 -8 z" fill="'+ink+'"/>':glyph('restQuarter',x,yy,ink,true);continue;}
+   for(const a of items){const {e,k,p,d,x}=a,yy=y(d);s+='<rect class="active-note" data-event="'+k+'" x="'+(x-22)+'" y="'+(origin+24)+'" width="44" height="184" rx="9" fill="#cbe9f6" opacity="0"/>';if(!p){if(e.duration===2){s+='<rect x="'+(x-space*.55)+'" y="'+(yy-space*.25)+'" width="'+(space*1.1)+'" height="'+(space*.25)+'" fill="'+ink+'"/>';continue;}s+=legacy?'<path d="M'+(x-3)+' '+(yy-23)+' l9 12 -7 9 7 10 q-14 -5 -7 9 q-12 -7 -2 -13 l-8 -10 7 -8 z" fill="'+ink+'"/>':e.duration===2?glyph('restHalf',x-space*.55,yy,ink):glyph('restQuarter',x,yy,ink,true);continue;}
     const c0=c.color?p.color:ink,rx=c.labels?17:space*1.18/2,ry=c.labels?11:space/2,up=d<(L.low+L.high)/2;
     const ledgerHalf=rx+space*defs.legerLineExtension;
     for(let j=L.low-2;j>=d;j-=2)s+=line(x-ledgerHalf,y(j),x+ledgerHalf,y(j),space*defs.legerLineThickness);
     for(let j=L.high+2;j<=d;j+=2)s+=line(x-ledgerHalf,y(j),x+ledgerHalf,y(j),space*defs.legerLineThickness);
-    if(legacy||c.labels)s+='<ellipse cx="'+x+'" cy="'+yy+'" rx="'+(legacy&&!c.labels?11:rx)+'" ry="'+(legacy&&!c.labels?8:ry)+'" fill="'+c0+'" stroke="'+ink+'" stroke-width="1"/>';else s+=glyph('noteheadBlack',x,yy,c0,true);
-    if(c.labels)s+=text(x,yy+3.6,p.solfege,10.5,contrast(c0));
+    if(e.duration===2){s+='<ellipse cx="'+x+'" cy="'+yy+'" rx="'+rx+'" ry="'+ry+'" fill="white" stroke="'+c0+'" stroke-width="3.3"/>';if(c.labels)s+=text(x,yy+3.6,p.solfege,10.5,ink);}else if(legacy||c.labels)s+='<ellipse cx="'+x+'" cy="'+yy+'" rx="'+(legacy&&!c.labels?11:rx)+'" ry="'+(legacy&&!c.labels?8:ry)+'" fill="'+c0+'" stroke="'+ink+'" stroke-width="1"/>';else s+=glyph('noteheadBlack',x,yy,c0,true);
+    if(c.labels&&e.duration!==2)s+=text(x,yy+3.6,p.solfege,10.5,contrast(c0));
     const stemX=dir=>x+(dir?1:-1)*(legacy?(c.labels?16:10):(rx-space*defs.stemThickness/2));
     const stemY=dir=>yy+(legacy||c.labels?0:(dir?-1:1)*space*.168);
     coords.set(k,{...a,yy,up,stemX,stemY});
@@ -42,9 +42,11 @@ const UBNotation=(()=>{
     }else if(e.type==='pair'&&e.beat%1!==0&&coords.has(k-1))continue;
     else{let dir=legacy?true:up,x=stemX(dir),yy=stemY(dir),end=yy+(dir?-1:1)*space*3.1;s+=line(x,yy,x,end,sw);if(e.duration===.5)s+=glyph(dir?'flag8thUp':'flag8thDown',x,end);}
    }
+   for(const a of items)if(a.p)s+='<rect data-audition="'+a.k+'" x="'+(a.x-17)+'" y="'+(origin+24)+'" width="34" height="184" fill="transparent" pointer-events="none"/>';
   }
   return '<svg viewBox="0 0 '+W+' '+rows*rowH+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(legacy?'Legacy-style':'Bravura')+' notation, four measures">'+s+'</svg>';
  }
- return {fixture,layout,systemSpacing,render,glyphs,space};
+ function bindAudition(container,events,callback){container.querySelectorAll('[data-audition]').forEach(el=>{const k=+el.dataset.audition,e=events[k];if(!e||e.degree===null)return;el.setAttribute('pointer-events','all');el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label','Hear note '+(k+1));el.classList.add('pitch-audition');el.onclick=()=>callback(e,k);el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();el.onclick();}};});}
+ return {fixture,layout,systemSpacing,render,bindAudition,glyphs,space};
 })();
 if(typeof module!=='undefined')module.exports=UBNotation;

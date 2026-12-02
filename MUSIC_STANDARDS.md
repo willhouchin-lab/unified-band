@@ -25,3 +25,5 @@ Educator requested five-line notation throughout student-facing activities, with
 
 ## Global score spacing — v0.7.1
 Educator requested balanced measures and adequate clearance after barlines. Reserve leading space only for notation symbols actually present. Divide the remaining musical width equally; use consistent start/end note-center insets within each measure (32 renderer units in the Bravura score, 22 in the compact standalone legacy score). The second system of Unified Clef has no header reservation. Keep rhythmic spacing proportional within measures, and align highlights to event positions. Do not change pitch/rhythm data or audio timing for engraving adjustments.
+
+Student v0.8: half note and half rest duration two quarter beats, no cross-bar events; hollow notehead and half rest sitting on middle line. Trumpet Do–Fa no arrow; Sol+ thick up arrow to left, low Ti and below down arrow, eventual double up for written high C and above. Only Do–Sol implemented in current student range. No changes to register calibration or approved fingerings. UI_UX_STANDARDS.md governs display.

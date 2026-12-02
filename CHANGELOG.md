@@ -1,3 +1,8 @@
+# v0.8 — student UI/UX and expanded rhythms review
+- Add player landing with tab-only display name and instrument emoji buttons; collapsible notes/rhythms sidebar and practice supports, +/- tempo; no visible student dropdowns. Add illustrated mode choices, direct note audition, trumpet arrow cues, beat-aligned Rhythm Detective and graphical drag/drop Builder with tap fallback.
+- Add independent quarter/paired-eighth/quarter-rest/half-note/half-rest selections to student melodies, Rhythm Lab and Space Adventure. Preserve exact selected pitch/rhythm sets and four-beat bars. Half-note Echo measures attacks, not duration. Preserve original review activity pages and audio assets.
+- 222,677 student model, 178,899 adventure model, 16,557 expanded-rhythm model and 7,641 renderer/mocked audio checks passed, plus 247 mocked page checks. No actual browser/audio audition or hardware drag validation. Browser confirmed prior v0.7.1 spacing. New samples, avatars and extended trumpet registers deferred.
+
 # v0.7.1 — global notation spacing
 - Remove fixed phantom leading space from two-measure systems. Reserve actual clef, key signature and first-system time signature space only; divide usable music area equally between measures. Give first and last notes/rests at least 32 SVG units from barlines or preceding header; ensure eighth-note spacing and note highlighting follow the new coordinates.
 - Apply to shared Bravura and comparison renderers, Play Your Instrument and Space Adventure score. Correct original standalone Music Lab's four-measure layout and static example as well. One-note and single-measure rhythm tasks unchanged (no internal barlines). Preserve all notes, rhythms, colors, audio, staff positions and game timings.

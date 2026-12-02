@@ -1,7 +1,7 @@
 /* Adventure timing and geometry. One event timeline drives sound and graphics. */
 const UBAdventure=(()=>{
 const countIn=4,geometry={width:960,height:490,hit:188,beatWidth:128,bottom:360,step:25};
-function validate(events){if(!Array.isArray(events)||!events.length)throw Error('Empty melody');let end=0;for(const e of events){if(e.beat!==end||![.5,1].includes(e.duration)||!(e.degree===null||Number.isInteger(e.degree)&&e.degree>=0&&e.degree<=4))throw Error('Invalid musical event');if(e.degree===null&&e.duration!==1)throw Error('Rest must be one beat');if(e.type!==(e.degree===null?'rest':e.duration===.5?'pair':'quarter'))throw Error('Invalid rhythm');end+=e.duration;}if(end%4!==0)throw Error('Incomplete measure');return end;}
+function validate(events){if(!Array.isArray(events)||!events.length)throw Error('Empty melody');let end=0;for(const e of events){if(e.beat!==end||![.5,1,2].includes(e.duration)||!(e.degree===null||Number.isInteger(e.degree)&&e.degree>=0&&e.degree<=4))throw Error('Invalid musical event');if(e.degree===null&&e.duration===.5)throw Error('Unsupported eighth rest');if(e.beat%4+e.duration>4)throw Error('Event crosses barline');if(e.type!==(e.degree===null?'rest':e.duration===.5?'pair':e.duration===2?'half':'quarter'))throw Error('Invalid rhythm');end+=e.duration;}if(end%4!==0)throw Error('Incomplete measure');return end;}
 function y(degree,g=geometry){return g.bottom-(degree===null?4:degree+2)*g.step;}
 function platform(e,beat,g=geometry){return {x:g.hit+(e.beat-beat)*g.beatWidth,y:y(e.degree,g),width:e.duration*g.beatWidth};}
 function indexAt(events,beat){return events.findIndex(e=>beat>=e.beat&&beat<e.beat+e.duration);}
