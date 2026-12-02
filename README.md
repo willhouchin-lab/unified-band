@@ -15,3 +15,6 @@ Open `v03/space-adventure.html` through the student homepage. Practice a generat
 
 ## Student UX v0.8
 Student landing, emoji instrument selection, session-only nickname, collapsible settings and mode cards. Expanded exact rhythmic selections support half notes and half rests in student activities. Run node v03/rhythm-expanded.test.js in addition to student/adventure/notation tests. Existing educator review remains available. See UI_UX_STANDARDS.md for decisions and audio candidates.
+
+## Listening Lab v0.9
+Open `v03/listening-lab.html` from the student homepage. Pitch Detective, Melody Echo and Melody Puzzle inherit student settings. Listen to a tonic and target, repeat a one-bar phrase on the real instrument, or fill missing pitches through drag/drop or tap. Run `node v03/listening.test.js` and `node v03/test.js`. No recordings or saved performance data; actual device review pending.

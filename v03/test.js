@@ -30,6 +30,9 @@ async function check(UB,UBNotation,UBAudioLab,env){
  // Test octave guard with synthetic buffers at the expected and wrong octave.
  function pitchBuffer(midi){const sr=22050,x=Float32Array.from({length:sr},(_,i)=>.2*Math.sin(2*Math.PI*440*2**((midi-69)/12)*i/sr));return {sampleRate:sr,getChannelData:()=>x};}
  for(const root of [58,61,64,67]){ok(UBAudioLab.checkRoot(pitchBuffer(root),root).fund>0,'root guard correct octave');for(const delta of [-12,12]){let rejected=false;try{UBAudioLab.checkRoot(pitchBuffer(root+delta),root);}catch{rejected=true;}ok(rejected,'root guard rejects wrong octave');}}
+ // Single-measure support must not reveal hidden pitch through any SVG geometry or labels.
+ for(const color of [true,false])for(const labels of [true,false]){const c={instrument:'Trumpet',staff:'full',level:3,color,labels},a=[{beat:0,duration:.5,degree:0,type:'pair'},{beat:.5,duration:.5,degree:1,type:'pair'},{beat:1,duration:1,degree:null,type:'rest'},{beat:2,duration:2,degree:4,type:'half'}],b=a.map((e,i)=>i===1||i===3?{...e,degree:0}:e),o={singleMeasure:true,missing:[1,3],slots:[1,3]};
+ const x=UBNotation.render(a,c,false,o),y=UBNotation.render(b,c,false,o);ok(x===y,'masked pitch not leaked');ok(x.includes('notation, 1 measure'),'single measure accessible label');ok((x.match(/data-slot=/g)||[]).length===2,'editable slots');ok((x.match(/data-audition=/g)||[]).length===1,'no hidden pitch audition');ok(x.includes('viewBox="0 0 830 236"'),'single system');}
  const bank=[{root:58,buffer:{duration:3.2}},{root:65,buffer:{duration:3.2}}];
  ok(UBAudioLab.nearest(bank,58).root===58,'root exact');ok(UBAudioLab.nearest(bank,64).root===65,'nearest');
  let audio=new UBAudioLab(),statuses=[],active=[],c={instrument:'Trumpet',tempo:80,countIn:true,metronome:true};
