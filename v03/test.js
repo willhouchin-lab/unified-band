@@ -26,4 +26,22 @@ return checks;
 function mockEnvironment(){const p=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}});const node=()=>({frequency:p(),playbackRate:p(),gain:p(),connect(){},disconnect(){},start(){},stop(){}});class Context{constructor(){this.currentTime=0;this.state='suspended';this.destination={};}async resume(){this.state='running';}createOscillator(){return node()}createBufferSource(){return node()}createGain(){return node()}}
  return {window:{AudioContext:Context},cancelAnimationFrame(){},requestAnimationFrame(){return 1;}};}
 
-const fs=require('node:fs'),path=require('node:path');const env=mockEnvironment();const load=p=>fs.readFileSync(path.join(__dirname,p),'utf8');const factory=new Function('window','cancelAnimationFrame','requestAnimationFrame',[load('../engine.js'),load('assets/bravura-metrics.js'),load('notation.js'),load('audio.js')].join('\n')+'\nreturn {UB,UBNotation,UBAudioLab};');const api=factory(env.window,env.cancelAnimationFrame,env.requestAnimationFrame);check(api.UB,api.UBNotation,api.UBAudioLab,env).then(n=>console.log(n+' renderer and mocked audio assertions passed')).catch(e=>{console.error(e);process.exitCode=1;});
+
+// Verify actual wind WAV spectral energy, not just nominal source filenames or scheduling.
+function verifyWindBank(bank,decode){
+ let checks=0;
+ for(const s of bank.samples){
+  if(s.root!==s.sourceRoot+12||s.rootCalibrationSemitones!==12)throw Error('Wind root metadata mismatch');
+  const bytes=decode(s.data.split(',')[1]),v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let off=12,sr=0,pcm=null;
+  while(off+8<=bytes.length){const tag=String.fromCharCode(...bytes.slice(off,off+4)),len=v.getUint32(off+4,true);if(tag==='fmt '){sr=v.getUint32(off+12,true);if(v.getUint16(off+10,true)!==1||v.getUint16(off+22,true)!==16)throw Error('Expected mono PCM16');}if(tag==='data'){pcm=new Int16Array(bytes.buffer,bytes.byteOffset+off+8,len/2);break;}off+=8+len+(len%2);}
+  const n=4096,start=Math.floor(sr*.5),x=Array.from({length:n},(_,i)=>pcm[start+i]*(.5-.5*Math.cos(2*Math.PI*i/(n-1))));
+  function peak(hz){let best=0;for(let cents=-40;cents<=40;cents+=5){let a=0,b=0,w=2*Math.PI*hz*2**(cents/1200)/sr;for(let i=0;i<n;i++){a+=x[i]*Math.cos(w*i);b+=x[i]*Math.sin(w*i);}best=Math.max(best,Math.hypot(a,b));}return best;}
+  const hz=440*2**((s.root-69)/12),fund=peak(hz),sub=peak(hz/2);
+  if(!(fund>10*sub&&fund>0))throw Error('Measured root is not supported by sample spectrum: '+s.path);
+  checks+=2;
+ }
+ return checks;
+}
+
+const fs=require('node:fs'),path=require('node:path');const env=mockEnvironment();const load=p=>fs.readFileSync(path.join(__dirname,p),'utf8');const factory=new Function('window','cancelAnimationFrame','requestAnimationFrame',[load('../engine.js'),load('assets/bravura-metrics.js'),load('notation.js'),load('audio.js')].join('\n')+'\nreturn {UB,UBNotation,UBAudioLab};');const api=factory(env.window,env.cancelAnimationFrame,env.requestAnimationFrame);check(api.UB,api.UBNotation,api.UBAudioLab,env).then(n=>{let roots=0;for(const name of ['trumpet','alto-saxophone','flute'])roots+=verifyWindBank(JSON.parse(load('assets/'+name+'.json')),s=>Uint8Array.from(Buffer.from(s,'base64')));console.log(n+' renderer and mocked audio assertions passed; '+roots+' wind sample root checks passed');}).catch(e=>{console.error(e);process.exitCode=1;});
