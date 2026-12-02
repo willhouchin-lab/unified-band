@@ -20,3 +20,5 @@ Audio v0.8.2: educator confirmed Iowa MF trumpet sounds fine. Keep it unchanged.
 Audio v0.8.3: educator requested no drum kit selector. Electronic backing only; keep backing on/off. Do not add sound-selection controls unless requested.
 
 Listening Lab v0.9: v03/listening-lab.html, listening.js and listening.test.js. Run node v03/listening.test.js and node v03/test.js; validate all nonempty pitch subsets and sounding rhythm subsets, reference Do vs selected targets, half-rest silence, one-measure rendering, and mask privacy (no target pitch in masked geometry/color/labels). Echo is self-directed practice, never scored as instrumental performance. Keep audio cancellation, accessibility, no recording/data storage and existing approved banks.
+
+Audio v0.9.1: Listening Lab silence reported by educator; request supported browser playback audio-session type before context resume, bound resume timeout and provide explicit sound-test/retry guidance. No automatic substitute for approved sampled audio. Root cause not confirmed on physical device. Keep sample assets and calibrated playback targets unchanged.
