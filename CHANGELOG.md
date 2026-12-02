@@ -1,3 +1,8 @@
+# v0.3.2 — measured wind sample root correction
+- Corrected root MIDI metadata of six wind samples by +12 after spectral analysis showed their recorded pitches were an octave above their previous labels. Original sample bytes and source-root labels preserved.
+- Playback target register, written notation, violin, and approved Sol color unchanged. Versioned audio and sample URLs to avoid stale cached assets.
+- Added real WAV spectral root regression checks; listening/device validation pending.
+
 # v0.3.1 — educator review adjustments
 - Sol color changed globally to #00805E, including the legacy Music Lab and Note Detective.
 - Trumpet, flute and alto saxophone playback lowered 12 semitones; violin unchanged. Written notation and fingering profiles unchanged. Reference labels distinguish nominal instrument and playback pitches.
