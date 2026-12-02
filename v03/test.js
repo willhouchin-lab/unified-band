@@ -17,7 +17,7 @@ async function check(UB,UBNotation,UBAudioLab,env){
  for(const instrument of Object.keys(UB.instr))for(const mode of ['legacy','sample','piano','neutral']){
   const scheduled=[];probe.sample=(_bank,midi)=>scheduled.push(midi);probe.synth=(midi,_at,_d,_kind,_mode,click)=>{if(!click)scheduled.push(midi);};
   await probe.play([{beat:0,duration:1,degree:0,type:'quarter'},{beat:1,duration:1,degree:4,type:'quarter'}],{instrument,tempo:80,countIn:false,metronome:false},mode,()=>{},()=>{});
-  const base=instrument==='Violin'?70:instrument==='Flute'?58:46;
+  const base=instrument==='Violin'||instrument==='Flute'?70:58;
   ok(scheduled.length===2&&scheduled[0]===base&&scheduled[1]===base+7,'playback register: '+instrument+' '+mode);
   probe.stop();
  }

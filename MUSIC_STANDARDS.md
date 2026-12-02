@@ -11,8 +11,11 @@ Pitch engine supports semitone math and arbitrary diatonic offsets. Enharmonic s
 ## Audio
 Default instrument-like synthesis; piano-like and pure-tone options. Not real instrument samples. Four-beat audible count-in; metronome adjustable. Written and sounding pitch use the instrument profile. No microphones or recordings.
 
-## Approved playback register adjustment — v0.3.1
+## Superseded playback register adjustment — v0.3.1 (historical)
 Educator requested all wind playback one octave lower than the initial engine. Trumpet and alto saxophone Do play Bb2 (MIDI 46), flute Do plays Bb3 (MIDI 58), violin remains Bb4 (MIDI 70). This is an audio-register adjustment, not a change to written notation, fingerings or physical instrument transposition. All sound modes (including piano and neutral reference) use playbackMidi; the reference UI distinguishes nominal instrument pitch and actual playback pitch. Sample transposition may sound less natural below the recorded range; review with educator.
 
 ## v0.3.2 sample calibration
 Wind sample metadata uses measured recorded pitch, not filename-derived pitch. Six wind roots corrected upward by 12 semitones so the existing playbackMidi targets are actually produced. Do not apply an additional octave offset to the pitch engine for this bug. Violin unchanged. Spectral regression checks verify actual sample energy at the calibrated root versus the lower octave.
+
+## Current target register — v0.3.3
+Educator reports v0.3.2 is one octave too low. Remove the extra v0.3.1 playback offset, retain measured sample roots from v0.3.2. Playback equals nominal concert pitch: trumpet and alto saxophone Do Bb3 (MIDI 58, 233.08 Hz); flute and violin Do Bb4 (MIDI 70, 466.16 Hz). Written notation, fingerings, Sol #00805E, and violin playback unchanged. This supersedes the historical octave-down rule. Final listening confirmation pending.

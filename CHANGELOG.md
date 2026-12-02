@@ -1,3 +1,7 @@
+# v0.3.3 — restore intended sounding register
+- Based on educator listening feedback, remove the redundant v0.3.1 octave-down offset while preserving the measured v0.3.2 sample roots. All playback modes now use nominal concert pitch. Trumpet/sax Do Bb3; flute/violin Do Bb4. No notation, fingering or palette changes.
+- Update register tests and cache-bust audio/engine/sample requests. Device listening confirmation pending.
+
 # v0.3.2 — measured wind sample root correction
 - Corrected root MIDI metadata of six wind samples by +12 after spectral analysis showed their recorded pitches were an octave above their previous labels. Original sample bytes and source-root labels preserved.
 - Playback target register, written notation, violin, and approved Sol color unchanged. Versioned audio and sample URLs to avoid stale cached assets.
