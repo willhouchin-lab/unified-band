@@ -12,6 +12,7 @@ function verify(UB,UBFingering,NoteDetective){
    s=NoteDetective.answer(s,s.degree);ok(s.solved&&s.completed===j+1,'correct scoring');s=NoteDetective.advance(s);
   }ok(s.done&&s.firstCorrect===5,'session result');}
  }
+ ok(!UBFingering.matches('Trumpet',0,UBFingering.blank('Trumpet')),'partial selection required');
  ok(!UBFingering.model('Trumpet',0).upper&&UBFingering.model('Trumpet',4).upper,'trumpet partial cue');
  ok(UBFingering.model('Violin',0).string===2&&UBFingering.model('Violin',4).string===3,'retuned strings');
  ok(UBFingering.levels('Flute').join(',')==='1,2','unverified flute Sol excluded');
