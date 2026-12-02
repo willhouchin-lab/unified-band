@@ -11,7 +11,17 @@ async function check(UB,UBNotation,UBAudioLab,env){
  await audio.play(UBNotation.fixture(3),c,'legacy',s=>statuses.push(s),k=>active.push(k));ok(audio.nodes.size===38,'count-in and melody nodes');audio.stop();ok(audio.nodes.size===0,'stop clears nodes');
  audio.bank=async()=>bank;await audio.play(UBNotation.fixture(3),c,'sample',s=>statuses.push(s),k=>active.push(k));ok(audio.nodes.size===38,'sample scheduling');ok([...audio.nodes].some(n=>n.buffer),'buffers scheduled');audio.stop();
  let resolve;audio.bank=()=>new Promise(r=>resolve=r);let pending=audio.play(UBNotation.fixture(3),c,'sample',s=>statuses.push(s),k=>active.push(k));await Promise.resolve();await Promise.resolve();await Promise.resolve();audio.stop();if(resolve)resolve(bank);await pending;ok(audio.nodes.size===0,'cancellation during load');
- audio.bank=async()=>{throw Error('missing test asset')};await audio.play(UBNotation.fixture(3),c,'sample',s=>statuses.push(s),k=>active.push(k));ok(statuses.at(-1).includes('Playback unavailable'),'explicit asset error');ok(audio.nodes.size===0,'failure leaves no nodes');return checks;
+ audio.bank=async()=>{throw Error('missing test asset')};await audio.play(UBNotation.fixture(3),c,'sample',s=>statuses.push(s),k=>active.push(k));ok(statuses.at(-1).includes('Playback unavailable'),'explicit asset error');ok(audio.nodes.size===0,'failure leaves no nodes');
+ // Regression: every audio mode follows the explicit playback register, not written pitch.
+ const probe=new UBAudioLab();probe.bank=async()=>bank;
+ for(const instrument of Object.keys(UB.instr))for(const mode of ['legacy','sample','piano','neutral']){
+  const scheduled=[];probe.sample=(_bank,midi)=>scheduled.push(midi);probe.synth=(midi,_at,_d,_kind,_mode,click)=>{if(!click)scheduled.push(midi);};
+  await probe.play([{beat:0,duration:1,degree:0,type:'quarter'},{beat:1,duration:1,degree:4,type:'quarter'}],{instrument,tempo:80,countIn:false,metronome:false},mode,()=>{},()=>{});
+  const base=instrument==='Violin'?70:instrument==='Flute'?58:46;
+  ok(scheduled.length===2&&scheduled[0]===base&&scheduled[1]===base+7,'playback register: '+instrument+' '+mode);
+  probe.stop();
+ }
+return checks;
 }
 function mockEnvironment(){const p=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}});const node=()=>({frequency:p(),playbackRate:p(),gain:p(),connect(){},disconnect(){},start(){},stop(){}});class Context{constructor(){this.currentTime=0;this.state='suspended';this.destination={};}async resume(){this.state='running';}createOscillator(){return node()}createBufferSource(){return node()}createGain(){return node()}}
  return {window:{AudioContext:Context},cancelAnimationFrame(){},requestAnimationFrame(){return 1;}};}
