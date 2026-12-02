@@ -11,3 +11,6 @@ All files local to the application after acquisition; no CDN runtime. Piano leve
 
 ## v0.3.2 measured wind root correction
 Spectral analysis of the actual delivered PCM data found all six wind clips one octave above the original filename-derived MIDI root. At the original root, amplitude was approximately 48–71 dB below the dominant octave. The root fields now use measured octave (+12 semitones); sourceRoot preserves the original labels. The audio bytes are unchanged. Violin spectral analysis supported the original root labels; no change. Earlier restricted autocorrelation did not distinguish an octave from a multiple of its period; the cents/correlation fields are historical estimates, not applied tuning corrections. Added spectral regression checks and versioned sample fetches. No further global octave shift; playbackMidi remains the v0.3.1 target. Device listening still required.
+
+## v0.3.3 target register correction
+Educator reported v0.3.2 sounded one octave too low. The shared engine no longer applies the additional v0.3.1 -12 semitone offset. The measured roots and audio bytes are unchanged. The new target equals nominal sounding MIDI pitch; listening confirmation pending.
