@@ -1,3 +1,8 @@
+# v0.7 — Space Adventure review prototype
+- Add separate Space Adventure student activity and fifth homepage tile. Reusable beat-to-platform timing engine, five-line staff, pitch colors/labels, duration-proportional platforms, Bravura quarter rests, animated astronaut, original layered SVG Crystal Moon-inspired scene and synchronized optional score.
+- Adventure Practice and three-round Speed Challenge (+10 BPM per round, cap 140); generated melodies use exact selected pitch set and rhythm vocabulary. Four-beat count-in, calibrated sample melody, optional original synthesized percussion and metronome, reduced jumping motion, fingering reference. No microphone or performance scoring; no student data stored. Existing activities unchanged.
+- Passed 166,157 model assertions and 580 simulated page checks across 16 play-through configurations before final minor display adjustments. Browser rendering, audio/device behavior and graphical quality review remain pending. Procedural vector art is a first-pass theme, not the approved high-polish video quality baseline. Song Adventure and additional themes deferred.
+
 # v0.6.1 — student five-line staff and independent pitch toggles
 - Educator requested removal of reduced-staff option and independent Do/Re/Mi/Fa/Sol selection. Student notation always uses five lines, including rhythm-only student notation. Teacher-review pages remain unchanged. Default Do/Re/Mi, keep at least one pitch selected; legacy level preferences migrate to their original pitch sets.
 - Exact selected pitch sets control Note Detective, all Fingering Match modes and generated melodies; Rhythm Lab remains independent of pitch. Melody ends on lowest selected degree if Do is not selected. Preserve colors, tuning and fingerings.

@@ -9,3 +9,6 @@ Known limitations: instrument timbres are approximate; no MusicXML, accounts, pl
 
 ## Student platform v0.6 preview
 Open `v03/student.html` on the hosted website. Choose instrument, notes and practice supports; four activity tiles open simplified student versions. Settings are local to the browser and passed in links for storage-blocked devices. No student names or scores are stored. Original review pages remain available. Run `node v03/build-student.js` to regenerate three student views after editing their original source pages; `node v03/student.test.js` checks preference handling. School Chromebook and device review are pending.
+
+## Space Adventure v0.7
+Open `v03/space-adventure.html` through the student homepage. Practice a generated melody in the Crystal Moon-inspired world, or repeat it in three increasing-tempo rounds. Timing and note choices follow student preferences. Original SVG scene and synthesized percussion are prototype assets. Run `node v03/adventure.test.js` for timing invariants. Browser/device and educator review required.
