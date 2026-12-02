@@ -11,7 +11,7 @@ function buildStudent(note,finger,rhythm){
  note=common(note);
  note=rep(note,'src="engine.js?v=041"','src="../engine.js?v=041"');
  note=rep(note,'src="quiz.js"','src="../quiz.js"');
- note=rep(note,'<script src="student.js','<script src="audio.js?v=033"></script><script src="student.js');
+ note=rep(note,'<script src="student.js','<script src="audio.js?v=081"></script><script src="student.js');
  note=rep(note,'<button class="primary" id="next"','<button id="studentHear" hidden>Hear the note</button><p class="caption" id="studentAudio" role="status"></p><button class="primary" id="next"');
  note=rep(note,'Development prototype · Answers are not saved or transmitted.','Practice as often as you like. Answers are not saved.');
  note=rep(note,'for(let i=0;i<state.level+2;i++){','for(const i of state.degrees){');
