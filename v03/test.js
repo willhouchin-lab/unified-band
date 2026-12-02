@@ -1,0 +1,19 @@
+async function check(UB,UBNotation,UBAudioLab,env){
+ let checks=0;function ok(v,label){if(!v)throw Error(label);checks++;}
+ for(const instrument of Object.keys(UB.instr))for(const level of [1,2,3])for(const staff of ['full','reduced','traditional'])for(const color of [true,false])for(const labels of [true,false]){
+  const es=UBNotation.fixture(level);ok(es.reduce((a,b)=>a+b.duration,0)===16,'duration');ok(es.every(e=>e.degree===null||e.degree>=0&&e.degree<=level+1),'range');
+  for(let measure=0;measure<4;measure++)ok(es.filter(e=>Math.floor(e.beat/4)===measure).reduce((a,b)=>a+b.duration,0)===4,'measure');
+  for(const legacy of [false,true]){const svg=UBNotation.render(es,{instrument,level,staff,color,labels},legacy);ok(svg.startsWith('<svg')&&!svg.includes('NaN')&&!svg.includes('undefined'),'valid markup');ok((svg.match(/data-event=/g)||[]).length===es.length,'one highlight per event');ok(svg.includes('class="music-glyph"')===!legacy || legacy&&svg.includes('class="music-glyph"')===false,'correct glyph mode');}
+ }
+ const bank=[{root:58,buffer:{duration:3.2}},{root:65,buffer:{duration:3.2}}];
+ ok(UBAudioLab.nearest(bank,58).root===58,'root exact');ok(UBAudioLab.nearest(bank,64).root===65,'nearest');
+ let audio=new UBAudioLab(),statuses=[],active=[],c={instrument:'Trumpet',tempo:80,countIn:true,metronome:true};
+ await audio.play(UBNotation.fixture(3),c,'legacy',s=>statuses.push(s),k=>active.push(k));ok(audio.nodes.size===38,'count-in and melody nodes');audio.stop();ok(audio.nodes.size===0,'stop clears nodes');
+ audio.bank=async()=>bank;await audio.play(UBNotation.fixture(3),c,'sample',s=>statuses.push(s),k=>active.push(k));ok(audio.nodes.size===38,'sample scheduling');ok([...audio.nodes].some(n=>n.buffer),'buffers scheduled');audio.stop();
+ let resolve;audio.bank=()=>new Promise(r=>resolve=r);let pending=audio.play(UBNotation.fixture(3),c,'sample',s=>statuses.push(s),k=>active.push(k));await Promise.resolve();await Promise.resolve();await Promise.resolve();audio.stop();if(resolve)resolve(bank);await pending;ok(audio.nodes.size===0,'cancellation during load');
+ audio.bank=async()=>{throw Error('missing test asset')};await audio.play(UBNotation.fixture(3),c,'sample',s=>statuses.push(s),k=>active.push(k));ok(statuses.at(-1).includes('Playback unavailable'),'explicit asset error');ok(audio.nodes.size===0,'failure leaves no nodes');return checks;
+}
+function mockEnvironment(){const p=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}});const node=()=>({frequency:p(),playbackRate:p(),gain:p(),connect(){},disconnect(){},start(){},stop(){}});class Context{constructor(){this.currentTime=0;this.state='suspended';this.destination={};}async resume(){this.state='running';}createOscillator(){return node()}createBufferSource(){return node()}createGain(){return node()}}
+ return {window:{AudioContext:Context},cancelAnimationFrame(){},requestAnimationFrame(){return 1;}};}
+
+const fs=require('node:fs'),path=require('node:path');const env=mockEnvironment();const load=p=>fs.readFileSync(path.join(__dirname,p),'utf8');const factory=new Function('window','cancelAnimationFrame','requestAnimationFrame',[load('../engine.js'),load('assets/bravura-metrics.js'),load('notation.js'),load('audio.js')].join('\n')+'\nreturn {UB,UBNotation,UBAudioLab};');const api=factory(env.window,env.cancelAnimationFrame,env.requestAnimationFrame);check(api.UB,api.UBNotation,api.UBAudioLab,env).then(n=>console.log(n+' renderer and mocked audio assertions passed')).catch(e=>{console.error(e);process.exitCode=1;});
