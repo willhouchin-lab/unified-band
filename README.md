@@ -18,3 +18,6 @@ Student landing, emoji instrument selection, session-only nickname, collapsible 
 
 ## Listening Lab v0.9
 Open `v03/listening-lab.html` from the student homepage. Pitch Detective, Melody Echo and Melody Puzzle inherit student settings. Listen to a tonic and target, repeat a one-bar phrase on the real instrument, or fill missing pitches through drag/drop or tap. Run `node v03/listening.test.js` and `node v03/test.js`. No recordings or saved performance data; actual device review pending.
+
+## Song Library v0.10
+Open `v03/song-library.html` from the student homepage. Select a traditional melody, practice the entire song or two-measure sections, adjust tempo, repeat with count-in, mute melody or backing, or launch the same excerpt in Space Adventure. `node v03/songs.test.js` verifies event timelines, readiness and section accuracy. Original simplified arrangements and device playback require educator review.
