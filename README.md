@@ -42,3 +42,6 @@ Open `v03/teaching-library.html` from Teacher Studio or Music Designer. Save ada
 
 ## Activity refinement v0.18
 See student dashboard for updated activities, including Platform Adventure (legacy `space-adventure.html` URL), direct staff Melody Maker and virtual keyboard in Play Your Instrument. `node v03/activity-refinements.test.js` verifies new shared components; existing regression suites remain applicable. Theme artwork and intermediate difficulty labels are provisional, real browser/touch/audio review pending.
+
+## Student dashboard v0.19
+Open `v03/student.html`. Initial setup: nickname, instrument, avatar; editable later. Nickname and lesson progress remain tab-local, non-identifying avatar ID and practice settings stay in this browser. The actual 30-avatar/12-activity art is a separately prepared `design-art.js` to replace `v03/design-art.js`; fallback icons remain functional without it. Trophy Case is planned, not yet tracked. Run `node v03/profile.test.js`; real browser review pending.
