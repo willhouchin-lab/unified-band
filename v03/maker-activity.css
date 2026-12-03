@@ -29,12 +29,12 @@
 .ub-maker-page .ribbon-transport,.ub-maker-page .maker-edit,.ub-maker-page .ribbon-more{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .ub-maker-page .maker-controls .maker-row{margin:0;gap:4px;display:flex;align-items:center}
 .ub-maker-page .maker-controls button,.ub-maker-page .maker-controls a,.ub-maker-page .maker-controls summary{min-height:40px;border:1.5px solid #b6cce3;background:#f6f9fd;border-radius:9px;padding:5px 8px;font-size:13px;font-weight:750;white-space:nowrap}
-.ub-maker-page .maker-controls #play{width:auto;min-height:42px;background:#187447;color:#fff;border-color:#125b36;padding:5px 15px;font-size:15px}
-.ub-maker-page .maker-controls #stop{width:auto;background:#b72b39;color:white;border-color:#921e2a}
-.ub-maker-page .maker-controls #play:not(:disabled):hover{background:#125b36;border-color:#0f4a2c}
-.ub-maker-page .maker-controls #stop:not(:disabled):hover{background:#921e2a;border-color:#751824}
-.ub-maker-page .maker-controls #play:disabled{background:#dbe9df;color:#476c55;border-color:#b5cebc;opacity:1}
-.ub-maker-page .maker-controls #stop:disabled{background:#f3dfe1;color:#90525a;border-color:#dfb9bf;opacity:1}
+.ub-maker-page .maker-controls #play{width:auto;min-height:42px;background:#00843d;color:#fff;border-color:#006c32;padding:5px 15px;font-size:15px}
+.ub-maker-page .maker-controls #stop{width:auto;background:#de2137;color:white;border-color:#bc1528}
+.ub-maker-page .maker-controls #play:not(:disabled):hover{background:#007233;border-color:#005d29}
+.ub-maker-page .maker-controls #stop:not(:disabled):hover{background:#c51a30;border-color:#a41325}
+.ub-maker-page .maker-controls #play:disabled{background:#ddf4e4;color:#3d7050;border-color:#b2dcbf;opacity:1}
+.ub-maker-page .maker-controls #stop:disabled{background:#ffe1e5;color:#a24b58;border-color:#efb6bf;opacity:1}
 .ub-maker-page .ribbon-tempo{border-right:1px solid #dce3ec;padding-right:6px}
 .ub-maker-page .ribbon-tempo output{font-size:14px;white-space:nowrap;min-width:63px;text-align:center}
 .ub-maker-page .maker-controls #adventure{display:grid;place-items:center;text-align:center;background:#eef5fd;color:#14263e;text-decoration:none}
