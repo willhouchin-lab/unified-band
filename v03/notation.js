@@ -16,7 +16,7 @@ const UBNotation=(()=>{
   const measureWidth=(right-headerEnd)/measures,barX=[left,...Array.from({length:measures},(_,k)=>headerEnd+(k+1)*measureWidth)],beatWidth=(measureWidth-2*pad)/3.5;
   return {barX,headerEnd,timeX,pad,beatWidth,xFor:b=>{const m=Math.floor(b/4);return headerEnd+m*measureWidth+pad+(b-m*4)*beatWidth;}};
  }
- const exportGeometry={width:920,rowHeight:202,base:146,space:27},editorGeometry={...exportGeometry,space:30};
+ const exportGeometry={width:920,rowHeight:202,base:146,space:27},editorGeometry={...exportGeometry,space:30,rowHeight:210,base:154};
  function render(events,c,legacy=false,options={}){
   const geom=options.editor==='export'?exportGeometry:editorGeometry,rowHeight=options.editor?geom.rowHeight:rowH,baseY=options.editor?geom.base:158,unit=options.editor?geom.space:space,drawGlyph=(name,x,y,fill=ink,center=false)=>glyph(name,x,y,fill,center,unit);
   const total=Math.max(1,Math.ceil(Math.max(0,...events.map(e=>e.beat+e.duration))/4)),strip=!!(options.continuous||options.windowed),width=options.editor?geom.width:options.windowed?total*440:strip?120+total*400:options.pageWidth|| (options.largeNotation&&options.singleMeasure?620:W),L=layout(c),i=UB.instr[c.instrument],measures=strip?total:options.singleMeasure?1:2,rowBeats=measures*4,rows=Math.ceil(total/measures),missing=new Set(options.missing||[]),empty=new Set(options.empty||[]),slots=new Set(options.slots||[]);let s='';
@@ -40,8 +40,8 @@ const UBNotation=(()=>{
     coords.set(k,{...a,yy,up,stemX,stemY});
    }
    for(const a of coords.values()){const {e,k,up,stemX,stemY,d}=a,sw=legacy?2:unit*defs.stemThickness;
-    if(e.type==='pair'&&e.beat%1===0&&coords.has(k+1)){const z=coords.get(k+1),mid=(L.low+L.high)/2,dir=legacy?true:Math.abs(d-mid)>=Math.abs(z.d-mid)?d<mid:z.d<mid;let ax=stemX(dir),bx=z.stemX(dir),ay=stemY(dir),by=z.stemY(dir),h=3.15*unit,dy=legacy?0:Math.max(-(unit/2)/2,Math.min((unit/2)/2,(by-ay)*.35)),top0=dir?Math.min(ay,by-dy)-h:Math.max(ay,by-dy)+h,top=options.editor?Math.max(origin+7,Math.min(origin+rowHeight-13,top0)):top0;
-      s+=line(ax,ay,ax,top,sw)+line(bx,by,bx,top+dy,sw)+line(ax-sw/2,top,bx+sw/2,top+dy,legacy?5:unit*defs.beamThickness);
+    if(e.type==='pair'&&e.beat%1===0&&coords.has(k+1)){const z=coords.get(k+1),mid=(L.low+L.high)/2,dir=legacy?true:Math.abs(d-mid)>=Math.abs(z.d-mid)?d<mid:z.d<mid;let ax=stemX(dir),bx=z.stemX(dir),ay=stemY(dir),by=z.stemY(dir),h=3.15*unit,dy=legacy?0:Math.max(-(unit/2)/2,Math.min((unit/2)/2,(by-ay)*.35)),top0=dir?Math.min(ay,by-dy)-h:Math.max(ay,by-dy)+h,beamWidth=legacy?5:unit*defs.beamThickness,margin=beamWidth/2+10,top=options.editor===true?Math.max(origin+margin-Math.min(0,dy),Math.min(origin+rowHeight-margin-Math.max(0,dy),top0)):options.editor?Math.max(origin+7,Math.min(origin+rowHeight-13,top0)):top0;
+      s+=line(ax,ay,ax,top,sw)+line(bx,by,bx,top+dy,sw)+line(ax-sw/2,top,bx+sw/2,top+dy,beamWidth);
     }else if(e.type==='pair'&&e.beat%1!==0&&coords.has(k-1))continue;
     else{let dir=legacy?true:up,x=stemX(dir),yy=stemY(dir),end=yy+(dir?-1:1)*unit*3.1;s+=line(x,yy,x,end,sw);if(e.duration===.5)s+=drawGlyph(dir?'flag8thUp':'flag8thDown',x,end);}
    }
