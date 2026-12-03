@@ -10,3 +10,30 @@
 .ub-dashboard .ub-trophy-item strong,.ub-dashboard .ub-trophy-item small{display:block;font-size:13px;line-height:1.35}
 .ub-dashboard .ub-trophy-item small{font-weight:500;color:#53647a}
 .ub-dashboard .ub-trophy-item:hover{border-color:#1554a5}
+
+/* Single-page profile setup, responsive and keyboard accessible. */
+.ub-welcome-wrap:has(.ub-welcome-single){padding:16px}
+.ub-welcome-single{width:min(1120px,100%);padding:22px 24px}
+.ub-welcome-single h1{margin:10px 0 2px}
+.ub-welcome-single .setup-intro{margin:0 0 12px;font-size:15px}
+.ub-welcome-single .setup-identity{display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,1.8fr);gap:14px}
+.ub-welcome-single .setup-field{background:#f7f9fc;border:1px solid #dce3eb;border-radius:14px;padding:12px;min-width:0}
+.ub-welcome-single .setup-field h2,.ub-welcome-single .setup-field label{font-size:16px;font-weight:800;margin:0 0 8px}
+.ub-welcome-single input[type=text]{width:100%;height:48px}
+.ub-welcome-single .caption{font-size:12px;margin:5px 0 0}
+.ub-welcome-single .ub-instruments{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ub-welcome-single .ub-instruments button{min-height:69px;padding:5px 2px;font-size:12px;line-height:1.2}
+.ub-welcome-single .ub-instruments button span{font-size:27px;margin:0 0 3px}
+.ub-welcome-single .setup-avatar-field{margin-top:10px}
+.ub-welcome-single .setup-avatar-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ub-welcome-single .setup-avatar-heading h2{margin:0}
+.ub-welcome-single #selectedAvatar{margin:0;font-size:13px;font-weight:700;color:#53647a}
+.ub-welcome-single .ub-avatars{grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:8px 0 0;max-height:46vh;overflow:auto;padding:4px}
+.ub-welcome-single .ub-avatars button{min-height:83px;min-width:0;padding:4px 2px;font-size:10px;gap:2px;overflow-wrap:anywhere}
+.ub-welcome-single .ub-avatars .ub-avatar{width:49px;height:49px;font-size:29px}
+.ub-welcome-single .ub-setup-actions{align-items:center;justify-content:flex-end;gap:10px;margin-top:10px}
+.ub-welcome-single .ub-status{flex:1;min-height:0;font-size:13px;margin:0}
+.ub-welcome-single .ub-status:empty{display:none}
+.ub-welcome-single #setupNext{min-height:48px;border-radius:25px;padding:10px 24px;font-size:17px}
+@media(max-width:850px){.ub-welcome-single .setup-identity{grid-template-columns:1fr}.ub-welcome-single .ub-avatars{grid-template-columns:repeat(6,minmax(0,1fr));max-height:48vh}}
+@media(max-width:480px){.ub-welcome-single{padding:14px}.ub-welcome-wrap:has(.ub-welcome-single){padding:8px}.ub-welcome-single .ub-instruments{grid-template-columns:repeat(2,minmax(0,1fr))}.ub-welcome-single .ub-avatars{grid-template-columns:repeat(4,minmax(0,1fr))}.ub-welcome-single .ub-status{flex-basis:100%}}
