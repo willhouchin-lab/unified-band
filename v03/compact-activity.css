@@ -1,8 +1,8 @@
 /* Compact activity layout: viewport-height-aware, without page zoom or clipped controls.
    Target: desktop/Chromebook browser content height <= 850px. Phones retain normal scrolling.
    All music engines, hit targets, labels and exercise data remain intact. */
-@media (min-width:761px) and (max-height:850px){
- .ub-compact{--compact-gap:8px;--compact-pad:12px}
+@media (min-width:761px){
+ .ub-compact{--compact-gap:8px;--compact-pad:12px;--ub-compact-revision:2}
  .ub-compact header.student-nav{min-height:48px;padding:3px 18px;gap:9px}
  .ub-compact header.student-nav .brand{font-size:clamp(20px,2.5vw,29px);letter-spacing:-.6px}
  .ub-compact header.student-nav a{min-height:44px}
@@ -101,31 +101,31 @@
  .ub-listen-page.ub-compact #activity>.listen-actions:has(>button[hidden]){display:none}
  .ub-listen-page.ub-compact #check,.ub-listen-page.ub-compact #next{min-height:48px}
  /* Other four activities: reduce chrome, keep playback within reach on longer scores. */
- .ub-compact-legacy main{max-width:1160px;padding:8px 16px}
- .ub-compact-legacy main>h1{font-size:28px;margin:0 0 3px}
- .ub-compact-legacy main>p{margin:3px 0 7px}
- .ub-compact-legacy .card h2{margin:0 0 5px;font-size:20px}
- .ub-compact-legacy .actions,.ub-compact-legacy .maker-row,.ub-compact-legacy .section-buttons,.ub-compact-legacy .tempo-row,.ub-compact-legacy .song-controls{margin:6px 0;gap:6px}
- .ub-compact-legacy .maker-layout{gap:10px;grid-template-columns:240px minmax(0,1fr)}
- .ub-compact-legacy .maker-tools{top:6px}
- .ub-compact-legacy .maker-help,.ub-compact-legacy .maker-completion{margin:4px 0}
- .ub-compact-legacy .maker-status:empty,.ub-compact-legacy .song-status:empty{min-height:0;margin:0}
- .ub-compact-legacy .maker-controls,.ub-compact-legacy .song-controls{position:sticky;bottom:0;background:#fff;z-index:2;border-top:1px solid #d6dce4;padding:6px;box-shadow:0 -3px 10px #14263e0c}
- .ub-compact-legacy .song-controls{padding:8px}
- .ub-compact-legacy .song-top,.ub-compact-legacy .requirements{margin:3px 0}
- .ub-compact-legacy .controls-adventure{gap:6px}
- .ub-compact-legacy .mode-box{gap:8px}
- .ub-compact-legacy .hud{padding:7px 12px}
- .ub-compact-legacy .mission{max-width:min(100%,calc((100dvh - 245px)*960/490));margin:0 auto}
- .ub-compact-legacy .mission-note{margin:4px 0;min-height:22px}
+ .ub-compact.ub-compact-legacy main{max-width:1160px;padding:8px 16px}
+ .ub-compact.ub-compact-legacy main>h1{font-size:28px;margin:0 0 3px}
+ .ub-compact.ub-compact-legacy main>p{margin:3px 0 7px}
+ .ub-compact.ub-compact-legacy .card h2{margin:0 0 5px;font-size:20px}
+ .ub-compact.ub-compact-legacy .actions,.ub-compact.ub-compact-legacy .maker-row,.ub-compact.ub-compact-legacy .section-buttons,.ub-compact.ub-compact-legacy .tempo-row,.ub-compact.ub-compact-legacy .song-controls{margin:6px 0;gap:6px}
+ .ub-compact.ub-compact-legacy .maker-layout{gap:10px;grid-template-columns:240px minmax(0,1fr)}
+ .ub-compact.ub-compact-legacy .maker-tools{top:6px}
+ .ub-compact.ub-compact-legacy .maker-help,.ub-compact.ub-compact-legacy .maker-completion{margin:4px 0}
+ .ub-compact.ub-compact-legacy .maker-status:empty,.ub-compact.ub-compact-legacy .song-status:empty{min-height:0;margin:0}
+ .ub-compact.ub-compact-legacy .maker-controls,.ub-compact.ub-compact-legacy .song-controls{position:sticky;bottom:0;background:#fff;z-index:2;border-top:1px solid #d6dce4;padding:6px;box-shadow:0 -3px 10px #14263e0c}
+ .ub-compact.ub-compact-legacy .song-controls{padding:8px}
+ .ub-compact.ub-compact-legacy .song-top,.ub-compact.ub-compact-legacy .requirements{margin:3px 0}
+ .ub-compact.ub-compact-legacy .controls-adventure{gap:6px}
+ .ub-compact.ub-compact-legacy .mode-box{gap:8px}
+ .ub-compact.ub-compact-legacy .hud{padding:7px 12px}
+ .ub-compact.ub-compact-legacy .mission{max-width:min(100%,calc((100dvh - 245px)*960/490));margin:0 auto}
+ .ub-compact.ub-compact-legacy .mission-note{margin:4px 0;min-height:22px}
 }
-@media(min-width:761px) and (max-height:850px) and (max-width:1000px){
+@media(min-width:761px) and (max-width:1000px){
  .ub-read-page.ub-compact #game{grid-template-columns:minmax(0,1fr)}
  .ub-read-page.ub-compact #game #score,.ub-read-page.ub-compact #game #prompt.prompt,.ub-read-page.ub-compact #game #answers,.ub-read-page.ub-compact #game #builder{grid-column:1;grid-row:auto}
  .ub-listen-page.ub-compact .listen-stage{grid-template-columns:minmax(0,1fr)}
  .ub-listen-page.ub-compact .listen-stage>#score,.ub-listen-page.ub-compact .listen-stage>#concealed,.ub-listen-page.ub-compact .listen-stage>.listen-actions,.ub-listen-page.ub-compact .listen-stage>#audioStatus,.ub-listen-page.ub-compact .listen-stage>#audioRecovery{grid-column:1;grid-row:auto}
  .ub-listen-page.ub-compact .listen-stage>.listen-actions{display:flex;flex-wrap:wrap}
  .ub-listen-page.ub-compact .listen-stage #listen{width:auto;flex:1}
- .ub-compact-legacy .maker-layout{grid-template-columns:1fr}
- .ub-compact-legacy .maker-tools{position:static}
+ .ub-compact.ub-compact-legacy .maker-layout{grid-template-columns:1fr}
+ .ub-compact.ub-compact-legacy .maker-tools{position:static}
 }
