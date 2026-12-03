@@ -16,11 +16,11 @@ const UBNotation=(()=>{
   return {barX,headerEnd,timeX,pad,beatWidth,xFor:b=>{const m=Math.floor(b/4);return headerEnd+m*measureWidth+pad+(b-m*4)*beatWidth;}};
  }
  function render(events,c,legacy=false,options={}){
-  const total=Math.max(1,Math.ceil(Math.max(0,...events.map(e=>e.beat+e.duration))/4)),strip=!!options.continuous,width=strip?120+total*400:options.largeNotation&&options.singleMeasure?620:W,L=layout(c),i=UB.instr[c.instrument],measures=strip?total:options.singleMeasure?1:2,rowBeats=measures*4,rows=Math.ceil(total/measures),missing=new Set(options.missing||[]),empty=new Set(options.empty||[]),slots=new Set(options.slots||[]);let s='';
+  const total=Math.max(1,Math.ceil(Math.max(0,...events.map(e=>e.beat+e.duration))/4)),strip=!!options.continuous,width=strip?120+total*400:options.pageWidth|| (options.largeNotation&&options.singleMeasure?620:W),L=layout(c),i=UB.instr[c.instrument],measures=strip?total:options.singleMeasure?1:2,rowBeats=measures*4,rows=Math.ceil(total/measures),missing=new Set(options.missing||[]),empty=new Set(options.empty||[]),slots=new Set(options.slots||[]);let s='';
   for(let row=0;row<rows;row++){let origin=row*rowH,base=origin+158,y=d=>base-d*step,rowMeasures=Math.min(measures,total-row*measures),spacing=systemSpacing(c,row,rowMeasures,width),barX=spacing.barX;
    for(let d=L.low;d<=L.high;d+=2)s+=line(18,y(d),width-18,y(d),legacy?1.4:space*defs.staffLineThickness);
    for(let k=0;k<barX.length;k++)s+=line(barX[k],y(L.high),barX[k],y(L.low),space*defs.thinBarlineThickness);
-   s+=text(31,origin+17,1+row*measures,12,'#627585');for(let m=1;m<rowMeasures;m++)s+=text(barX[m]+12,origin+17,m+1+row*measures,12,'#627585');
+   s+=text(31,origin+17,1+row*measures+(options.measureOffset||0),12,'#627585');for(let m=1;m<rowMeasures;m++)s+=text(barX[m]+12,origin+17,m+1+row*measures+(options.measureOffset||0),12,'#627585');
    if(L.trad){if(legacy){s+='<text x="26" y="'+(y(2)+10)+'" font-size="58" fill="'+ink+'">𝄞</text>';if(i.key===-2)s+=text(92,y(4)+6,'♭',30)+text(112,y(7)+6,'♭',30);if(i.key===1)s+=text(92,y(8)+6,'♯',30);}else{s+=glyph('gClef',27,y(2));if(i.key===-2)s+=glyph('accidentalFlat',91,y(4))+glyph('accidentalFlat',113,y(7));if(i.key===1)s+=glyph('accidentalSharp',91,y(8));}}
    if(row===0&&!L.reduced){const x=spacing.timeX;if(legacy)s+=text(x,y(6)+7,'4',20)+text(x,y(2)+7,'4',20);else s+=glyph('timeSig4',x,y(6),ink,true)+glyph('timeSig4',x,y(2),ink,true);}
    const items=events.map((e,k)=>({e,k})).filter(({e})=>e.beat>=row*rowBeats&&e.beat<(row+1)*rowBeats).map(({e,k})=>{const p=missing.has(k)||e.degree===null?null:UB.pitch(e.degree,c.instrument);return {e,k,p,d:p?L.position(p):(L.low+L.high)/2,x:spacing.xFor(e.beat-row*rowBeats)};});
