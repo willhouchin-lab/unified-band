@@ -1,0 +1,2 @@
+/* Reusable progress and artwork for Read activities. */
+window.UBReadUI={progress(done,total){const host=document.getElementById('readDots');if(!host)return;host.replaceChildren();for(let i=0;i<total;i++){const d=document.createElement('span');d.className=i<done?'done':i===done?'current':'';d.textContent=i<done?'✓':'';host.append(d);}},art(key){const img=document.getElementById('readArt'),src=window.UBDesignArt?.[key];if(img&&src){img.src=src;img.hidden=false;}}};
