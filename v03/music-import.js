@@ -15,8 +15,14 @@ if(!validBars(bars))throw Error('Choose an excerpt containing at least one sound
 function make(raw){if(!raw||!validBars(raw.bars))return null;const title=typeof raw.title==='string'?raw.title.trim().slice(0,70):'';return {id:'imported',title:title||'Imported melody',credit:'Teacher-provided melody · Unified Band adaptation',art:'joy',description:'Imported teacher music',bars:raw.bars.map(b=>b.map(v=>[...v]))};}
 function pack(s){const v=make(s);return v?JSON.stringify([1,v.title,v.bars]):'';}
 function unpack(raw){try{if(typeof raw!=='string'||raw.length>6000)return null;const v=JSON.parse(raw);return Array.isArray(v)&&v.length===3&&v[0]===1?make({title:v[1],bars:v[2]}):null;}catch{return null;}}
-function read(hash){try{return unpack(new URLSearchParams(hash.replace(/^#/,'')).get('music'));}catch{return null;}}
+function read(hash){try{const p=new URLSearchParams(hash.replace(/^#/,''));if(p.has('music'))return unpack(p.get('music'));const raw=p.get('lesson');if(!raw||raw.length>12000)return null;const l=JSON.parse(raw);return l[0]===2?unpack(l[4]):null;}catch{return null;}}
+function sections(song){return [{id:'all',label:'Whole excerpt',start:0,end:song.bars.length},...Array.from({length:Math.ceil(song.bars.length/2)},(_,i)=>({id:'part-'+(i+1),label:'Measure'+(2*i+1===song.bars.length?' '+(2*i+1):'s '+(2*i+1)+'–'+(2*i+2)),start:i*2,end:Math.min(i*2+2,song.bars.length)}))].filter(s=>song.bars.slice(s.start,s.end).some(b=>b.some(v=>v[0]!==null)));}
+function excerpt(song,id='all'){const s=sections(song).find(s=>s.id===id);if(!s)throw Error('Invalid or entirely silent practice section');return song.bars.slice(s.start,s.end);}
+function requirements(song,id='all'){const bars=excerpt(song,id),flat=bars.flat(),pitches=[...new Set(flat.filter(v=>v[0]!==null).map(v=>v[0]))].sort((a,b)=>a-b),rhythms=S.rhythmTypes.filter(t=>flat.some(([d,dur])=>(d===null?dur===2?'halfrest':'rest':dur===2?'half':dur===.5?'tadi':'ta')===t));return {pitches,rhythms};}
+function phrases(song,id='all'){return excerpt(song,id).filter(b=>b.some(v=>v[0]!==null)).map(b=>{let beat=0;return b.map(([degree,duration])=>{const e={degree,beat,duration,type:degree===null?'rest':duration===2?'half':duration===.5?'pair':'quarter'};beat+=duration;return e;});});}
+function patterns(song,id='all'){return [...new Map(phrases(song,id).map(es=>{const p=[];for(const e of es){if(e.duration===.5){if(e.beat%1===0)p.push('tadi');}else{p.push(e.degree===null?e.duration===2?'halfrest':'rest':e.duration===2?'half':'ta');if(e.duration===2)p.push('hold');}}return [p.join(','),p];})).values()];}
+function selection(search,hash){const p=new URLSearchParams(search);if(p.get('song')!=='imported')return {song:null,part:'all',invalid:false};const song=read(hash),part=p.get('part')||'all';return {song,part,invalid:!song||!sections(song).some(s=>s.id===part)};}
 function hash(s){return '#music='+encodeURIComponent(pack(s));}
 function link(path,p,s,part='all',tempo=p.tempo){return S.link(path,p)+'&song=imported&part='+encodeURIComponent(part)+'&songTempo='+encodeURIComponent(tempo)+hash(s);}
-return {parse,parts,title,validBars,convert,make,pack,unpack,read,hash,link,limit};
+return {parse,parts,title,validBars,convert,make,pack,unpack,read,selection,hash,link,sections,excerpt,requirements,phrases,patterns,limit};
 })();if(typeof module!=='undefined')module.exports=UBImport;

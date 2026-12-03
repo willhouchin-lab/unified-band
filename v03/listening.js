@@ -5,7 +5,7 @@ const UBListening=(()=>{
  function reference(){return [note(0)];}
  function pitchPrompt(degree){return [note(0),note(null,1),note(degree,2)];}
  function phrase(p,rng=Math.random){p=S.normalize(p);const ds=S.pitches(p.pitches),patterns=S.rhythmPatterns(S.rhythms(p.rhythms)).filter(x=>x.reduce((a,t)=>a+(t==='tadi'?2:S.voiced(t)?1:0),0)>=2);const pattern=patterns[Math.floor(rng()*patterns.length)];let beat=0,prev=null,out=[];for(const t of pattern){const dur=S.rhythmBeats(t),count=t==='tadi'?2:1;for(let j=0;j<count;j++){let d=null;if(S.voiced(t)){const near=ds.filter(x=>prev===null||Math.abs(x-prev)<=2);const pool=near.length?near:ds;d=pool[Math.floor(rng()*pool.length)];prev=d;}out.push(note(d,beat+j*dur/count,dur/count));}beat+=dur;}return out;}
- function puzzle(p,rng=Math.random){const events=phrase(p,rng),notes=events.map((e,i)=>e.degree===null?-1:i).filter(i=>i>=0),count=Math.min(3,Math.max(1,Math.floor(notes.length/2))),slots=S.choices(notes,rng).slice(0,count).sort((a,b)=>a-b);return {events,slots,answers:Object.fromEntries(slots.map(i=>[i,null]))};}
+ function puzzle(p,rng=Math.random,source=null){const events=source?source.map(e=>({...e})):phrase(p,rng),notes=events.map((e,i)=>e.degree===null?-1:i).filter(i=>i>=0),count=Math.min(3,Math.max(1,Math.floor(notes.length/2))),slots=S.choices(notes,rng).slice(0,count).sort((a,b)=>a-b);return {events,slots,answers:Object.fromEntries(slots.map(i=>[i,null]))};}
  function place(q,i,d,p){if(!q.slots.includes(i)||!S.pitches(S.normalize(p).pitches).includes(d))return q;return {...q,answers:{...q.answers,[i]:d}};}
  function ready(q){return q.slots.every(i=>q.answers[i]!==null);}
  function correct(q){return ready(q)&&q.slots.every(i=>q.answers[i]===q.events[i].degree);}
