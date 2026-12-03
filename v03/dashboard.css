@@ -37,3 +37,16 @@
 .ub-welcome-single #setupNext{min-height:48px;border-radius:25px;padding:10px 24px;font-size:17px}
 @media(max-width:850px){.ub-welcome-single .setup-identity{grid-template-columns:1fr}.ub-welcome-single .ub-avatars{grid-template-columns:repeat(6,minmax(0,1fr));max-height:48vh}}
 @media(max-width:480px){.ub-welcome-single{padding:14px}.ub-welcome-wrap:has(.ub-welcome-single){padding:8px}.ub-welcome-single .ub-instruments{grid-template-columns:repeat(2,minmax(0,1fr))}.ub-welcome-single .ub-avatars{grid-template-columns:repeat(4,minmax(0,1fr))}.ub-welcome-single .ub-status{flex-basis:100%}}
+
+/* Approved homepage: always-visible practice categories and direct activity buttons. */
+.ub-dashboard .ub-categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch;margin:0 0 16px}
+.ub-dashboard .ub-practice-group{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0;padding:11px 12px 12px;background:var(--tint);border:1px solid color-mix(in srgb,var(--accent) 42%,white);border-radius:17px;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 54%,white);scroll-margin-top:14px}
+.ub-dashboard .ub-category-heading{display:flex;align-items:center;justify-content:center;margin:0;min-height:120px;color:#14263e;font-size:23px;font-weight:800}
+.ub-dashboard .ub-category-image{display:block;width:min(150px,100%);height:auto;object-fit:contain;aspect-ratio:150/164}
+.ub-dashboard .ub-practice-links{display:grid;gap:7px}
+.ub-dashboard .ub-practice-link{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px;background:white;border:1px solid color-mix(in srgb,var(--accent) 55%,white);border-radius:10px;padding:8px 10px;text-decoration:none;color:#14263e;font-size:14px;font-weight:750;line-height:1.25;overflow-wrap:anywhere;transition:background .12s,border-color .12s}
+.ub-dashboard .ub-practice-link:hover{background:#f8fbff;border-color:var(--accent)}
+.ub-dashboard .ub-practice-link:focus-visible{outline:3px solid #1554a5;outline-offset:2px}
+.ub-dashboard .ub-practice-arrow{flex:none;font-size:22px;font-weight:750;color:#53647a;line-height:1}
+@media(max-width:1100px){.ub-dashboard .ub-categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.ub-dashboard .ub-categories{grid-template-columns:1fr}.ub-dashboard .ub-category-image{width:128px}.ub-dashboard .ub-category-heading{min-height:0}}
