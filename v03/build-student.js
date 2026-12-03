@@ -93,6 +93,7 @@ function buildStudent(note,finger,rhythm){
  rhythm=rep(rhythm,"(t==='rest'?'<text","(t==='hold'?'<path d=\"M18 34H62\" stroke=\"currentColor\" stroke-width=\"3\" stroke-dasharray=\"6 5\"/>':t==='halfrest'?'<path d=\"M18 38H62\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"28\" y=\"32\" width=\"24\" height=\"6\" fill=\"currentColor\"/>':t==='half'?'<ellipse cx=\"35\" cy=\"47\" rx=\"9\" ry=\"5\" fill=\"white\" stroke=\"currentColor\" stroke-width=\"2.5\" transform=\"rotate(-15 35 47)\"/><path d=\"M43 46V12\" stroke=\"currentColor\" stroke-width=\"2\"/>':t==='rest'?'<text");
  rhythm=rep(rhythm,"p.map(t=>R.names[t]).join(', ')","p.filter(t=>t!=='hold').map(t=>R.names[t]).join(', ')");
 
- return {'student-note.html':note,'student-fingering.html':finger,'student-rhythm.html':rhythm};
+ const lessonBridge=s=>s.replace('</body></html>',"<link rel=\"stylesheet\" href=\"lessons.css?v=120\"><script src=\"lessons.js?v=120\"></script><script src=\"lesson-bridge.js?v=120\"></script></body></html>");
+ return {'student-note.html':lessonBridge(note),'student-fingering.html':lessonBridge(finger),'student-rhythm.html':lessonBridge(rhythm)};
 }
 if(typeof module!=='undefined'){module.exports=buildStudent;if(typeof require==='function'&&require.main===module){const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,p),'utf8');for(const [name,html] of Object.entries(buildStudent(read('../note-detective.html'),read('fingering-match.html'),read('rhythm-lab.html'))))fs.writeFileSync(path.join(__dirname,name),html);}}
