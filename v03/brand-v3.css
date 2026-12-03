@@ -1,0 +1,27 @@
+/* Unified Band shared visual identity, v3 */
+:root{--ub-navy:#101e34;--ub-blue:#203e62;--ub-gold:#ffda75;--ub-orange:#c65a00;--ub-cream:#f7f5f0}
+body.rhythm-design .ub-nav,body.ub-dashboard .ub-nav{position:sticky;isolation:isolate;overflow:hidden;background:linear-gradient(155deg,#101c30 8%,#152c48 65%,#1e3e65)}
+.ub-nav::before,.ub-nav::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;right:0;bottom:0;height:220px;background:linear-gradient(130deg,#234979,#3e699f);clip-path:path("M 0 115 C 55 70 90 160 150 85 S 260 10 320 35 L 320 240 L 0 240 Z");opacity:.65}
+.ub-nav::after{height:170px;opacity:.8;background:linear-gradient(140deg,#1e3d69,#4979ad);clip-path:path("M 0 100 C 80 95 110 5 200 40 S 280 25 320 0 L 320 200 L 0 200 Z")}
+.ub-nav .ub-mark i,.ub-nav .ub-mark i:nth-child(4){background:linear-gradient(155deg,#ffd76a,#f58a23);box-shadow:inset 1px 1px 1px #fff4}
+.ub-nav .ub-brand{letter-spacing:-1px;font-weight:850}
+body.rhythm-design .ub-nav a[aria-current=page],body.ub-dashboard .ub-nav a[aria-current=page]{background:linear-gradient(120deg,#ffeaa0,#ffd36b);border-radius:28px;box-shadow:0 3px 10px #06132733}
+.ub-nav a svg{width:25px;height:25px;flex:none}
+body.rhythm-design #activity.echo-mode #instruction{display:flex;align-items:center;gap:16px;background:linear-gradient(115deg,#e6f3ff,#d6e9fa 70%,#d1e4f5);box-shadow:inset 0 1px 3px #aac8e733}
+.ub-instruction-icon{width:60px;height:60px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#c9e6ff,#a9d0f7)}
+.ub-instruction-icon svg{width:40px;height:40px}.ub-listen-word{color:#1554a5}.ub-tap-word{color:#ba5000}
+body.rhythm-design #echoStages{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:stretch;gap:10px}
+.ub-stage-arrow{display:grid;place-items:center;color:#667b90;font-size:29px;font-weight:800}
+body.rhythm-design .echo-stage{background:linear-gradient(145deg,#e6f1ff,#d8e7fa);box-shadow:inset 0 1px 1px #fff9}
+body.rhythm-design .echo-stage.response{background:linear-gradient(145deg,#fff6e5,#ffecd1)}
+body.rhythm-design .echo-stage .stage-beat{background:linear-gradient(145deg,#c8dfff,#b6d2f2);box-shadow:inset 0 1px 1px #fff6}
+body.rhythm-design .echo-stage.response .stage-beat{background:linear-gradient(145deg,#ffe5b9,#ffd69a)}
+body.rhythm-design .echo-stage .stage-beat.on{background:#1554a5;color:#fff;border-color:#14263e}
+body.rhythm-design .echo-stage.response .stage-beat.on{background:#b94f00;color:#fff;border-color:#14263e}
+body.rhythm-design #tap{background:linear-gradient(180deg,#e8730b,#bd5000);box-shadow:0 3px 0 #843600,inset 0 1px 1px #fff4}
+body.rhythm-design #tap.hit{background:#ffda75;color:#14263e}
+body.rhythm-design #tap .tap-key{display:grid;place-items:center;padding:0;border:0}
+body.rhythm-design #tap .tap-key svg{width:48px;height:38px}
+body.rhythm-design .rhythm-title img{background:linear-gradient(145deg,#7770bd,#45417c);padding:15px;border-radius:20px;box-shadow:inset 0 1px 2px #fff5,0 4px 10px #14263e1a}
+body.rhythm-design header.student-nav{display:flex;min-height:66px;align-self:start;position:relative;z-index:1}
+@media(max-width:760px){body.rhythm-design .ub-nav,body.ub-dashboard .ub-nav{position:static}.ub-nav::before,.ub-nav::after{display:none}body.rhythm-design #echoStages{grid-template-columns:1fr}.ub-stage-arrow{transform:rotate(90deg);height:24px}.ub-instruction-icon{width:44px;height:44px}.ub-instruction-icon svg{width:30px;height:30px}}
