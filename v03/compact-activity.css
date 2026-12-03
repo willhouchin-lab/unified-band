@@ -1,0 +1,131 @@
+/* Compact activity layout: viewport-height-aware, without page zoom or clipped controls.
+   Target: desktop/Chromebook browser content height <= 850px. Phones retain normal scrolling.
+   All music engines, hit targets, labels and exercise data remain intact. */
+@media (min-width:761px) and (max-height:850px){
+ .ub-compact{--compact-gap:8px;--compact-pad:12px}
+ .ub-compact header.student-nav{min-height:48px;padding:3px 18px;gap:9px}
+ .ub-compact header.student-nav .brand{font-size:clamp(20px,2.5vw,29px);letter-spacing:-.6px}
+ .ub-compact header.student-nav a{min-height:44px}
+ .ub-compact .ub-profile-pic{width:40px;height:40px}
+ .ub-compact .ub-profile-corner{min-height:44px;padding-left:10px}
+ .ub-compact .ub-nav{padding:16px 10px;gap:5px;overflow-y:auto}
+ .ub-compact .ub-brand{padding-bottom:12px;margin-bottom:0}
+ .ub-compact .ub-nav a{padding:10px 12px;min-height:44px}
+ .ub-compact main{padding:6px 18px 12px;margin:0 auto;width:100%}
+ /* Existing header already contains the individual activity title and profile.
+    Avoid displaying the same title twice in compact mode; keep semantic h1. */
+ .ub-compact .rhythm-title,.ub-compact .ub-read-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0}
+ .ub-compact .card{margin:6px 0;padding:12px}
+ .ub-compact #changeMode{min-height:44px;padding:4px 8px;margin:0}
+ .ub-compact .lesson-return{padding:8px 12px;margin:4px 0}
+ .ub-compact .lesson-return p{margin:3px 0}
+ .ub-compact .lesson-completion-actions{gap:6px;flex-wrap:wrap}
+ .ub-compact #feedback:not(:empty){min-height:22px;margin:0;line-height:1.3}
+ /* Rhythm activities */
+ body.rhythm-design.ub-compact #activity.echo-mode,
+ body.rhythm-design.ub-compact #activity.detective-mode,
+ body.rhythm-design.ub-compact #activity.builder-mode{gap:8px;padding:12px;margin:4px 0}
+ body.rhythm-design.ub-compact #activity #instruction{padding:8px 12px;font-size:clamp(17px,1.8vw,23px);min-height:44px;margin:0}
+ body.rhythm-design.ub-compact .ub-instruction-icon{width:42px;height:42px}
+ body.rhythm-design.ub-compact .ub-instruction-icon img{width:34px;height:34px}
+ body.rhythm-design.ub-compact .ub-instruction-icon svg{width:32px;height:32px}
+ body.rhythm-design.ub-compact #progressRow{margin:0}
+ body.rhythm-design.ub-compact #activity.detective-mode #notationArea{min-height:100px;padding:4px 12px}
+ body.rhythm-design.ub-compact #activity.detective-mode .score svg{max-height:148px}
+ body.rhythm-design.ub-compact #activity.detective-mode #choices{gap:7px}
+ body.rhythm-design.ub-compact #activity.detective-mode #choices .detective-answer{padding:6px 12px;gap:10px}
+ body.rhythm-design.ub-compact #activity.detective-mode .rhythm-options .syllable-tile{min-height:44px;padding:5px 3px;font-size:clamp(17px,2.4vw,30px)}
+ body.rhythm-design.ub-compact #activity.detective-mode .choice-number{height:44px}
+ body.rhythm-design.ub-compact #activity.echo-mode #notationArea{min-height:58px;padding:0 6px}
+ body.rhythm-design.ub-compact #activity.echo-mode .rhythm-play #play{min-height:48px;padding:7px 18px}
+ body.rhythm-design.ub-compact #echoStages{margin:0;gap:8px}
+ body.rhythm-design.ub-compact .echo-stage{padding:8px 10px;gap:8px}
+ body.rhythm-design.ub-compact .echo-stage .stage-beat{min-height:48px;max-height:64px;aspect-ratio:auto}
+ body.rhythm-design.ub-compact .echo-stage strong img{width:36px;height:36px}
+ body.rhythm-design.ub-compact #tap{min-height:64px;margin:0 auto}
+ body.rhythm-design.ub-compact #tapHelp{font-size:13px;line-height:1.25}
+ body.rhythm-design.ub-compact #builder{gap:8px}
+ body.rhythm-design.ub-compact .builder-palette,body.rhythm-design.ub-compact .builder-workspace{padding:9px 12px}
+ body.rhythm-design.ub-compact .builder-section-heading{margin-bottom:5px}
+ body.rhythm-design.ub-compact .builder-section-heading h3{font-size:21px}
+ body.rhythm-design.ub-compact #cells{margin:4px 0;gap:8px}
+ body.rhythm-design.ub-compact #cells button{min-height:140px;padding:4px}
+ body.rhythm-design.ub-compact #palette{gap:8px}
+ body.rhythm-design.ub-compact #palette button{min-height:130px;padding:4px}
+ body.rhythm-design.ub-compact .builder-tools{margin-top:5px}
+ body.rhythm-design.ub-compact .builder-tools button{min-height:44px}
+ body.rhythm-design.ub-compact .builder-mode #play{min-height:50px}
+ body.rhythm-design.ub-compact .builder-mode #stop{min-height:48px}
+ /* Read activities: retain the large notation and chart art; put prompts beside choices. */
+ .ub-read-page.ub-compact #game{gap:8px;padding:12px;margin:4px 0;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center}
+ .ub-read-page.ub-compact #game>*{grid-column:1/-1}
+ .ub-read-page.ub-compact #game #score,.ub-read-page.ub-compact #game #prompt.prompt{grid-column:1;grid-row:3;width:100%;min-width:0;padding:6px}
+ .ub-read-page.ub-compact #game #answers{grid-column:2;grid-row:3}
+ .ub-read-page.ub-compact #game #builder{grid-column:2;grid-row:3;min-width:0}
+ .ub-read-page.ub-compact #game h2{padding:10px 14px;font-size:clamp(19px,2vw,25px)}
+ .ub-read-page.ub-compact #game .answers{gap:8px}
+ .ub-read-page.ub-compact #game .answers button{min-height:78px;padding:7px}
+ .ub-read-page.ub-compact #game .prompt svg{height:220px}
+ .ub-read-page.ub-compact #game #score svg{max-height:none}
+ .ub-read-page.ub-compact #game .answers svg{height:145px}
+ .ub-read-page.ub-compact #game .answers .large-pitch svg{height:auto}
+ .ub-read-page.ub-compact #game details summary{min-height:44px;padding:7px 0}
+ /* Listening: keep a generous score, with playback controls alongside it. */
+ .ub-listen-page.ub-compact #activity{gap:8px;margin:4px 0;padding:12px}
+ .ub-listen-page.ub-compact .listen-header{position:relative;min-height:44px}
+ .ub-listen-page.ub-compact .listen-header h2{margin:0}
+ .ub-listen-page.ub-compact .listen-progress-row{gap:8px}
+ .ub-listen-page.ub-compact .listen-instruction{padding:7px 12px;gap:10px;font-size:clamp(17px,1.8vw,23px)}
+ .ub-listen-page.ub-compact .ub-instruction-icon{width:42px;height:42px}
+ .ub-listen-page.ub-compact .listen-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(148px,19%);align-items:center;gap:8px;padding:8px 12px}
+ .ub-listen-page.ub-compact .listen-stage>#score,.ub-listen-page.ub-compact .listen-stage>#concealed{grid-column:1;grid-row:1/4;min-width:0}
+ .ub-listen-page.ub-compact .listen-stage>.listen-actions{grid-column:2;grid-row:1;align-self:center;display:grid;grid-template-columns:1fr;gap:5px;margin:0}
+ .ub-listen-page.ub-compact .listen-stage #listen{width:100%;min-height:48px;font-size:19px;padding:5px 9px}
+ .ub-listen-page.ub-compact .listen-stage #stop,.ub-listen-page.ub-compact .listen-stage #reference{min-height:44px;padding:4px 6px;font-size:14px}
+ .ub-listen-page.ub-compact .listen-stage #audioStatus{grid-column:2;grid-row:2;font-size:12px;overflow-wrap:anywhere}
+ .ub-listen-page.ub-compact .listen-stage #audioRecovery{grid-column:2;grid-row:3}
+ .ub-listen-page.ub-compact .listen-stage #audioRecovery[open]{grid-column:1/-1;grid-row:4}
+ .ub-listen-page.ub-compact .listen-stage .score svg{width:100%;height:auto}
+ .ub-listen-page.ub-compact #activity[data-mode=puzzle] .listen-stage .score svg{min-width:560px;max-width:1100px}
+ .ub-listen-page.ub-compact #puzzlePanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px;align-items:start}
+ .ub-listen-page.ub-compact #puzzlePanel>.listen-actions{grid-column:1/-1;margin:0}
+ .ub-listen-page.ub-compact #puzzlePanel .puzzle-workspace,.ub-listen-page.ub-compact #puzzlePanel .puzzle-palette{margin:0;padding:9px}
+ .ub-listen-page.ub-compact #puzzlePanel .pitch-choices button,.ub-listen-page.ub-compact #puzzlePanel .slot-list button{min-height:58px}
+ .ub-listen-page.ub-compact #puzzlePanel h3,.ub-listen-page.ub-compact #echoPanel h3{font-size:18px;margin-bottom:5px}
+ .ub-listen-page.ub-compact #puzzlePanel .caption{font-size:12px;margin:5px 0 0}
+ .ub-listen-page.ub-compact #echoPanel .echo-workspace,.ub-listen-page.ub-compact #echoPanel .echo-key-panel{padding:9px;margin:0 0 7px}
+ .ub-listen-page.ub-compact #echoPanel .echo-chip{min-height:48px}
+ .ub-listen-page.ub-compact #echoPanel .echo-keyboard button{min-height:78px}
+ .ub-listen-page.ub-compact #echoPanel .caption{font-size:13px;margin:4px 0}
+ .ub-listen-page.ub-compact #activity>.listen-actions{margin:0}
+ .ub-listen-page.ub-compact #activity>.listen-actions:has(>button[hidden]){display:none}
+ .ub-listen-page.ub-compact #check,.ub-listen-page.ub-compact #next{min-height:48px}
+ /* Other four activities: reduce chrome, keep playback within reach on longer scores. */
+ .ub-compact-legacy main{max-width:1160px;padding:8px 16px}
+ .ub-compact-legacy main>h1{font-size:28px;margin:0 0 3px}
+ .ub-compact-legacy main>p{margin:3px 0 7px}
+ .ub-compact-legacy .card h2{margin:0 0 5px;font-size:20px}
+ .ub-compact-legacy .actions,.ub-compact-legacy .maker-row,.ub-compact-legacy .section-buttons,.ub-compact-legacy .tempo-row,.ub-compact-legacy .song-controls{margin:6px 0;gap:6px}
+ .ub-compact-legacy .maker-layout{gap:10px;grid-template-columns:240px minmax(0,1fr)}
+ .ub-compact-legacy .maker-tools{top:6px}
+ .ub-compact-legacy .maker-help,.ub-compact-legacy .maker-completion{margin:4px 0}
+ .ub-compact-legacy .maker-status:empty,.ub-compact-legacy .song-status:empty{min-height:0;margin:0}
+ .ub-compact-legacy .maker-controls,.ub-compact-legacy .song-controls{position:sticky;bottom:0;background:#fff;z-index:2;border-top:1px solid #d6dce4;padding:6px;box-shadow:0 -3px 10px #14263e0c}
+ .ub-compact-legacy .song-controls{padding:8px}
+ .ub-compact-legacy .song-top,.ub-compact-legacy .requirements{margin:3px 0}
+ .ub-compact-legacy .controls-adventure{gap:6px}
+ .ub-compact-legacy .mode-box{gap:8px}
+ .ub-compact-legacy .hud{padding:7px 12px}
+ .ub-compact-legacy .mission{max-width:min(100%,calc((100dvh - 245px)*960/490));margin:0 auto}
+ .ub-compact-legacy .mission-note{margin:4px 0;min-height:22px}
+}
+@media(min-width:761px) and (max-height:850px) and (max-width:1000px){
+ .ub-read-page.ub-compact #game{grid-template-columns:minmax(0,1fr)}
+ .ub-read-page.ub-compact #game #score,.ub-read-page.ub-compact #game #prompt.prompt,.ub-read-page.ub-compact #game #answers,.ub-read-page.ub-compact #game #builder{grid-column:1;grid-row:auto}
+ .ub-listen-page.ub-compact .listen-stage{grid-template-columns:minmax(0,1fr)}
+ .ub-listen-page.ub-compact .listen-stage>#score,.ub-listen-page.ub-compact .listen-stage>#concealed,.ub-listen-page.ub-compact .listen-stage>.listen-actions,.ub-listen-page.ub-compact .listen-stage>#audioStatus,.ub-listen-page.ub-compact .listen-stage>#audioRecovery{grid-column:1;grid-row:auto}
+ .ub-listen-page.ub-compact .listen-stage>.listen-actions{display:flex;flex-wrap:wrap}
+ .ub-listen-page.ub-compact .listen-stage #listen{width:auto;flex:1}
+ .ub-compact-legacy .maker-layout{grid-template-columns:1fr}
+ .ub-compact-legacy .maker-tools{position:static}
+}
