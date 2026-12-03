@@ -19,7 +19,7 @@ for(const el of root.children)node(el);ctx.restore();return vb[3]*factor;}
 async function create({score,title,composer,avatar,filled,total=16}){
 title=String(title||'').trim().slice(0,80)||'My composition';composer=String(composer||'').trim().slice(0,40)||'Student composer';
 const fonts=await document.fonts.load('108px "UBBravura"',String.fromCodePoint(0xe4e5,0xe084,0xe0a4));if(!fonts.length)throw Error('Music notation font is unavailable.');
-const box=score.match(/viewBox="([^"]+)"/);if(!box)throw Error('Invalid score dimensions.');const vb=box[1].split(/\s+/).map(Number),H=Math.max(655,Math.ceil(132+vb[3]*1060/vb[2]+58));const canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Image creation is unavailable.');
+const box=score.match(/viewBox="([^"]+)"/);if(!box)throw Error('Invalid score dimensions.');const vb=box[1].split(/\s+/).map(Number),H=total<=16?655:Math.max(655,Math.ceil(132+vb[3]*1060/vb[2]+58));const canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Image creation is unavailable.');
 ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
 ctx.textAlign='left';ctx.textBaseline='middle';
 ctx.fillStyle=ink;fontFit(ctx,title,875,46,800);ctx.fillText(title,40,55,875);
