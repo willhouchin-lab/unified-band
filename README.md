@@ -30,3 +30,6 @@ Open `v03/teacher-studio.html` to configure a single activity or sequence up to 
 
 ## Music Designer v0.13
 Open `v03/music-designer.html` from Teacher Studio. Import one part/excerpt from uncompressed MusicXML, select explicit pitch convention and sounding tonic, validate current rhythm/pitch vocabulary, preview adaptation, and copy student score-practice or Space Adventure link. Try Load example first. Source stays local; links contain adapted notes and title only (plus configured practice settings). Custom music lesson embedding and fuller editor/import support deferred. Run `node v03/music-import.test.js`; browser and actual source files require review. Note Detective starts without solfège labels and offers its own label support.
+
+## Repertoire lessons v0.14
+Import music in Music Designer, validate, select practice excerpt, then choose Create lesson from music. Teacher Studio opens seven suggested editable activities. Share a versioned lesson link; prior links remain supported. Rhythms and listening prompts use actual bars; full score and Space Adventure share exact excerpt. Run `node v03/repertoire-lessons.test.js` and `node v03/lessons.test.js`. Teacher confirmed basic MusicXML import with Jingle Bells; new lesson workflow needs browser and classroom testing. Named phrases and durable teaching library remain future work.
