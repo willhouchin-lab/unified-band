@@ -93,6 +93,8 @@ function buildStudent(note,finger,rhythm){
  rhythm=rep(rhythm,"(t==='rest'?'<text","(t==='hold'?'<path d=\"M18 34H62\" stroke=\"currentColor\" stroke-width=\"3\" stroke-dasharray=\"6 5\"/>':t==='halfrest'?'<path d=\"M18 38H62\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"28\" y=\"32\" width=\"24\" height=\"6\" fill=\"currentColor\"/>':t==='half'?'<ellipse cx=\"35\" cy=\"47\" rx=\"9\" ry=\"5\" fill=\"white\" stroke=\"currentColor\" stroke-width=\"2.5\" transform=\"rotate(-15 35 47)\"/><path d=\"M43 46V12\" stroke=\"currentColor\" stroke-width=\"2\"/>':t==='rest'?'<text");
  rhythm=rep(rhythm,"p.map(t=>R.names[t]).join(', ')","p.filter(t=>t!=='hold').map(t=>R.names[t]).join(', ')");
 
+ note=rep(note,'<div class="score" id="score"></div>',"<div class=\"score\" id=\"score\"></div><details><summary>Note Detective supports</summary><label><input id=\"noteLabelSupport\" type=\"checkbox\"> Show solfège on the note</label></details>");
+ note=rep(note,';const hintAudio=new UBAudioLab();',";const noteLesson=new URLSearchParams(location.hash.slice(1)).has('lesson');if(!noteLesson)$('labels').checked=false;$('noteLabelSupport').checked=$('labels').checked;$('noteLabelSupport').onchange=()=>{$('labels').checked=$('noteLabelSupport').checked;if(config){config.labels=$('labels').checked;if(!state.done)draw();}};const hintAudio=new UBAudioLab();");
  const lessonBridge=s=>s.replace('</body></html>',"<link rel=\"stylesheet\" href=\"lessons.css?v=120\"><script src=\"lessons.js?v=120\"></script><script src=\"lesson-bridge.js?v=120\"></script></body></html>");
  return {'student-note.html':lessonBridge(note),'student-fingering.html':lessonBridge(finger),'student-rhythm.html':lessonBridge(rhythm)};
 }
