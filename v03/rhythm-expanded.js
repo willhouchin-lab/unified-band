@@ -8,7 +8,7 @@ function valid(p){return Array.isArray(p)&&p.length===4&&tokens(p).every(t=>type
 function events(p){if(!valid(p))throw Error('Invalid four-beat rhythm');return p.flatMap((t,b)=>t==='hold'?[]:t==='tadi'?[{beat:b,duration:.5,degree:0,type:'pair'},{beat:b+.5,duration:.5,degree:0,type:'pair'}]:[{beat:b,duration:S.rhythmBeats(t),degree:S.voiced(t)?0:null,type:S.voiced(t)?t==='half'?'half':'quarter':'rest'}]);}
 function onsets(p){return events(p).filter(e=>e.degree!==null).map(e=>e.beat);}
 function signature(p){return p.join(',');}
-function question(allowed,previous='',rng=Math.random){const all=pool(allowed),other=all.filter(x=>signature(x)!==previous),opts=other.length?other:all,p=opts[Math.floor(rng()*opts.length)];return {pattern:p,choices:S.choices([p,...S.choices(all.filter(x=>signature(x)!==signature(p)),rng).slice(0,2)],rng)};}
+function question(allowed,previous='',rng=Math.random,source=null){const all=pool(allowed),targets=source?.length?source:all,other=targets.filter(x=>signature(x)!==previous),opts=other.length?other:targets,p=opts[Math.floor(rng()*opts.length)];return {pattern:p,choices:S.choices([p,...S.choices(all.filter(x=>signature(x)!==signature(p)),rng).slice(0,2)],rng)};}
 function place(p,i,t,allowed){if(!allowed.includes(t)||i+S.rhythmBeats(t)>4)return null;const opts=pool(allowed,true).filter(x=>x[i]===t);if(!opts.length)return null;return opts.sort((a,b)=>a.filter((x,j)=>x!==p[j]).length-b.filter((x,j)=>x!==p[j]).length)[0];}
 function initial(allowed){const p=pool(allowed,true);return [...p[0]];}
 function clear(allowed){return pool(allowed,true).find(p=>onsets(p).length===0)||null;}
