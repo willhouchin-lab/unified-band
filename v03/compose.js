@@ -20,7 +20,7 @@ const UBCompose=(()=>{
  function cleanTitle(s){return typeof s==='string'?s.trim().slice(0,80):'';}
  function pack(c,bpm,p,title=''){if(!valid(c,p)||!tempo(bpm))return null;return JSON.stringify({version:1,c,bpm,title:cleanTitle(title)});}
  function unpack(raw,p){try{if(typeof raw!=='string'||raw.length>4000)return null;const v=JSON.parse(raw);return v?.version===1&&valid(v.c,p)&&tempo(v.bpm)?{c:v.c,bpm:v.bpm,title:cleanTitle(v.title)}:null;}catch{return null;}}
- function save(c,bpm,p,title=''){try{const raw=pack(c,bpm,p,title);if(!raw)return false;window.sessionStorage.setItem(key,raw);return true;}catch{return false;}}
- function load(p){try{return unpack(window.sessionStorage.getItem(key),p);}catch{return null;}}
+ function save(c,bpm,p,title='',kind='melody'){try{const raw=pack(c,bpm,p,title);if(!raw)return false;window.sessionStorage.setItem(kind==='rhythm'?'ub-rhythm-composition-v1':key,raw);return true;}catch{return false;}}
+ function load(p,kind='melody'){try{return unpack(window.sessionStorage.getItem(kind==='rhythm'?'ub-rhythm-composition-v1':key),p);}catch{return null;}}
  return {length,maxLength,blank,addMeasure,token,valid,owner,put,staffPitch,staffToken,transpose,erase,filled,sounding,events,ready,pack,unpack,save,load};
 })();if(typeof module!=='undefined')module.exports=UBCompose;
