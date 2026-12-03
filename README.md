@@ -33,3 +33,6 @@ Open `v03/music-designer.html` from Teacher Studio. Import one part/excerpt from
 
 ## Repertoire lessons v0.14
 Import music in Music Designer, validate, select practice excerpt, then choose Create lesson from music. Teacher Studio opens seven suggested editable activities. Share a versioned lesson link; prior links remain supported. Rhythms and listening prompts use actual bars; full score and Space Adventure share exact excerpt. Run `node v03/repertoire-lessons.test.js` and `node v03/lessons.test.js`. Teacher confirmed basic MusicXML import with Jingle Bells; new lesson workflow needs browser and classroom testing. Named phrases and durable teaching library remain future work.
+
+## Lesson progress v0.15
+Complete an activity using its lesson banner to record the step and open the next incomplete activity. The overview displays the recorded checklist and supports replay/reset. Progress stays in the current browser tab; no student identity, server storage or grade. Test `node v03/lesson-progress.test.js`; real browser review pending.
