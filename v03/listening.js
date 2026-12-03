@@ -16,11 +16,12 @@ const UBListening=(()=>{
  const echoTempo=60,echoLengths=[1,2,3,4,5,6,7,8];
  function pitchEcho(p,length=4,rng=Math.random,source=null,offset=0){const ds=S.pitches(S.normalize(p).pitches),n=echoLengths.includes(+length)?+length:4;const pool=Array.isArray(source)?source.filter(e=>e.degree!==null&&ds.includes(e.degree)).map(e=>e.degree):[];if(pool.length){const size=Math.min(n,pool.length),start=Math.min(Math.max(0,offset)%pool.length,pool.length-size);return pool.slice(start,start+size).map((d,i)=>note(d,i,1));}return Array.from({length:n},(_,i)=>note(ds[Math.floor(rng()*ds.length)],i,1));}
  function sequence(events){return events.filter(e=>e.degree!==null).map(e=>e.degree);}
- function echo(events){const target=sequence(events);return {target,input:target.length?[target[0]]:[]};}
- function echoAdd(q,d,p){if(!S.pitches(S.normalize(p).pitches).includes(d)||q.input.length>=q.target.length)return q;return {...q,input:[...q.input,d]};}
- function echoUndo(q){return q.input.length<=1?q:{...q,input:q.input.slice(0,-1)};}
- function echoClear(q){return {...q,input:q.target.length?[q.target[0]]:[]};}
- function echoReady(q){return q.input.length===q.target.length&&q.target.length>0;}
+ function echo(events){const target=sequence(events);return {target,input:target.map((d,i)=>i===0?d:null),history:[]};}
+ function echoPlace(q,i,d,p){if(!Number.isInteger(i)||i<1||i>=q.target.length||!S.pitches(S.normalize(p).pitches).includes(d)||q.input[i]===d)return q;const input=q.input.slice();input[i]=d;return {...q,input,history:[...q.history,{i,previous:q.input[i]}]};}
+ function echoAdd(q,d,p){return echoPlace(q,q.input.findIndex((v,i)=>i>0&&v===null),d,p);}
+ function echoUndo(q){if(!q.history.length)return q;const last=q.history.at(-1),input=q.input.slice();input[last.i]=last.previous;return {...q,input,history:q.history.slice(0,-1)};}
+ function echoClear(q){return {...q,input:q.target.map((d,i)=>i===0?d:null),history:[]};}
+ function echoReady(q){return q.target.length>0&&q.input.length===q.target.length&&q.input.every(d=>d!==null);}
  function echoCorrect(q){return echoReady(q)&&q.input.every((d,i)=>d===q.target[i]);}
- return {note,reference,pitchPrompt,phrase,puzzle,place,ready,correct,display,clear,keys,keyDegree,echoTempo,echoLengths,pitchEcho,sequence,echo,echoAdd,echoUndo,echoClear,echoReady,echoCorrect};
+ return {note,reference,pitchPrompt,phrase,puzzle,place,ready,correct,display,clear,keys,keyDegree,echoTempo,echoLengths,pitchEcho,sequence,echo,echoPlace,echoAdd,echoUndo,echoClear,echoReady,echoCorrect};
 })();if(typeof module!=='undefined')module.exports=UBListening;
