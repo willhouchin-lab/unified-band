@@ -95,7 +95,12 @@ function buildStudent(note,finger,rhythm){
 
  note=rep(note,'<div class="score" id="score"></div>',"<div class=\"score\" id=\"score\"></div><details><summary>Note Detective supports</summary><label><input id=\"noteLabelSupport\" type=\"checkbox\"> Show solfège on the note</label></details>");
  note=rep(note,';const hintAudio=new UBAudioLab();',";const noteLesson=new URLSearchParams(location.hash.slice(1)).has('lesson');if(!noteLesson)$('labels').checked=false;$('noteLabelSupport').checked=$('labels').checked;$('noteLabelSupport').onchange=()=>{$('labels').checked=$('noteLabelSupport').checked;if(config){config.labels=$('labels').checked;if(!state.done)draw();}};const hintAudio=new UBAudioLab();");
- const lessonBridge=s=>s.replace('</body></html>',"<link rel=\"stylesheet\" href=\"lessons.css?v=120\"><script src=\"lessons.js?v=120\"></script><script src=\"lesson-bridge.js?v=120\"></script></body></html>");
- return {'student-note.html':lessonBridge(note),'student-fingering.html':lessonBridge(finger),'student-rhythm.html':lessonBridge(rhythm)};
+ rhythm=rep(rhythm,"<script src=\"rhythm-expanded.js?v=080\"></script>","<script src=\"rhythm-expanded.js?v=140\"></script><script src=\"music-import.js?v=140\"></script>");
+ rhythm=rep(rhythm,"R=UBRhythmExpanded,audio=new UBAudioLab();","R=UBRhythmExpanded,audio=new UBAudioLab();const sourceSong=new URLSearchParams(location.search).get('song')==='imported'?UBImport.read(location.hash):null,sourcePatterns=sourceSong?UBImport.patterns(sourceSong,new URLSearchParams(location.search).get('part')||'all'):null;");
+ rhythm=rep(rhythm,"R.question(c.allowed,q?R.signature(q.pattern):'')","R.question(c.allowed,q?R.signature(q.pattern):'',Math.random,sourcePatterns)");
+ rhythm=rep(rhythm,"R.question(c.allowed).pattern","R.question(c.allowed,'',Math.random,sourcePatterns).pattern");
+ rhythm=rep(rhythm,"pattern=R.initial(c.allowed);selected=c.allowed[0];","pattern=sourcePatterns?.length?[...sourcePatterns[0]]:R.initial(c.allowed);selected=c.allowed[0];");
+ const lessonBridge=s=>s.replace('</body></html>',"<link rel=\"stylesheet\" href=\"lessons.css?v=120\"><script src=\"music-import.js?v=140\"></script><script src=\"lessons.js?v=140\"></script><script src=\"lesson-bridge.js?v=140\"></script></body></html>");
+ return {'student-note.html':lessonBridge(note),'student-fingering.html':lessonBridge(finger),'student-rhythm.html':lessonBridge(rhythm).replace('<script src="music-import.js?v=140"></script><script src="lessons.js?v=140"></script>','<script src="lessons.js?v=140"></script>')};
 }
 if(typeof module!=='undefined'){module.exports=buildStudent;if(typeof require==='function'&&require.main===module){const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,p),'utf8');for(const [name,html] of Object.entries(buildStudent(read('../note-detective.html'),read('fingering-match.html'),read('rhythm-lab.html'))))fs.writeFileSync(path.join(__dirname,name),html);}}
