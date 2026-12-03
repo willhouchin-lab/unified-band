@@ -1,7 +1,7 @@
 /* Local composition export. Draws the notation using its existing SVG coordinates
    and the loaded Bravura font, so PNGs retain the actual rendered pitches and rhythms. */
 const UBMakerExport=(()=>{
-const W=1100,H=655,scale=3,ink='#14263e';
+const W=1100,scale=3,ink='#14263e';
 function filename(title){return (String(title||'My composition').trim().replace(/[^\p{L}\p{N} _-]/gu,'').trim().replace(/\s+/g,'-').slice(0,80)||'my-composition')+'.png';}
 function fontFit(ctx,text,maxWidth,size,weight=700){while(size>19){ctx.font=weight+' '+size+'px system-ui, sans-serif';if(ctx.measureText(text).width<=maxWidth)break;size--;}ctx.font=weight+' '+size+'px system-ui, sans-serif';return size;}
 function image(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Avatar image could not be loaded.'));img.src=src;});}
@@ -16,10 +16,10 @@ else if(tag==='text'){const family=el.getAttribute('font-family')==='UBBravura'?
 else if(tag==='g'||tag==='svg'){for(const child of el.children)node(child);}
 ctx.restore();}
 for(const el of root.children)node(el);ctx.restore();return vb[3]*factor;}
-async function create({score,title,composer,avatar,filled}){
+async function create({score,title,composer,avatar,filled,total=16}){
 title=String(title||'').trim().slice(0,80)||'My composition';composer=String(composer||'').trim().slice(0,40)||'Student composer';
 const fonts=await document.fonts.load('108px "UBBravura"',String.fromCodePoint(0xe4e5,0xe084,0xe0a4));if(!fonts.length)throw Error('Music notation font is unavailable.');
-const canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Image creation is unavailable.');
+const box=score.match(/viewBox="([^"]+)"/);if(!box)throw Error('Invalid score dimensions.');const vb=box[1].split(/\s+/).map(Number),H=Math.max(655,Math.ceil(132+vb[3]*1060/vb[2]+58));const canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Image creation is unavailable.');
 ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
 ctx.textAlign='left';ctx.textBaseline='middle';
 ctx.fillStyle=ink;fontFit(ctx,title,875,46,800);ctx.fillText(title,40,55,875);
@@ -30,7 +30,7 @@ const src=avatar&&UBProfile.artwork('avatar-'+avatar.id);let drawn=false;if(src)
 if(!drawn){ctx.fillStyle=ink;ctx.font='45px system-ui, sans-serif';ctx.textAlign='center';ctx.fillText(avatar?.emoji||'♫',avatarX,avatarY);ctx.textAlign='left';}
 ctx.textBaseline='alphabetic';
 const scoreHeight=drawScore(ctx,score,20,132,1060);
-const footerY=Math.min(H-25,132+scoreHeight+24);ctx.strokeStyle='#d7e0eb';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(40,footerY-17);ctx.lineTo(1060,footerY-17);ctx.stroke();ctx.font='500 15px system-ui, sans-serif';ctx.fillStyle='#53647a';ctx.fillText(filled===16?'Created with Unified Band':'Draft · '+filled+' of 16 beats filled',40,footerY+2);
+const footerY=Math.min(H-25,132+scoreHeight+24);ctx.strokeStyle='#d7e0eb';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(40,footerY-17);ctx.lineTo(1060,footerY-17);ctx.stroke();ctx.font='500 15px system-ui, sans-serif';ctx.fillStyle='#53647a';ctx.fillText(filled===total?'Created with Unified Band':'Draft · '+filled+' of '+total+' beats filled',40,footerY+2);
 return {url:canvas.toDataURL('image/png'),filename:filename(title),width:canvas.width,height:canvas.height};
 }
 return {create,filename,drawScore};})();
