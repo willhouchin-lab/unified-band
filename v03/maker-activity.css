@@ -56,3 +56,30 @@
 }
 @media(max-width:1000px){.ub-maker-page .maker-layout{grid-template-columns:minmax(0,1fr)}.ub-maker-page .maker-controls{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}.ub-maker-page .maker-controls h2,.ub-maker-page .maker-progress,.ub-maker-page #audioStatus,.ub-maker-page #draftStatus{grid-column:1/-1}.ub-maker-page .maker-controls details{grid-column:1/-1}}
 @media(max-width:540px){.ub-maker-page .maker-pitch-row{grid-template-columns:1fr}.ub-maker-page .maker-stamp-wrap{justify-content:space-between}.ub-maker-page .maker-rhythms{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}}
+
+/* Compact composing workspace: preserve all 16 staff targets and remove redundant vertical space. */
+.ub-maker-page .maker-tool-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ub-maker-page .maker-pitch-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+.ub-maker-page .maker-pitch-groups:has(#secondTools:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
+.ub-maker-page .maker-pitch-groups #secondTools{margin:0}
+.ub-maker-page .maker-pitch-groups .maker-pitches button{font-size:16px}
+.ub-maker-page #score.maker-score svg{max-width:740px}
+@media(min-width:1001px) and (max-height:920px){
+ .ub-maker-page.ub-compact .maker-editor{gap:4px;padding:7px}
+ .ub-maker-page.ub-compact #score.maker-score svg{width:min(100%,clamp(560px,calc((100dvh - 365px)*830/472),690px));max-width:690px}
+ .ub-maker-page.ub-compact .maker-tools{padding:6px 8px;gap:4px}
+ .ub-maker-page.ub-compact .maker-rhythms{gap:5px}
+ .ub-maker-page.ub-compact .maker-rhythms button{min-height:70px;padding:3px;gap:0}
+ .ub-maker-page.ub-compact .maker-rhythms button svg{height:45px}
+ .ub-maker-page.ub-compact .maker-pitch-row{grid-template-columns:minmax(0,1fr)}
+ .ub-maker-page.ub-compact .maker-stamp-wrap{display:none}
+ .ub-maker-page.ub-compact #pitchTools .maker-pitches{margin-top:2px}
+ .ub-maker-page.ub-compact #pitchTools h3{font-size:14px}
+ .ub-maker-page.ub-compact #previewInfo{font-size:12px;line-height:1.2}
+ .ub-maker-page.ub-compact .maker-controls{gap:5px}
+ .ub-maker-page.ub-compact .maker-controls h2{font-size:17px}
+ .ub-maker-page.ub-compact .maker-controls #play{min-height:48px;font-size:16px}
+ .ub-maker-page.ub-compact .maker-controls #draftStatus{margin:0}
+ .ub-maker-page.ub-compact .student-footer{margin:5px 0;font-size:11px}
+}
+@media(max-width:760px){.ub-maker-page .maker-pitch-groups:has(#secondTools:not([hidden])){grid-template-columns:1fr}}
