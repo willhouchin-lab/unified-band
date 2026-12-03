@@ -61,3 +61,9 @@
  .ub-adventure-page .adventure-supports{grid-template-columns:1fr}
  .ub-adventure-page .hud{font-size:12px}
 }
+
+/* Library selector shares the existing compact settings panel. */
+.ub-adventure-page .adventure-music-choice{min-width:0}
+.ub-adventure-page .adventure-music-choice label{font-size:17px;font-weight:800;margin:0 0 5px}
+.ub-adventure-page #songSelect{width:100%;min-width:0;min-height:44px;border:1.5px solid #b6cce3;border-radius:10px;background:#f6f9fd;color:#14263e;font-size:14px;font-weight:650;padding:7px 9px}
+@media(max-width:1000px){.ub-adventure-page .adventure-music-choice{grid-column:1/-1}}
