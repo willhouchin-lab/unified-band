@@ -107,3 +107,22 @@
 /* Instructions below the composing tools, not in the score's header. */
 .ub-maker-page .maker-editor .maker-intro{background:none;border-radius:0;color:#53647a;font-size:13px;line-height:1.3;font-weight:600;padding:2px 0;margin:0}
 @media(min-width:761px) and (max-height:920px){.ub-maker-page.ub-compact .maker-editor .maker-intro{font-size:12px;padding:0;margin:0}}
+
+/* A single, horizontally scrolling score; two full measures on desktop. */
+.ub-maker-page #score.maker-score-window{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scroll-behavior:auto;overscroll-behavior-x:contain}
+.ub-maker-page #score.maker-score-window.is-following{overflow-x:hidden}
+.ub-maker-page #makerTrack{position:relative;width:calc(var(--maker-measures,4)*50%);min-width:0;margin:0}
+.ub-maker-page #score.maker-score-window #makerTrack>svg,.ub-maker-page #score.maker-score-window #makerTrack .maker-drag-preview svg{display:block;width:100%;height:auto;min-width:0;max-width:none;margin:0}
+.ub-maker-page #makerTrack .maker-drag-preview{position:absolute;inset:0;overflow:hidden}
+.ub-maker-page .maker-measure-nav{display:flex;align-items:center;gap:8px;min-width:0;padding:3px 0}
+.ub-maker-page .maker-measure-nav button{box-sizing:border-box;min-height:38px;border:1.5px solid #b6cce3;background:#f5f8fd;color:#14263e;border-radius:9px;font-weight:750;padding:4px 9px;font-size:14px;white-space:nowrap}
+.ub-maker-page .maker-measure-center{min-width:0;flex:1;display:grid;gap:3px}
+.ub-maker-page #measureTabs{display:flex;gap:4px;justify-content:center}
+.ub-maker-page #measureTabs button{flex:1;min-width:0;max-width:90px;min-height:30px;padding:2px 3px}
+.ub-maker-page #measureTabs button[aria-pressed=true]{background:#1554a5;color:white;border-color:#1554a5}
+.ub-maker-page #measureRange{text-align:center;margin:0;font-size:12px;line-height:1.2}
+.ub-maker-page #addMeasure{background:#fff0d0;border-color:#d3a453;color:#644108}
+.ub-maker-page .maker-measure-nav button:disabled{opacity:.5}
+@media(min-width:761px) and (max-height:920px){.ub-maker-page.ub-compact .maker-measure-nav{padding:0;gap:5px}.ub-maker-page.ub-compact .maker-measure-nav button{min-height:34px;font-size:12px}.ub-maker-page.ub-compact #measureTabs button{min-height:28px}}
+@media(max-width:760px){.ub-maker-page #makerTrack{width:calc(var(--maker-measures,4)*100%)}.ub-maker-page .maker-measure-nav{flex-wrap:wrap}.ub-maker-page #addMeasure{margin-left:auto}}
+@media print{@page makerPortrait{size:portrait;margin:12mm}.ub-maker-page #makerPrintSheet.long-composition{page:makerPortrait}.ub-maker-page #makerPrintSheet.long-composition #printScoreImage{max-height:250mm}}
