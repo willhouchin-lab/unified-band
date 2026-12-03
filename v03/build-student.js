@@ -4,7 +4,7 @@ function buildStudent(note,finger,rhythm){
  const nav='<header class="student-nav"><a id="studentHome" href="student.html">← Home</a><span class="brand">UNIFIED BAND</span><span id="studentContext" class="context"></span><a id="studentSupports" href="student.html#supports">Practice supports</a></header>';
  const mode=(options)=>'<div class="student-mode"><label for="studentMode">Practice</label><select id="studentMode">'+options+'</select><button id="studentStart" class="primary">Start practice</button></div>';
  const options=(a)=>a.map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');
- const common=(s)=>{s=s.replace(/<header>[\s\S]*?<\/header>/,nav);s=rep(s,'</head>','<link rel="stylesheet" href="student.css?v=080"></head>');s=rep(s,'<details class="card" id="settings" open>','<details class="card" id="settings" hidden>');s=rep(s,'<script>','<script src="student.js?v=080"></script><script>');return s;};
+ const common=(s)=>{s=s.replace(/<header>[\s\S]*?<\/header>/,nav);s=rep(s,'</head>','<link rel="stylesheet" href="student.css?v=080"></head>');s=rep(s,'<details class="card" id="settings" open>','<details class="card" id="settings" hidden>');s=rep(s,'<script>','<script src="student.js?v=160"></script><script>');return s;};
  const map="{instrument:'instrument',staff:'staff',color:'color',labels:'labels'}";
  const attach=(title)=>"const sp=UBStudent.read(UBStudent.storage(),location.search);UBStudent.attach(sp,"+JSON.stringify(title)+");";
  const finish=(s,code)=>rep(s,'</script></body></html>',code+'\n</script></body></html>');
@@ -76,7 +76,7 @@ function buildStudent(note,finger,rhythm){
 
 
  // Expanded rhythms are available in student views without changing the old review activities.
- rhythm=rep(rhythm,'<script src="student.js?v=080"></script>','<script src="student.js?v=080"></script><script src="rhythm-expanded.js?v=080"></script>');
+ rhythm=rep(rhythm,'<script src="student.js?v=160"></script>','<script src="student.js?v=160"></script><script src="rhythm-expanded.js?v=080"></script>');
  rhythm=rep(rhythm,'R=UBRhythm,','R=UBRhythmExpanded,');
  rhythm=rep(rhythm,"c={mode:$('mode').value,level:+$('level').value,","c={mode:$('mode').value,allowed:UBStudent.rhythms(sp.rhythms),level:+$('level').value,");
  rhythm=rep(rhythm,'R.question(c.level,','R.question(c.allowed,');
@@ -101,7 +101,7 @@ function buildStudent(note,finger,rhythm){
  rhythm=rep(rhythm,"R.question(c.allowed).pattern","R.question(c.allowed,'',Math.random,sourcePatterns).pattern");
  rhythm=rep(rhythm,"pattern=R.initial(c.allowed);selected=c.allowed[0];","pattern=sourcePatterns?.length?[...sourcePatterns[0]]:R.initial(c.allowed);selected=c.allowed[0];");
  rhythm=rep(rhythm,"function begin(){stop();session++;","function begin(){if(sourceSelection.invalid){$('activity').hidden=false;$('question').textContent='Imported music link unavailable';$('instruction').textContent='Ask your teacher for a new link.';$('play').disabled=true;$('choices').replaceChildren();$('builder').hidden=true;$('tap').hidden=true;return;}stop();session++;");
- const lessonBridge=s=>s.replace('</body></html>',"<link rel=\"stylesheet\" href=\"lessons.css?v=150\"><script src=\"music-import.js?v=140\"></script><script src=\"lessons.js?v=150\"></script><script src=\"lesson-bridge.js?v=150\"></script></body></html>");
- return {'student-note.html':lessonBridge(note),'student-fingering.html':lessonBridge(finger),'student-rhythm.html':lessonBridge(rhythm).replace('<script src="music-import.js?v=140"></script><script src="lessons.js?v=150"></script>','<script src="lessons.js?v=150"></script>')};
+ const lessonBridge=s=>s.replace('</body></html>',"<link rel=\"stylesheet\" href=\"lessons.css?v=150\"><script src=\"music-import.js?v=140\"></script><script src=\"lessons.js?v=160\"></script><script src=\"lesson-bridge.js?v=160\"></script></body></html>");
+ return {'student-note.html':lessonBridge(note),'student-fingering.html':lessonBridge(finger),'student-rhythm.html':lessonBridge(rhythm).replace('<script src="music-import.js?v=140"></script><script src="lessons.js?v=160"></script>','<script src="lessons.js?v=160"></script>')};
 }
 if(typeof module!=='undefined'){module.exports=buildStudent;if(typeof require==='function'&&require.main===module){const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,p),'utf8');for(const [name,html] of Object.entries(buildStudent(read('../note-detective.html'),read('fingering-match.html'),read('rhythm-lab.html'))))fs.writeFileSync(path.join(__dirname,name),html);}}
