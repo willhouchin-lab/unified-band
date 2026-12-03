@@ -17,10 +17,10 @@ const UBNotation=(()=>{
  }
  function render(events,c,legacy=false,options={}){
   const L=layout(c),i=UB.instr[c.instrument],measures=options.singleMeasure?1:2,rowBeats=measures*4,total=Math.ceil(Math.max(...events.map(e=>e.beat+e.duration))/4),rows=Math.ceil(total/measures),missing=new Set(options.missing||[]),slots=new Set(options.slots||[]);let s='';
-  for(let row=0;row<rows;row++){let origin=row*rowH,base=origin+158,y=d=>base-d*step,spacing=systemSpacing(c,row,measures),barX=spacing.barX;
+  for(let row=0;row<rows;row++){let origin=row*rowH,base=origin+158,y=d=>base-d*step,rowMeasures=Math.min(measures,total-row*measures),spacing=systemSpacing(c,row,rowMeasures),barX=spacing.barX;
    for(let d=L.low;d<=L.high;d+=2)s+=line(18,y(d),W-18,y(d),legacy?1.4:space*defs.staffLineThickness);
    for(let k=0;k<barX.length;k++)s+=line(barX[k],y(L.high),barX[k],y(L.low),space*defs.thinBarlineThickness);
-   s+=text(31,origin+17,1+row*measures,12,'#627585');if(measures===2)s+=text(barX[1]+12,origin+17,2+row*measures,12,'#627585');
+   s+=text(31,origin+17,1+row*measures,12,'#627585');if(rowMeasures===2)s+=text(barX[1]+12,origin+17,2+row*measures,12,'#627585');
    if(L.trad){if(legacy){s+='<text x="26" y="'+(y(2)+10)+'" font-size="58" fill="'+ink+'">𝄞</text>';if(i.key===-2)s+=text(92,y(4)+6,'♭',30)+text(112,y(7)+6,'♭',30);if(i.key===1)s+=text(92,y(8)+6,'♯',30);}else{s+=glyph('gClef',27,y(2));if(i.key===-2)s+=glyph('accidentalFlat',91,y(4))+glyph('accidentalFlat',113,y(7));if(i.key===1)s+=glyph('accidentalSharp',91,y(8));}}
    if(row===0&&!L.reduced){const x=spacing.timeX;if(legacy)s+=text(x,y(6)+7,'4',20)+text(x,y(2)+7,'4',20);else s+=glyph('timeSig4',x,y(6),ink,true)+glyph('timeSig4',x,y(2),ink,true);}
    const items=events.map((e,k)=>({e,k})).filter(({e})=>e.beat>=row*rowBeats&&e.beat<(row+1)*rowBeats).map(({e,k})=>{const p=e.degree===null?null:UB.pitch(missing.has(k)?2:e.degree,c.instrument);return {e,k,p,d:p?L.position(p):(L.low+L.high)/2,x:spacing.xFor(e.beat-row*rowBeats)};});
