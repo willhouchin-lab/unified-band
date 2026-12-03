@@ -10,7 +10,7 @@ const catalogue=[
 {id:'ode-to-joy',title:'Ode to Joy',credit:'Ludwig van Beethoven (1824) — simplified rhythm, opening theme',art:'joy',description:'Five-note theme with simplified cadences.',bars:[[[2,1],[2,1],[3,1],[4,1]],[[4,1],[3,1],[2,1],[1,1]],[[0,1],[0,1],[1,1],[2,1]],[[2,1],[1,1],[1,2]],[[2,1],[2,1],[3,1],[4,1]],[[4,1],[3,1],[2,1],[1,1]],[[0,1],[0,1],[1,1],[2,1]],[[1,1],[0,1],[0,2]]]}
 ];
 function get(id){return catalogue.find(s=>s.id===id)||null;}
-function sections(song){return [{id:'all',label:'Whole song',start:0,end:song.bars.length},...Array.from({length:song.bars.length/2},(_,i)=>({id:'part-'+(i+1),label:'Measures '+(i*2+1)+'–'+(i*2+2),start:i*2,end:i*2+2}))];}
+function sections(song){return [{id:'all',label:'Whole song',start:0,end:song.bars.length},...Array.from({length:Math.ceil(song.bars.length/2)},(_,i)=>({id:'part-'+(i+1),label:i*2+1===song.bars.length?'Measure '+(i*2+1):'Measures '+(i*2+1)+'–'+(i*2+2),start:i*2,end:Math.min(i*2+2,song.bars.length)}))];}
 function section(song,id){return sections(song).find(s=>s.id===id)||sections(song)[0];}
 function events(song,part='all'){const s=section(song,part);return song.bars.slice(s.start,s.end).flatMap((bar,m)=>{let beat=m*4;return bar.map(([degree,duration])=>{const e={degree,beat,duration,type:degree===null?'rest':duration===2?'half':duration===.5?'pair':'quarter'};beat+=duration;return e;});});}
 function requirements(es){return {pitches:[...new Set(es.filter(e=>e.degree!==null).map(e=>e.degree))].sort((a,b)=>a-b),rhythms:S.rhythmTypes.filter(t=>es.some(e=>(e.degree===null?e.duration===2?'halfrest':'rest':e.duration===2?'half':e.duration===.5?'tadi':'ta')===t))};}
@@ -18,6 +18,6 @@ function missing(es,p){p=S.normalize(p);const req=requirements(es);return {pitch
 function ready(es,p){const m=missing(es,p);return !m.pitches.length&&!m.rhythms.length;}
 function query(search,key){try{return new URLSearchParams(search).get(key)||'';}catch{return '';}}
 function songTempo(search,fallback){const v=Number(query(search,'songTempo'));return Number.isInteger(v)&&v>=50&&v<=120&&v%5===0?v:Number(fallback);}
-function link(path,p,song,part='all',tempo=p.tempo){return S.link(path,p)+'&songTempo='+encodeURIComponent(tempo)+'&song='+encodeURIComponent(song.id)+'&part='+encodeURIComponent(section(song,part).id);}
+function link(path,p,song,part='all',tempo=p.tempo){if(song.id==='imported')return UBImport.link(path,p,song,section(song,part).id,tempo);return S.link(path,p)+'&songTempo='+encodeURIComponent(tempo)+'&song='+encodeURIComponent(song.id)+'&part='+encodeURIComponent(section(song,part).id);}
 return {catalogue,get,sections,section,events,requirements,missing,ready,query,songTempo,link};
 })();if(typeof module!=='undefined')module.exports=UBSongs;
