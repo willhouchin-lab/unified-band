@@ -25,24 +25,6 @@
 .ub-maker-page #erase{min-height:36px;padding:4px 9px;font-size:13px;white-space:nowrap}
 .ub-maker-page #erase[aria-pressed=true]{background:#fbe8e8;border-color:#a63c3c;box-shadow:none}
 .ub-maker-page .maker-help{font-size:12px;line-height:1.25;margin:0}
-.ub-maker-page .maker-controls.maker-ribbon{background:white;border:1px solid #d6dce4;border-radius:14px;padding:7px 9px;display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;position:relative}
-.ub-maker-page .ribbon-transport,.ub-maker-page .maker-edit,.ub-maker-page .ribbon-more{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.ub-maker-page .maker-controls .maker-row{margin:0;gap:4px;display:flex;align-items:center}
-.ub-maker-page .maker-controls button,.ub-maker-page .maker-controls a,.ub-maker-page .maker-controls summary{min-height:40px;border:1.5px solid #b6cce3;background:#f6f9fd;border-radius:9px;padding:5px 8px;font-size:13px;font-weight:750;white-space:nowrap}
-.ub-maker-page .maker-controls #play{width:auto;min-height:42px;background:#00843d;color:#fff;border-color:#006c32;padding:5px 15px;font-size:15px}
-.ub-maker-page .maker-controls #stop{width:auto;background:#de2137;color:white;border-color:#bc1528}
-.ub-maker-page .maker-controls #play:not(:disabled):hover{background:#007233;border-color:#005d29}
-.ub-maker-page .maker-controls #stop:not(:disabled):hover{background:#c51a30;border-color:#a41325}
-.ub-maker-page .maker-controls #play:disabled{background:#ddf4e4;color:#3d7050;border-color:#b2dcbf;opacity:1}
-.ub-maker-page .maker-controls #stop:disabled{background:#ffe1e5;color:#a24b58;border-color:#efb6bf;opacity:1}
-.ub-maker-page .ribbon-tempo{border-right:1px solid #dce3ec;padding-right:6px}
-.ub-maker-page .ribbon-tempo output{font-size:14px;white-space:nowrap;min-width:63px;text-align:center}
-.ub-maker-page .maker-controls #adventure{display:grid;place-items:center;text-align:center;background:#eef5fd;color:#14263e;text-decoration:none}
-.ub-maker-page .ribbon-more{margin-left:auto}
-.ub-maker-page .maker-controls details{position:relative}
-.ub-maker-page .maker-controls summary{display:flex;align-items:center;cursor:pointer}
-.ub-maker-page .maker-controls details[open] .maker-row{position:absolute;top:calc(100% + 5px);right:0;background:#fff;padding:10px;box-shadow:0 4px 18px #14263e33;border:1px solid #b6cce3;border-radius:10px;display:grid;z-index:5;min-width:180px}
-.ub-maker-page .maker-controls label{font-size:14px;min-height:38px;white-space:nowrap}
 .ub-maker-page .maker-progress{width:100%;flex-basis:100%;height:4px}
 .ub-maker-page #audioStatus{flex-basis:100%}
 .ub-maker-page #draftStatus,.ub-maker-page .student-footer{font-size:11px;line-height:1.2;margin:5px 0}
@@ -55,9 +37,6 @@
  .ub-maker-page.ub-compact .ub-read-title p{display:none}
  .ub-maker-page.ub-compact .maker-intro{padding:5px 9px;margin-bottom:5px;font-size:14px}
  .ub-maker-page.ub-compact .maker-layout{gap:5px}
- .ub-maker-page.ub-compact .maker-controls.maker-ribbon{padding:5px 7px;gap:4px 6px}
- .ub-maker-page.ub-compact .maker-controls button,.ub-maker-page.ub-compact .maker-controls a,.ub-maker-page.ub-compact .maker-controls summary{min-height:36px;padding:4px 7px;font-size:12px}
- .ub-maker-page.ub-compact .maker-controls #play{min-height:38px}
  .ub-maker-page.ub-compact #score.maker-score>svg,.ub-maker-page.ub-compact #score.maker-score .maker-drag-preview svg{width:min(100%,clamp(560px,calc((100dvh - 245px)*920/420),1120px));min-width:560px}
  .ub-maker-page.ub-compact .maker-editor{padding:6px;gap:4px}
  .ub-maker-page.ub-compact .maker-tools{padding:4px 6px}
@@ -126,3 +105,5 @@
 @media(min-width:761px) and (max-height:920px){.ub-maker-page.ub-compact .maker-measure-nav{padding:0;gap:5px}.ub-maker-page.ub-compact .maker-measure-nav button{min-height:34px;font-size:12px}.ub-maker-page.ub-compact #measureTabs button{min-height:28px}}
 @media(max-width:760px){.ub-maker-page #makerTrack{width:calc(var(--maker-measures,4)*100%)}.ub-maker-page .maker-measure-nav{flex-wrap:wrap}.ub-maker-page #addMeasure{margin-left:auto}}
 @media print{@page makerPortrait{size:portrait;margin:12mm}.ub-maker-page #makerPrintSheet.long-composition{page:makerPortrait}.ub-maker-page #makerPrintSheet.long-composition #printScoreImage{max-height:250mm}}
+
+.ub-maker-page .ub-playback-ribbon #shareMusic{background:#e6effe;border-color:#9bb7df;color:#163a6b}
