@@ -2,7 +2,7 @@
    Target: desktop/Chromebook browser content height <= 850px. Phones retain normal scrolling.
    All music engines, hit targets, labels and exercise data remain intact. */
 @media (min-width:761px){
- .ub-compact{--compact-gap:8px;--compact-pad:12px;--ub-compact-revision:2}
+ .ub-compact{--compact-gap:8px;--compact-pad:12px;--ub-compact-revision:3}
  .ub-compact header.student-nav{min-height:48px;padding:3px 18px;gap:9px}
  .ub-compact header.student-nav .brand{font-size:clamp(20px,2.5vw,29px);letter-spacing:-.6px}
  .ub-compact header.student-nav a{min-height:44px}
@@ -128,4 +128,25 @@
  .ub-listen-page.ub-compact .listen-stage #listen{width:auto;flex:1}
  .ub-compact.ub-compact-legacy .maker-layout{grid-template-columns:1fr}
  .ub-compact.ub-compact-legacy .maker-tools{position:static}
+}
+
+/* Melody Echo only: reduce non-musical vertical space, keep keys and response targets accessible. */
+@media(min-width:761px){
+ .ub-listen-page.ub-compact #activity[data-mode=echo]{gap:6px}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] .listen-stage{padding:6px 10px;gap:5px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] .listen-stage>#concealed{min-height:72px}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] .sound-prompt svg{width:42px;height:42px}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] #concealedText{font-size:15px;margin:3px 0}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] .listen-stage>.listen-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] .listen-stage #listen{width:auto;flex:1 1 120px;min-height:48px}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] #audioRecovery{justify-self:center}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] #echoPanel .echo-workspace,.ub-listen-page.ub-compact #activity[data-mode=echo] #echoPanel .echo-key-panel{padding:7px 10px;margin-bottom:5px}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] #echoPanel .echo-keyboard button{min-height:72px;gap:3px;padding:6px}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] #echoPanel .echo-keyboard kbd{padding:2px 8px}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] #echoPanel>.listen-actions{margin:4px 0;gap:6px}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] #echoPanel>.listen-actions button{min-height:44px;padding:5px 10px}
+ .ub-listen-page.ub-compact #activity[data-mode=echo] .echo-help{margin:3px 0}
+}
+@media(min-width:761px) and (max-width:1000px){
+ .ub-listen-page.ub-compact #activity[data-mode=echo] .listen-stage{grid-template-columns:minmax(0,1fr)}
 }
