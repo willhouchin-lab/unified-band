@@ -27,3 +27,6 @@ Open `v03/melody-maker.html` from student homepage. Choose rhythm and pitch (two
 
 ## Teacher Studio and Structured Lessons v0.12
 Open `v03/teacher-studio.html` to configure a single activity or sequence up to eight steps. Copy the generated `lessons.html` link; reopen it in Teacher Studio to edit. Student dashboard links to Free Practice and sample Structured Lessons. Activities show a return banner, with student-confirmed step completion. Links contain teaching content only; do not enter student-identifying details. Run `node v03/lessons.test.js`. No accounts, remote progress or MusicXML import yet. Classroom/browser sharing review pending.
+
+## Music Designer v0.13
+Open `v03/music-designer.html` from Teacher Studio. Import one part/excerpt from uncompressed MusicXML, select explicit pitch convention and sounding tonic, validate current rhythm/pitch vocabulary, preview adaptation, and copy student score-practice or Space Adventure link. Try Load example first. Source stays local; links contain adapted notes and title only (plus configured practice settings). Custom music lesson embedding and fuller editor/import support deferred. Run `node v03/music-import.test.js`; browser and actual source files require review. Note Detective starts without solfège labels and offers its own label support.
