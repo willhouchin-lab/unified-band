@@ -19,8 +19,8 @@
 .ub-maker-page .maker-tool-heading{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .ub-maker-page .maker-tools h3{font-size:15px;margin:0;max-width:165px;line-height:1.2}
 .ub-maker-page .maker-rhythms{display:flex;flex-wrap:wrap;gap:6px;margin:0}
-.ub-maker-page .maker-rhythms button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:68px;min-width:78px;max-width:130px;flex:1;padding:3px 7px;background:#fff;border:1.5px solid #dfbc86;border-radius:10px;font-size:12px;line-height:1.15;font-weight:750;position:relative;cursor:grab}
-.ub-maker-page .maker-rhythms button svg{width:65px;height:42px;pointer-events:none}
+.ub-maker-page .maker-rhythms button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;min-width:78px;max-width:130px;flex:1;padding:3px 7px;background:#fff;border:1.5px solid #dfbc86;border-radius:10px;font-size:12px;line-height:1.15;font-weight:750;position:relative;cursor:grab}
+.ub-maker-page .maker-rhythms button svg{width:65px;height:48px;pointer-events:none}
 .ub-maker-page .maker-tools button[aria-pressed=true]{outline:0;border:2px solid #a36b17;box-shadow:0 0 0 1px #f4ca69;background:#ffe5a5}
 .ub-maker-page #erase{min-height:36px;padding:4px 9px;font-size:13px;white-space:nowrap}
 .ub-maker-page #erase[aria-pressed=true]{background:#fbe8e8;border-color:#a63c3c;box-shadow:none}
@@ -29,8 +29,12 @@
 .ub-maker-page .ribbon-transport,.ub-maker-page .maker-edit,.ub-maker-page .ribbon-more{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .ub-maker-page .maker-controls .maker-row{margin:0;gap:4px;display:flex;align-items:center}
 .ub-maker-page .maker-controls button,.ub-maker-page .maker-controls a,.ub-maker-page .maker-controls summary{min-height:40px;border:1.5px solid #b6cce3;background:#f6f9fd;border-radius:9px;padding:5px 8px;font-size:13px;font-weight:750;white-space:nowrap}
-.ub-maker-page .maker-controls #play{width:auto;min-height:42px;background:#b94f00;color:#fff;border-color:#b94f00;padding:5px 15px;font-size:15px}
-.ub-maker-page .maker-controls #stop{width:auto}
+.ub-maker-page .maker-controls #play{width:auto;min-height:42px;background:#187447;color:#fff;border-color:#125b36;padding:5px 15px;font-size:15px}
+.ub-maker-page .maker-controls #stop{width:auto;background:#b72b39;color:white;border-color:#921e2a}
+.ub-maker-page .maker-controls #play:not(:disabled):hover{background:#125b36;border-color:#0f4a2c}
+.ub-maker-page .maker-controls #stop:not(:disabled):hover{background:#921e2a;border-color:#751824}
+.ub-maker-page .maker-controls #play:disabled{background:#dbe9df;color:#476c55;border-color:#b5cebc;opacity:1}
+.ub-maker-page .maker-controls #stop:disabled{background:#f3dfe1;color:#90525a;border-color:#dfb9bf;opacity:1}
 .ub-maker-page .ribbon-tempo{border-right:1px solid #dce3ec;padding-right:6px}
 .ub-maker-page .ribbon-tempo output{font-size:14px;white-space:nowrap;min-width:63px;text-align:center}
 .ub-maker-page .maker-controls #adventure{display:grid;place-items:center;text-align:center;background:#eef5fd;color:#14263e;text-decoration:none}
@@ -57,7 +61,7 @@
  .ub-maker-page.ub-compact #score.maker-score>svg,.ub-maker-page.ub-compact #score.maker-score .maker-drag-preview svg{width:min(100%,clamp(560px,calc((100dvh - 320px)*960/408),1120px));min-width:560px}
  .ub-maker-page.ub-compact .maker-editor{padding:6px;gap:4px}
  .ub-maker-page.ub-compact .maker-tools{padding:4px 6px}
- .ub-maker-page.ub-compact .maker-rhythms button{min-height:62px}
- .ub-maker-page.ub-compact .maker-rhythms button svg{height:37px}
+ .ub-maker-page.ub-compact .maker-rhythms button{min-height:54px}
+ .ub-maker-page.ub-compact .maker-rhythms button svg{height:44px}
 }
 @media(max-width:760px){.ub-maker-page .maker-tools{grid-template-columns:1fr}.ub-maker-page .maker-tool-heading{flex-direction:row;justify-content:space-between;align-items:center}.ub-maker-page .maker-tools h3{max-width:none}.ub-maker-page .ribbon-more{margin-left:0}.ub-maker-page .maker-rhythms button{min-width:65px;max-width:105px}.ub-maker-page #score.maker-score>svg,.ub-maker-page #score.maker-score .maker-drag-preview svg{min-width:560px}}
