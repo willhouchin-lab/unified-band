@@ -4,7 +4,7 @@ const groups=[
 {key:'read',title:'Read',icon:'♫',description:'Read notes and rhythms.',tint:'#dbe9fa',accent:'#168ed0',items:[["note","Note Detective","student-note.html","","Find the note.","🔎"],["rhythm-detect","Rhythm Detective","student-rhythm.html","detect","Read and match rhythms.","🥁"],["finger","Finger Finder","student-fingering.html","","Match notes and fingerings.","✋"]]},
 {key:'listen',title:'Listen',icon:'🎧',description:'Use your ears to find and match music.',tint:'#e7f1dc',accent:'#69a934',items:[["rhythm-echo","Rhythm Echo","student-rhythm.html","echo","Listen and tap the rhythm.","👏"],["melody-echo","Pitch Echo","listening-lab.html","echo","Listen and play the notes back.","♫"],["pitch-detect","Pitch Detective","listening-lab.html","detect","Find the note you hear.","👂"],["melody-puzzle","Melody Puzzle","listening-lab.html","puzzle","Find the missing pitches.","🧩"]]},
 {key:'play',title:'Play',icon:'🎺',description:'Perform, practice and play along.',tint:'#fbead2',accent:'#de8616',items:[["song","Music Library","song-library.html","","Practice a song.","📚"],["space","Platform Adventure","space-adventure.html","","Jump through musical worlds.","🎮"],["play","Music Generator","student-play.html","","Generate and practice a melody.","🎺"]]},
-{key:'create',title:'Create',icon:'✏️',description:'Build and make your own music.',tint:'#e9def8',accent:'#9664d6',items:[["rhythm-build","Rhythm Builder","student-rhythm.html","build","Build a four-beat rhythm.","🧱"],["compose","Melody Maker","melody-maker.html","","Make your own melody.","✏️"]]}];
+{key:'create',title:'Create',icon:'✏️',description:'Build and make your own music.',tint:'#e9def8',accent:'#9664d6',items:[["rhythm-build","Rhythm Builder","melody-maker.html","rhythm","Create your own rhythm.","🧱"],["compose","Melody Maker","melody-maker.html","","Make your own melody.","✏️"]]}];
 const settings=Object.keys(S.defaults).filter(k=>!['pitches','staff','instrument','rhythm','rhythms','tempo'].includes(k));
 let p=S.read(store,location.search),player=S.displayName(),avatar=P.read(store)?.id||'',draft=null,category=null,entered=!!player&&!!avatar,editing=false;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -34,7 +34,7 @@ function drawActivities(){
   if(src){const art=el('img','ub-category-image');art.src=src;art.alt=g.title;art.decoding='async';heading.append(art);}else heading.textContent=g.title;
   const list=el('div','ub-practice-links');
   for(const [id,name,path,mode,description] of g.items){
-   const link=el('a','ub-practice-link');link.href=S.link(path,p)+(mode?'&mode='+encodeURIComponent(mode):'')+(['student-play.html','listening-lab.html'].includes(path)?'&keyui=6':path==='student-fingering.html'?'&menu=2':path==='melody-maker.html'?'&editor=8':'');link.dataset.activity=id;link.title=description;
+   const link=el('a','ub-practice-link');link.href=S.link(path,p)+(mode?'&mode='+encodeURIComponent(mode):'')+(['student-play.html','listening-lab.html'].includes(path)?'&keyui=6':path==='student-fingering.html'?'&menu=2':path==='melody-maker.html'?'&editor=9':'');link.dataset.activity=id;link.title=description;
    const arrow=el('span','ub-practice-arrow','›');arrow.setAttribute('aria-hidden','true');link.append(el('span','',name),arrow);list.append(link);
   }
   panel.append(heading,list);grid.append(panel);
