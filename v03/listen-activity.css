@@ -23,3 +23,7 @@
 .ub-listen-page .pitch-choices button[aria-pressed=true]{outline:3px solid #14263e;outline-offset:2px}.ub-listen-page #check,.ub-listen-page #next{border-radius:28px;min-height:54px;width:min(100%,480px);background:#b94f00;border-color:#b94f00;color:white}
 .ub-listen-page #feedback,.ub-listen-page #audioStatus{min-height:0;text-align:center;margin:0}.ub-listen-page #feedback:empty,.ub-listen-page #audioStatus:empty{display:none}.ub-listen-page #audioRecovery summary,.ub-listen-page .echo-help summary{color:#53647a;font-size:14px}
 @media(max-width:760px){.ub-listen-page #activity{padding:12px;gap:10px}.ub-listen-page .listen-stage{padding:10px}.ub-listen-page .listen-instruction{padding:10px;gap:10px}.ub-listen-page .ub-instruction-icon{width:44px;height:44px}.ub-listen-page .pitch-choices,.ub-listen-page .echo-keyboard{grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:7px}.ub-listen-page .echo-keyboard button{min-height:88px}.ub-listen-page .echo-chip{min-height:50px}.ub-listen-page .echo-response{grid-template-columns:repeat(auto-fit,minmax(45px,1fr))}.ub-listen-page .listen-actions #listen{flex-basis:100%}}
+
+/* Melody Puzzle: keep notation prominent and readable, including narrow screens. */
+.ub-listen-page #activity[data-mode=puzzle] .listen-stage .score svg{display:block;width:100%;min-width:560px;max-width:1100px;height:auto;margin:0 auto}
+.ub-listen-page #activity[data-mode=puzzle] .listen-stage .score{min-height:0;overflow-x:auto}
