@@ -13,6 +13,8 @@ const UBListening=(()=>{
  function clear(q){return {...q,answers:Object.fromEntries(q.slots.map(i=>[i,null]))};}
  const keys=['S','D','F','G','H'];
  function keyDegree(key,p){if(typeof key!=='string')return -1;const d=keys.indexOf(key.toUpperCase());return S.pitches(S.normalize(p).pitches).includes(d)?d:-1;}
+ const echoTempo=60,echoLengths=[1,2,3,4,5,6,7,8];
+ function pitchEcho(p,length=4,rng=Math.random,source=null,offset=0){const ds=S.pitches(S.normalize(p).pitches),n=echoLengths.includes(+length)?+length:4;const pool=Array.isArray(source)?source.filter(e=>e.degree!==null&&ds.includes(e.degree)).map(e=>e.degree):[];if(pool.length){const size=Math.min(n,pool.length),start=Math.min(Math.max(0,offset)%pool.length,pool.length-size);return pool.slice(start,start+size).map((d,i)=>note(d,i,1));}return Array.from({length:n},(_,i)=>note(ds[Math.floor(rng()*ds.length)],i,1));}
  function sequence(events){return events.filter(e=>e.degree!==null).map(e=>e.degree);}
  function echo(events){const target=sequence(events);return {target,input:[]};}
  function echoAdd(q,d,p){if(!S.pitches(S.normalize(p).pitches).includes(d)||q.input.length>=q.target.length)return q;return {...q,input:[...q.input,d]};}
@@ -20,5 +22,5 @@ const UBListening=(()=>{
  function echoClear(q){return {...q,input:[]};}
  function echoReady(q){return q.input.length===q.target.length&&q.target.length>0;}
  function echoCorrect(q){return echoReady(q)&&q.input.every((d,i)=>d===q.target[i]);}
- return {note,reference,pitchPrompt,phrase,puzzle,place,ready,correct,display,clear,keys,keyDegree,sequence,echo,echoAdd,echoUndo,echoClear,echoReady,echoCorrect};
+ return {note,reference,pitchPrompt,phrase,puzzle,place,ready,correct,display,clear,keys,keyDegree,echoTempo,echoLengths,pitchEcho,sequence,echo,echoAdd,echoUndo,echoClear,echoReady,echoCorrect};
 })();if(typeof module!=='undefined')module.exports=UBListening;
