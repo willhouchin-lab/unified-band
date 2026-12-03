@@ -16,9 +16,9 @@ const UBFirstSounds={
  "Trumpet":{equipment:"Mouthpiece",pages:"p. 19",steps:[
  {title:"Breathe and sigh",text:"Take a full, relaxed breath. Think OHHH, then let out a big sigh."},
  {title:"Feel your air",text:"Hold your hand about six inches in front of your mouth. Feel the air as you sigh. Try a few times, aiming for a three-second sigh."},
- {title:"Make banana lips",text:"Say banana. Feel how your lips touch lightly on the first B sound. Keep that lip shape. Take a breath and sigh through it."},
+ {title:"Make the B shape",text:"Say banana. Feel how your lips touch lightly on the first B sound. Keep your lips flat, not smiling or puckering. Take a breath and sigh through that shape."},
  {title:"Hold your mouthpiece",text:"Use two fingers and your thumb to hold the narrow end (the shank)."},
- {title:"Place your mouthpiece",text:"Gently set it on your banana lips. Center it under your nose, with about the same amount of top and bottom lip inside."},
+ {title:"Place your mouthpiece",text:"Gently set it on your lips in the B shape. Center it under your nose, with about the same amount of top and bottom lip inside."},
  {title:"Buzz and explore",text:"Take a relaxed breath and sigh through your mouthpiece. Try five more times. Explore faster and slower air."},
  {title:"Listen and try",text:"Listen to your teacher's mouthpiece buzz. Try to make a similar sound."}]}
 };
