@@ -35,3 +35,19 @@
 .ub-play-page .song-material .require-note{margin:5px 0}.ub-play-page .play-audio-options summary{min-height:44px;padding:10px 0;cursor:pointer;font-size:15px;font-weight:700}
 @media(min-width:761px){.ub-play-page.ub-compact .play-intro{font-size:18px;padding:8px 12px;margin-bottom:8px}.ub-play-page.ub-compact .play-controls,.ub-play-page.ub-compact .play-music{padding:10px}.ub-play-page.ub-compact #practice{padding:10px}.ub-play-page.ub-compact .play-workspace{gap:9px}.ub-play-page.ub-compact .play-controls h2,.ub-play-page.ub-compact .play-music h2{font-size:18px;margin-bottom:6px}.ub-play-page.ub-compact .play-controls .actions{gap:5px}.ub-play-page.ub-compact .song-top h2{font-size:25px}.ub-play-page.ub-compact .song-top{margin-bottom:5px}.ub-play-page.ub-compact .section-buttons{margin:3px 0 7px}}
 @media(max-width:1000px){.ub-play-page .play-workspace{grid-template-columns:1fr}.ub-play-page .play-controls .actions{flex-direction:row;flex-wrap:wrap}.ub-play-page .play-controls .actions button{flex:1}.ub-play-page .song-controls{display:flex;flex-wrap:wrap}.ub-play-page .song-controls>*{flex:1}.ub-play-page .song-supports{display:flex;flex-wrap:wrap}.ub-play-page #score svg{min-width:340px}}
+
+/* Single-system play-along notation. Keep the full staff height even for long pieces. */
+.ub-play-page #score.ub-score-strip{--score-height:218px;--score-tail:0px;overflow-x:auto;overflow-y:hidden;min-width:0;padding:0;scroll-behavior:auto;scrollbar-width:auto;overscroll-behavior-x:contain}
+.ub-play-page #score.ub-score-strip .ub-score-track{display:flex;align-items:center;width:max-content;min-width:100%;height:var(--score-height)}
+.ub-play-page #score.ub-score-strip .ub-score-track::after{content:"";flex:0 0 var(--score-tail);height:1px}
+.ub-play-page #score.ub-score-strip svg{display:block;flex:none;height:var(--score-height);min-width:0;max-width:none;max-height:none;margin:0}
+.ub-play-page #score.ub-score-strip:focus-visible{outline:3px solid #1264bf;outline-offset:2px}
+.ub-play-page .score-review{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0 0}
+.ub-play-page .score-review button{min-height:44px;min-width:44px;padding:4px 12px;border-radius:10px;background:#eef5fd;border:1px solid #b6cce3;color:#14263e}
+.ub-play-page .score-review .caption{margin:0;text-align:center;font-size:13px}
+.ub-play-page .play-music #keyboardPanel{padding:7px 9px;margin-top:6px}
+.ub-play-page #performanceKeys{margin:3px 0;gap:6px}
+.ub-play-page #performanceKeys button{min-height:64px;padding:6px}
+.ub-play-page .play-controls .play-secondary button{min-height:44px}
+@media(min-width:761px){.ub-play-page.ub-compact #score.ub-score-strip{--score-height:200px}.ub-play-page.ub-compact .play-music #keyboardPanel{margin-top:5px}.ub-play-page.ub-compact .score-review{margin-top:3px}}
+@media(max-width:760px){.ub-play-page #score.ub-score-strip{--score-height:190px}}
