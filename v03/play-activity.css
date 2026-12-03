@@ -51,3 +51,14 @@
 .ub-play-page .play-controls .play-secondary button{min-height:44px}
 @media(min-width:761px){.ub-play-page.ub-compact #score.ub-score-strip{--score-height:200px}.ub-play-page.ub-compact .play-music #keyboardPanel{margin-top:5px}.ub-play-page.ub-compact .score-review{margin-top:3px}}
 @media(max-width:760px){.ub-play-page #score.ub-score-strip{--score-height:190px}}
+
+/* Two measures per view; no per-note horizontal movement. Native swipe review when stopped. */
+.ub-play-page #score.ub-score-paged{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:auto}
+.ub-play-page #score.ub-score-paged.is-following{overflow-x:hidden}
+.ub-play-page #score.ub-score-paged .ub-score-track{width:100%;min-width:0;height:auto;align-items:stretch}
+.ub-play-page #score.ub-score-paged .ub-score-track::after{display:none}
+.ub-play-page #score.ub-score-paged .ub-score-page{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:flex-start}
+.ub-play-page #score.ub-score-paged .ub-score-page svg{width:100%;height:auto;max-width:none;min-width:0;max-height:260px;flex:0 0 100%;display:block;margin:0}
+.ub-play-page #score.ub-score-paged .ub-score-page.single svg{width:51.8%;flex-basis:51.8%}
+.ub-play-page .score-review button:disabled{opacity:.45;cursor:default}
+@media(max-width:760px){.ub-play-page #score.ub-score-paged .ub-score-page svg{max-height:none}}
