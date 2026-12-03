@@ -1,0 +1,8 @@
+/* Physical QWERTY keycaps. Keep the student's selected solfege color setting. */
+#performanceKeys .ub-note-key,#echoKeys .ub-note-key{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;border:1.5px solid #667b90;border-bottom:5px solid #667b90;border-radius:9px;background:#fff;box-shadow:inset 0 2px 1px #ffffff85,0 2px 2px #14263e20;min-height:76px;min-width:0;padding:5px 8px 7px;font-weight:800;transition:transform .07s,border-bottom-width .07s,box-shadow .07s}
+#performanceKeys .ub-key-solfege,#echoKeys .ub-key-solfege{font-size:clamp(13px,1.6vw,17px);line-height:1.1;font-weight:750;text-transform:uppercase}
+#performanceKeys .ub-key-letter,#echoKeys .ub-key-letter{font-family:system-ui,-apple-system,sans-serif;font-size:clamp(22px,2.8vw,34px);line-height:1.05;font-weight:800;background:transparent;border:0;box-shadow:none;padding:0;color:inherit}
+#performanceKeys .ub-note-key:not(:disabled):active,#echoKeys .ub-note-key:not(:disabled):active,#performanceKeys .ub-note-key.is-key-down,#echoKeys .ub-note-key.is-key-down{transform:translateY(3px);border-bottom-width:2px;box-shadow:inset 0 2px 4px #14263e22}
+#performanceKeys .ub-note-key:focus-visible,#echoKeys .ub-note-key:focus-visible{outline:3px solid #1554a5;outline-offset:3px}
+@media(min-width:761px){.ub-compact #performanceKeys .ub-note-key,.ub-compact #activity[data-mode=echo] #echoPanel #echoKeys .ub-note-key{min-height:70px;padding:5px 6px;gap:2px}.ub-compact #activity[data-mode=echo] #echoPanel #echoKeys .ub-key-letter{padding:0}}
+@media(max-width:760px){#performanceKeys .ub-note-key,#echoKeys .ub-note-key{min-height:68px;padding:4px;gap:3px}}
