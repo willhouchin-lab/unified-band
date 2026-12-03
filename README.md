@@ -39,3 +39,6 @@ Complete an activity using its lesson banner to record the step and open the nex
 
 ## My Teaching Library v0.16
 Open `v03/teaching-library.html` from Teacher Studio or Music Designer. Save adapted music, activities and lessons from their editors; reopen/update, copy, rename, organize by collection, preview/share and export/import JSON backups. Library uses this browser's local storage, not a synced account; export before clearing data or moving computers. Student progress is not in backups. All structured lessons use the student profile instrument; old fixed-instrument fields are retained only for link compatibility. Run `node v03/teaching-library.test.js`; actual browser storage and download review pending.
+
+## Activity refinement v0.18
+See student dashboard for updated activities, including Platform Adventure (legacy `space-adventure.html` URL), direct staff Melody Maker and virtual keyboard in Play Your Instrument. `node v03/activity-refinements.test.js` verifies new shared components; existing regression suites remain applicable. Theme artwork and intermediate difficulty labels are provisional, real browser/touch/audio review pending.
