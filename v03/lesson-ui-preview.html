@@ -100,14 +100,14 @@ function mark(i){done.add(i);drawMap();}
 function setStage(i){
  stage=i;$('guide').hidden=i===3;$('wrapUp').hidden=i!==3;$('taPractice').hidden=false;
  $('taPractice').classList.toggle('preview-active',i===2);
- if(guide&&i===0){$('soundNav').hidden=false;showStep();$('soundDots').hidden=false;$('previous').onclick=()=>{index=Math.max(0,index-1);showStep();};$('nextGuide').onclick=()=>{if(index===guide.steps.length-1){mark(0);setStage(1);}else{index++;showStep();}};}
- if(i===1){if(guide){index=guide.steps.length-1;showStep();}else{$('soundNav').hidden=false;}$('stepNumber').textContent='Try it again';$('stepTitle').textContent='Make your sound again';$('stepText').textContent='Try a few more times. Take your time. Listen to your teacher and try to make a similar sound.';$('soundDots').hidden=true;$('previous').disabled=false;$('previous').onclick=()=>setStage(0);$('nextGuide').textContent='Ready to play Ta →';$('nextGuide').onclick=()=>{mark(0);mark(1);setStage(2);};}
- if(i===2){if(guide)showStep();$('taPractice').scrollIntoView({block:'nearest'});}
+ if(guide&&(i===0||i===2)){$('soundNav').hidden=false;showStep();$('soundDots').hidden=false;$('previous').onclick=()=>{index=Math.max(0,index-1);showStep();};$('nextGuide').onclick=()=>{if(index===guide.steps.length-1){mark(0);setStage(1);}else{index++;showStep();}};}
+ if(i===0&&!guide){$('soundNav').hidden=false;$('stepTitle').textContent='Make your first sound with your teacher';$('stepText').textContent='Ask your teacher to show you how to make your first sound on the violin.';$('stepNumber').textContent='Teacher-supported practice';$('previous').disabled=true;$('nextGuide').textContent='Try it again →';$('nextGuide').onclick=()=>{mark(0);setStage(1);};}if(i===1){if(guide){index=guide.steps.length-1;showStep();}else{$('soundNav').hidden=false;}$('stepNumber').textContent='Try it again';$('stepTitle').textContent='Make your sound again';$('stepText').textContent='Try a few more times. Take your time. Listen to your teacher and try to make a similar sound.';$('soundDots').hidden=true;$('previous').disabled=false;$('previous').onclick=()=>setStage(0);$('nextGuide').textContent='Ready to play Ta →';$('nextGuide').onclick=()=>{mark(0);mark(1);setStage(2);};}
+ if(i===2){$('taPractice').scrollIntoView({block:'nearest'});}
  if(i===3)$('wrapUp').scrollIntoView({block:'nearest'});
  drawMap();
 }
 $('soundScore').innerHTML=UBNotation.render(Array.from({length:4},(_,i)=>({beat:i,duration:1,degree:0,type:'quarter'})),{instrument:sp.instrument,staff:'full',level:3,color:false,labels:false,rhythmOnly:true,rhythmLabels:true},false,{editor:'strip'});
 $('taDone').onclick=()=>{stop();mark(2);setStage(3);};
 $('finishPreview').onclick=()=>{if(![0,1,2].every(i=>done.has(i))){$('finishMessage').textContent='Try the other lesson sections first. You can jump to them from the lesson map.';return;}mark(3);$('finishMessage').textContent='Lesson complete! Great practice.';};
-drawMap();
+setStage(0);
 </script><script src="design-art.js?v=190"></script><script src="profile.js?v=190"></script><script src="profile-header.js?v=190"></script><script src="navigation-icons.js?v=1"></script></body></html>
