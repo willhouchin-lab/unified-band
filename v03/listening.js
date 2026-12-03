@@ -9,7 +9,16 @@ const UBListening=(()=>{
  function place(q,i,d,p){if(!q.slots.includes(i)||!S.pitches(S.normalize(p).pitches).includes(d))return q;return {...q,answers:{...q.answers,[i]:d}};}
  function ready(q){return q.slots.every(i=>q.answers[i]!==null);}
  function correct(q){return ready(q)&&q.slots.every(i=>q.answers[i]===q.events[i].degree);}
- function display(q){return {events:q.events.map((e,i)=>q.slots.includes(i)?{...e,degree:q.answers[i]??2}:e),missing:q.slots.filter(i=>q.answers[i]===null)};}
+ function display(q){return {events:q.events.map((e,i)=>q.slots.includes(i)?{...e,degree:q.answers[i]}:e),missing:q.slots.filter(i=>q.answers[i]===null)};}
  function clear(q){return {...q,answers:Object.fromEntries(q.slots.map(i=>[i,null]))};}
- return {note,reference,pitchPrompt,phrase,puzzle,place,ready,correct,display,clear};
+ const keys=['D','R','M','F','S'];
+ function keyDegree(key,p){if(typeof key!=='string')return -1;const d=keys.indexOf(key.toUpperCase());return S.pitches(S.normalize(p).pitches).includes(d)?d:-1;}
+ function sequence(events){return events.filter(e=>e.degree!==null).map(e=>e.degree);}
+ function echo(events){const target=sequence(events);return {target,input:[]};}
+ function echoAdd(q,d,p){if(!S.pitches(S.normalize(p).pitches).includes(d)||q.input.length>=q.target.length)return q;return {...q,input:[...q.input,d]};}
+ function echoUndo(q){return {...q,input:q.input.slice(0,-1)};}
+ function echoClear(q){return {...q,input:[]};}
+ function echoReady(q){return q.input.length===q.target.length&&q.target.length>0;}
+ function echoCorrect(q){return echoReady(q)&&q.input.every((d,i)=>d===q.target[i]);}
+ return {note,reference,pitchPrompt,phrase,puzzle,place,ready,correct,display,clear,keys,keyDegree,sequence,echo,echoAdd,echoUndo,echoClear,echoReady,echoCorrect};
 })();if(typeof module!=='undefined')module.exports=UBListening;
