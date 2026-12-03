@@ -7,8 +7,9 @@ const UBCompose=(()=>{
  function valid(c,p){if(!Array.isArray(c)||c.length!==length)return false;for(let i=0;i<length;i++){const v=c[i];if(v===null)continue;if(!v||typeof v!=='object'||!token(v.t,v.ds,p))return false;const n=S.rhythmBeats(v.t);if(i%4+n>4||n===2&&c[i+1]!==null)return false;}return true;}
  function owner(c,i){if(!Number.isInteger(i)||i<0||i>=length)return -1;if(c[i])return i;if(i%4&&c[i-1]&&S.rhythmBeats(c[i-1].t)===2)return i-1;return -1;}
  function put(c,i,t,p){if(!valid(c,p)||!Number.isInteger(i)||i<0||i>=length||!t||!token(t.t,t.ds,p))return null;const n=S.rhythmBeats(t.t);if(i%4+n>4)return null;const next=c.slice();for(let b=i;b<i+n;b++){const o=owner(c,b);if(o>=0)next[o]=null;}next[i]={t:t.t,ds:[...t.ds]};return next;}
- function staffPitch(y,row,allowed){if(!Number.isFinite(y)||!allowed.length)return null;const d=(row*236+136-y)/11;return allowed.reduce((a,b)=>Math.abs(b-d)<Math.abs(a-d)?b:a,allowed[0]);}
+ function staffPitch(y,row,allowed,geometry={rowHeight:236,base:158}){if(!Number.isFinite(y)||!allowed.length)return null;const d=(row*geometry.rowHeight+geometry.base-22-y)/11;return allowed.reduce((a,b)=>Math.abs(b-d)<Math.abs(a-d)?b:a,allowed[0]);}
  function staffToken(c,i,t,d,second,defaults,p){if(!S.voiced(t))return token(t,[],p);if(t!=='tadi')return token(t,[d],p);const old=c[i]?.t==='tadi'?c[i].ds:defaults;return token(t,second?[old[0],d]:[d,old[1]],p);}
+ function transpose(c,i,index,delta,p){const o=owner(c,i),t=c[o],allowed=S.pitches(S.normalize(p).pitches);if(!t||!S.voiced(t.t)||!Number.isInteger(index)||index<0||index>=t.ds.length||![1,-1].includes(delta))return c;const old=allowed.indexOf(t.ds[index]),next=allowed[old+delta];if(next===undefined)return c;const n=c.slice(),ds=t.ds.slice();ds[index]=next;n[o]={t:t.t,ds};return n;}
  function erase(c,i){const o=owner(c,i);if(o<0)return c;const next=c.slice();next[o]=null;return next;}
  function filled(c){return Array.from({length},(_,i)=>owner(c,i)>=0).filter(Boolean).length;}
  function sounding(c){return c.some(t=>t&&S.voiced(t.t));}
@@ -19,5 +20,5 @@ const UBCompose=(()=>{
  function unpack(raw,p){try{if(typeof raw!=='string'||raw.length>4000)return null;const v=JSON.parse(raw);return v?.version===1&&valid(v.c,p)&&tempo(v.bpm)?{c:v.c,bpm:v.bpm}:null;}catch{return null;}}
  function save(c,bpm,p){try{const raw=pack(c,bpm,p);if(!raw)return false;window.sessionStorage.setItem(key,raw);return true;}catch{return false;}}
  function load(p){try{return unpack(window.sessionStorage.getItem(key),p);}catch{return null;}}
- return {length,blank,token,valid,owner,put,staffPitch,staffToken,erase,filled,sounding,events,ready,pack,unpack,save,load};
+ return {length,blank,token,valid,owner,put,staffPitch,staffToken,transpose,erase,filled,sounding,events,ready,pack,unpack,save,load};
 })();if(typeof module!=='undefined')module.exports=UBCompose;
