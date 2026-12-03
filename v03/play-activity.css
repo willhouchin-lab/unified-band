@@ -1,0 +1,37 @@
+/* Shared Play experience, built on the approved activity shell. */
+.ub-play-page main{max-width:1320px}.ub-play-page .play-intro{background:linear-gradient(110deg,#e4f2ff,#d3e7fa);font-weight:800;border-radius:14px;padding:12px 16px;margin:0 0 10px;font-size:clamp(17px,2vw,23px)}
+.ub-play-page .play-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,27%);gap:12px;align-items:start}
+.ub-play-page .play-music,.ub-play-page .play-controls{min-width:0;margin:0;padding:14px;border-radius:18px}
+.ub-play-page .play-controls h2,.ub-play-page .play-music h2{font-size:21px;margin:0 0 9px}
+.ub-play-page .play-controls .actions{display:flex;flex-direction:column;gap:7px;margin:0}
+.ub-play-page .play-controls button,.ub-play-page .song-adventure{min-height:48px;border:1.5px solid #b6cce3;border-radius:12px;font-weight:750}
+.ub-play-page .play-controls button[aria-pressed=true],.ub-play-page .section-buttons button[aria-pressed=true]{background:#ffda75;color:#14263e;border:2px solid #ae721e}
+.ub-play-page .play-controls button.primary,.ub-play-page .song-card button.primary{color:white;background:#b94f00;border-color:#b94f00;border-radius:25px}
+.ub-play-page .play-controls #play{font-size:20px;min-height:54px;background:linear-gradient(180deg,#e8730b,#bd5000)}
+.ub-play-page .play-controls .play-secondary{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ub-play-page .play-controls .play-secondary button{font-size:14px;padding:6px}
+.ub-play-page .play-controls #tempoInfo,.ub-play-page .play-controls #status{font-size:14px;margin:7px 0;line-height:1.35}
+.ub-play-page #score,.ub-play-page .song-score{background:#fff;border:1px solid #dce3ec;border-radius:14px;padding:5px;box-shadow:none;min-width:0;overflow-x:auto}
+.ub-play-page #score svg,.ub-play-page .song-score svg{display:block;width:100%;max-width:100%;min-width:340px;max-height:none;height:auto;margin:auto}
+.ub-play-page .play-music #keyboardPanel{margin-top:9px;background:#fffaf1;border:1px solid #ebd9b7;border-radius:12px;padding:9px}
+.ub-play-page #keyboardPanel p{font-size:14px;margin:4px 0}
+.ub-play-page #performanceKeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:7px;margin:6px 0}
+.ub-play-page #performanceKeys button{min-height:68px;font-size:clamp(18px,2.1vw,26px);border-radius:12px;border:2px solid #8294a2}
+.ub-play-page #keyStatus:empty{display:none}.ub-play-page #reference,.ub-play-page #fingers{margin:8px 0;padding:8px 12px;border:1px solid #dce3ec;background:#fff;border-radius:14px}
+.ub-play-page #reference summary,.ub-play-page #fingers summary{min-height:44px;cursor:pointer;font-weight:750;color:#14263e;display:list-item;padding:10px 0}
+.ub-play-page #refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:6px 0}
+.ub-play-page #refs .reference-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border:1px solid #b6cce3;border-radius:12px;padding:6px;background:#f6f9fd;color:#14263e;text-align:center}
+.ub-play-page .reference-card svg{width:100%;height:100px;max-width:160px}.ub-play-page .reference-card strong{font-size:18px}.ub-play-page .reference-card small{font-size:13px}
+.ub-play-page .song-card{border-color:#d3dce7;border-radius:18px;box-shadow:0 3px 8px #14263e0b}.ub-play-page .song-card .art{height:120px}.ub-play-page .song-card .copy{padding:14px}.ub-play-page .song-card h2{font-size:23px;color:#14263e}.ub-play-page .song-card p{font-size:15px}
+.ub-play-page .song-top{margin:0 0 8px}.ub-play-page .song-top h2{font-size:clamp(23px,3vw,34px);margin:0}.ub-play-page .song-top .caption{margin:2px 0}.ub-play-page #practice{padding:14px;margin:0}
+.ub-play-page .section-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 10px}.ub-play-page .section-buttons button{min-height:44px;flex:1 1 95px;font-size:15px;padding:5px}
+.ub-play-page .song-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;background:transparent;padding:0;position:static;border:0;box-shadow:none}
+.ub-play-page .song-controls #play,.ub-play-page .song-controls .song-adventure{grid-column:1/-1;text-align:center}
+.ub-play-page .song-controls #stop{grid-column:1/-1}.ub-play-page .song-adventure{display:grid;place-items:center;color:#14263e;background:#eef5fd;padding:6px;font-size:15px}
+.ub-play-page .song-supports{display:grid;gap:2px;margin:6px 0}.ub-play-page .song-supports label{min-height:44px;font-size:14px}.ub-play-page .song-supports input{flex-shrink:0}
+.ub-play-page .tempo-row{justify-content:center;margin:7px 0}.ub-play-page .tempo-row button{min-width:44px}
+.ub-play-page .song-progress{margin:8px 0 0}.ub-play-page .song-status{font-size:14px;margin:5px 0;min-height:22px}
+.ub-play-page .song-material{border-top:1px solid #dce3ec;margin-top:8px;font-size:14px}.ub-play-page .song-material summary{min-height:44px;padding:10px 0;cursor:pointer;color:#53647a;font-weight:700}
+.ub-play-page .song-material .require-note{margin:5px 0}.ub-play-page .play-audio-options summary{min-height:44px;padding:10px 0;cursor:pointer;font-size:15px;font-weight:700}
+@media(min-width:761px){.ub-play-page.ub-compact .play-intro{font-size:18px;padding:8px 12px;margin-bottom:8px}.ub-play-page.ub-compact .play-controls,.ub-play-page.ub-compact .play-music{padding:10px}.ub-play-page.ub-compact #practice{padding:10px}.ub-play-page.ub-compact .play-workspace{gap:9px}.ub-play-page.ub-compact .play-controls h2,.ub-play-page.ub-compact .play-music h2{font-size:18px;margin-bottom:6px}.ub-play-page.ub-compact .play-controls .actions{gap:5px}.ub-play-page.ub-compact .song-top h2{font-size:25px}.ub-play-page.ub-compact .song-top{margin-bottom:5px}.ub-play-page.ub-compact .section-buttons{margin:3px 0 7px}}
+@media(max-width:1000px){.ub-play-page .play-workspace{grid-template-columns:1fr}.ub-play-page .play-controls .actions{flex-direction:row;flex-wrap:wrap}.ub-play-page .play-controls .actions button{flex:1}.ub-play-page .song-controls{display:flex;flex-wrap:wrap}.ub-play-page .song-controls>*{flex:1}.ub-play-page .song-supports{display:flex;flex-wrap:wrap}.ub-play-page #score svg{min-width:340px}}
