@@ -16,9 +16,11 @@ const UBNotation=(()=>{
   const measureWidth=(right-headerEnd)/measures,barX=[left,...Array.from({length:measures},(_,k)=>headerEnd+(k+1)*measureWidth)],beatWidth=(measureWidth-2*pad)/3.5;
   return {barX,headerEnd,timeX,pad,beatWidth,xFor:b=>{const m=Math.floor(b/4);return headerEnd+m*measureWidth+pad+(b-m*4)*beatWidth;}};
  }
+ const editorGeometry={width:960,rowHeight:204,base:148};
  function render(events,c,legacy=false,options={}){
-  const total=Math.max(1,Math.ceil(Math.max(0,...events.map(e=>e.beat+e.duration))/4)),strip=!!(options.continuous||options.windowed),width=options.windowed?total*440:strip?120+total*400:options.pageWidth|| (options.largeNotation&&options.singleMeasure?620:W),L=layout(c),i=UB.instr[c.instrument],measures=strip?total:options.singleMeasure?1:2,rowBeats=measures*4,rows=Math.ceil(total/measures),missing=new Set(options.missing||[]),empty=new Set(options.empty||[]),slots=new Set(options.slots||[]);let s='';
-  for(let row=0;row<rows;row++){let origin=row*rowH,base=origin+158,y=d=>base-d*step,rowMeasures=Math.min(measures,total-row*measures),spacing=systemSpacing(c,row,rowMeasures,width,!(options.measureOffset>0),!!options.windowed),barX=spacing.barX;
+  const rowHeight=options.editor?editorGeometry.rowHeight:rowH,baseY=options.editor?editorGeometry.base:158;
+  const total=Math.max(1,Math.ceil(Math.max(0,...events.map(e=>e.beat+e.duration))/4)),strip=!!(options.continuous||options.windowed),width=options.editor?editorGeometry.width:options.windowed?total*440:strip?120+total*400:options.pageWidth|| (options.largeNotation&&options.singleMeasure?620:W),L=layout(c),i=UB.instr[c.instrument],measures=strip?total:options.singleMeasure?1:2,rowBeats=measures*4,rows=Math.ceil(total/measures),missing=new Set(options.missing||[]),empty=new Set(options.empty||[]),slots=new Set(options.slots||[]);let s='';
+  for(let row=0;row<rows;row++){let origin=row*rowHeight,base=origin+baseY,y=d=>base-d*step,rowMeasures=Math.min(measures,total-row*measures),spacing=systemSpacing(c,row,rowMeasures,width,!(options.measureOffset>0),!!options.windowed),barX=spacing.barX;
    for(let d=L.low;d<=L.high;d+=2)s+=line(options.windowed?0:18,y(d),options.windowed?width:width-18,y(d),legacy?1.4:space*defs.staffLineThickness);
    for(let k=0;k<barX.length;k++)s+=line(barX[k],y(L.high),barX[k],y(L.low),space*defs.thinBarlineThickness);
    s+=text(31,origin+17,1+row*measures+(options.measureOffset||0),12,'#627585');for(let m=1;m<rowMeasures;m++)s+=text(barX[m]+12,origin+17,m+1+row*measures+(options.measureOffset||0),12,'#627585');
@@ -45,9 +47,9 @@ const UBNotation=(()=>{
    }
    for(const a of items)if(a.p||missing.has(a.k)){if(slots.has(a.k)){s+='<rect data-slot="'+a.k+'" x="'+(a.x-22)+'" y="'+(origin+24)+'" width="44" height="184" rx="6" fill="transparent" stroke="transparent" stroke-width="1.5"/>';}else if(!missing.has(a.k))s+='<rect data-audition="'+a.k+'" x="'+(a.x-17)+'" y="'+(origin+24)+'" width="34" height="184" fill="transparent" pointer-events="none"/>';}
   }
-  return '<svg viewBox="0 0 '+width+' '+rows*rowH+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(legacy?'Legacy-style':'Bravura')+' notation, '+total+(total===1?' measure':' measures')+'">'+s+'</svg>';
+  return '<svg viewBox="0 0 '+width+' ' +rows*rowHeight+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(legacy?'Legacy-style':'Bravura')+' notation, '+total+(total===1?' measure':' measures')+'">'+s+'</svg>';
  }
  function bindAudition(container,events,callback){container.querySelectorAll('[data-audition]').forEach(el=>{const k=+el.dataset.audition,e=events[k];if(!e||e.degree===null)return;el.setAttribute('pointer-events','all');el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label','Hear note '+(k+1));el.classList.add('pitch-audition');el.onclick=()=>callback(e,k);el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();el.onclick();}};});}
- return {fixture,layout,systemSpacing,render,bindAudition,glyphs,space};
+ return {fixture,layout,systemSpacing,render,bindAudition,glyphs,space,editorGeometry};
 })();
 if(typeof module!=='undefined')module.exports=UBNotation;
