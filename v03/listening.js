@@ -11,7 +11,7 @@ const UBListening=(()=>{
  function correct(q){return ready(q)&&q.slots.every(i=>q.answers[i]===q.events[i].degree);}
  function display(q){return {events:q.events.map((e,i)=>q.slots.includes(i)?{...e,degree:q.answers[i]}:e),missing:q.slots.filter(i=>q.answers[i]===null)};}
  function clear(q){return {...q,answers:Object.fromEntries(q.slots.map(i=>[i,null]))};}
- const keys=['D','R','M','F','S'];
+ const keys=['S','D','F','G','H'];
  function keyDegree(key,p){if(typeof key!=='string')return -1;const d=keys.indexOf(key.toUpperCase());return S.pitches(S.normalize(p).pitches).includes(d)?d:-1;}
  function sequence(events){return events.filter(e=>e.degree!==null).map(e=>e.degree);}
  function echo(events){const target=sequence(events);return {target,input:[]};}
