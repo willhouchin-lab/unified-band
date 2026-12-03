@@ -36,3 +36,6 @@ Import music in Music Designer, validate, select practice excerpt, then choose C
 
 ## Lesson progress v0.15
 Complete an activity using its lesson banner to record the step and open the next incomplete activity. The overview displays the recorded checklist and supports replay/reset. Progress stays in the current browser tab; no student identity, server storage or grade. Test `node v03/lesson-progress.test.js`; real browser review pending.
+
+## My Teaching Library v0.16
+Open `v03/teaching-library.html` from Teacher Studio or Music Designer. Save adapted music, activities and lessons from their editors; reopen/update, copy, rename, organize by collection, preview/share and export/import JSON backups. Library uses this browser's local storage, not a synced account; export before clearing data or moving computers. Student progress is not in backups. All structured lessons use the student profile instrument; old fixed-instrument fields are retained only for link compatibility. Run `node v03/teaching-library.test.js`; actual browser storage and download review pending.
