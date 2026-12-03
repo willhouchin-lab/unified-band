@@ -9,20 +9,20 @@ const UBNotation=(()=>{
  function fixture(level){const patterns=[0,[1,2],null,2,1,[2,1],0,null,2,[3,4],3,2,1,[2,1],0,0],max=level+1;return patterns.flatMap((v,i)=>Array.isArray(v)?v.map((d,j)=>({beat:i+j*.5,duration:.5,degree:Math.min(d,max),type:'pair'})):[{beat:i,duration:1,degree:v===null?null:Math.min(v,max),type:v===null?'rest':'quarter'}]);}
  function layout(config){let trad=config.staff==='traditional',reduced=config.staff==='reduced';return {trad,reduced,low:reduced?2:0,high:reduced?(config.level===3?6:4):8,position:p=>trad?p.letter-30:p.staff};}
  // Equal usable measure widths; reserve space only for symbols actually drawn.
- function systemSpacing(c,row,measures=2,width=W){const L=layout(c),i=UB.instr[c.instrument],left=18,right=width-18,pad=32;let headerEnd=left,timeX=null;
+ function systemSpacing(c,row,measures=2,width=W,showTime=true){const L=layout(c),i=UB.instr[c.instrument],left=18,right=width-18,pad=32;let headerEnd=left,timeX=null;
   if(L.trad)headerEnd=i.key===-2?138:i.key===1?116:92;
-  if(row===0&&!L.reduced){timeX=L.trad?headerEnd+23:55;headerEnd=timeX+M.glyphBBoxes.timeSig4.bBoxNE[0]*space/2+7;}
+  if(row===0&&!L.reduced&&showTime){timeX=L.trad?headerEnd+23:55;headerEnd=timeX+M.glyphBBoxes.timeSig4.bBoxNE[0]*space/2+7;}
   const measureWidth=(right-headerEnd)/measures,barX=[left,...Array.from({length:measures},(_,k)=>headerEnd+(k+1)*measureWidth)],beatWidth=(measureWidth-2*pad)/3.5;
   return {barX,headerEnd,timeX,pad,beatWidth,xFor:b=>{const m=Math.floor(b/4);return headerEnd+m*measureWidth+pad+(b-m*4)*beatWidth;}};
  }
  function render(events,c,legacy=false,options={}){
   const total=Math.max(1,Math.ceil(Math.max(0,...events.map(e=>e.beat+e.duration))/4)),strip=!!options.continuous,width=strip?120+total*400:options.pageWidth|| (options.largeNotation&&options.singleMeasure?620:W),L=layout(c),i=UB.instr[c.instrument],measures=strip?total:options.singleMeasure?1:2,rowBeats=measures*4,rows=Math.ceil(total/measures),missing=new Set(options.missing||[]),empty=new Set(options.empty||[]),slots=new Set(options.slots||[]);let s='';
-  for(let row=0;row<rows;row++){let origin=row*rowH,base=origin+158,y=d=>base-d*step,rowMeasures=Math.min(measures,total-row*measures),spacing=systemSpacing(c,row,rowMeasures,width),barX=spacing.barX;
+  for(let row=0;row<rows;row++){let origin=row*rowH,base=origin+158,y=d=>base-d*step,rowMeasures=Math.min(measures,total-row*measures),spacing=systemSpacing(c,row,rowMeasures,width,!(options.measureOffset>0)),barX=spacing.barX;
    for(let d=L.low;d<=L.high;d+=2)s+=line(18,y(d),width-18,y(d),legacy?1.4:space*defs.staffLineThickness);
    for(let k=0;k<barX.length;k++)s+=line(barX[k],y(L.high),barX[k],y(L.low),space*defs.thinBarlineThickness);
    s+=text(31,origin+17,1+row*measures+(options.measureOffset||0),12,'#627585');for(let m=1;m<rowMeasures;m++)s+=text(barX[m]+12,origin+17,m+1+row*measures+(options.measureOffset||0),12,'#627585');
    if(L.trad){if(legacy){s+='<text x="26" y="'+(y(2)+10)+'" font-size="58" fill="'+ink+'">𝄞</text>';if(i.key===-2)s+=text(92,y(4)+6,'♭',30)+text(112,y(7)+6,'♭',30);if(i.key===1)s+=text(92,y(8)+6,'♯',30);}else{s+=glyph('gClef',27,y(2));if(i.key===-2)s+=glyph('accidentalFlat',91,y(4))+glyph('accidentalFlat',113,y(7));if(i.key===1)s+=glyph('accidentalSharp',91,y(8));}}
-   if(row===0&&!L.reduced){const x=spacing.timeX;if(legacy)s+=text(x,y(6)+7,'4',20)+text(x,y(2)+7,'4',20);else s+=glyph('timeSig4',x,y(6),ink,true)+glyph('timeSig4',x,y(2),ink,true);}
+   if(spacing.timeX!==null){const x=spacing.timeX;if(legacy)s+=text(x,y(6)+7,'4',20)+text(x,y(2)+7,'4',20);else s+=glyph('timeSig4',x,y(6),ink,true)+glyph('timeSig4',x,y(2),ink,true);}
    const items=events.map((e,k)=>({e,k})).filter(({e})=>e.beat>=row*rowBeats&&e.beat<(row+1)*rowBeats).map(({e,k})=>{const p=missing.has(k)||e.degree===null?null:UB.pitch(e.degree,c.instrument);return {e,k,p,d:p?L.position(p):(L.low+L.high)/2,x:spacing.xFor(e.beat-row*rowBeats)};});
    const coords=new Map();
    for(const a of items){const {e,k,p,d,x}=a,yy=y(d);s+='<rect class="active-note" data-event="'+k+'" x="'+(x-22)+'" y="'+(origin+24)+'" width="44" height="184" rx="9" fill="#cbe9f6" opacity="0"/>';if(empty.has(k))continue;if(missing.has(k)){const top=y(L.high)-8,bottom=y(L.low)+8,mid=(top+bottom)/2; s+='<rect data-missing="'+k+'" x="'+(x-21)+'" y="'+top+'" width="42" height="'+(bottom-top)+'" rx="7" fill="#f8fafc" stroke="#728394" stroke-width="2" stroke-dasharray="5 4"/>'+text(x,mid+7,'?',23,'#46596b')+text(x,bottom+21,e.duration===.5?'½ beat':e.duration===1?'1 beat':'2 beats',13,'#46596b');continue;}if(!p){if(e.duration===2){s+='<rect x="'+(x-space*.55)+'" y="'+(yy-space*.25)+'" width="'+(space*1.1)+'" height="'+(space*.25)+'" fill="'+ink+'"/>';continue;}s+=legacy?'<path d="M'+(x-3)+' '+(yy-23)+' l9 12 -7 9 7 10 q-14 -5 -7 9 q-12 -7 -2 -13 l-8 -10 7 -8 z" fill="'+ink+'"/>':e.duration===2?glyph('restHalf',x-space*.55,yy,ink):glyph('restQuarter',x,yy,ink,true);continue;}
