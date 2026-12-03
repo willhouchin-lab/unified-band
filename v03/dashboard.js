@@ -34,7 +34,7 @@ function drawActivities(){
   if(src){const art=el('img','ub-category-image');art.src=src;art.alt=g.title;art.decoding='async';heading.append(art);}else heading.textContent=g.title;
   const list=el('div','ub-practice-links');
   for(const [id,name,path,mode,description] of g.items){
-   const link=el('a','ub-practice-link');link.href=S.link(path,p)+(mode?'&mode='+encodeURIComponent(mode):'')+(['student-play.html','listening-lab.html'].includes(path)?'&keyui=5':path==='student-fingering.html'?'&menu=2':'');link.dataset.activity=id;link.title=description;
+   const link=el('a','ub-practice-link');link.href=S.link(path,p)+(mode?'&mode='+encodeURIComponent(mode):'')+(['student-play.html','listening-lab.html'].includes(path)?'&keyui=6':path==='student-fingering.html'?'&menu=2':'');link.dataset.activity=id;link.title=description;
    const arrow=el('span','ub-practice-arrow','›');arrow.setAttribute('aria-hidden','true');link.append(el('span','',name),arrow);list.append(link);
   }
   panel.append(heading,list);grid.append(panel);
