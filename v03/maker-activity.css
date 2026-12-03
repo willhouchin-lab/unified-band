@@ -58,7 +58,7 @@
  .ub-maker-page.ub-compact .maker-controls.maker-ribbon{padding:5px 7px;gap:4px 6px}
  .ub-maker-page.ub-compact .maker-controls button,.ub-maker-page.ub-compact .maker-controls a,.ub-maker-page.ub-compact .maker-controls summary{min-height:36px;padding:4px 7px;font-size:12px}
  .ub-maker-page.ub-compact .maker-controls #play{min-height:38px}
- .ub-maker-page.ub-compact #score.maker-score>svg,.ub-maker-page.ub-compact #score.maker-score .maker-drag-preview svg{width:min(100%,clamp(560px,calc((100dvh - 275px)*920/404),1120px));min-width:560px}
+ .ub-maker-page.ub-compact #score.maker-score>svg,.ub-maker-page.ub-compact #score.maker-score .maker-drag-preview svg{width:min(100%,clamp(560px,calc((100dvh - 245px)*920/404),1120px));min-width:560px}
  .ub-maker-page.ub-compact .maker-editor{padding:6px;gap:4px}
  .ub-maker-page.ub-compact .maker-tools{padding:4px 6px}
  .ub-maker-page.ub-compact .maker-rhythms button{min-height:54px}
@@ -88,3 +88,18 @@
  body.ub-maker-page #makerPrintSheet{display:block!important;position:static!important;width:100%;height:auto;margin:0;padding:0}
  body.ub-maker-page #printScoreImage{display:block;width:100%;max-height:175mm;object-fit:contain;margin:auto}
 }
+/* Reclaim the tray's vertical space while keeping a 44px drag target. */
+.ub-maker-page .maker-tools{grid-template-columns:auto minmax(0,1fr);padding:3px 7px;gap:8px}
+.ub-maker-page .maker-tool-heading{flex-direction:row;align-items:center;gap:8px}
+.ub-maker-page .maker-tools h3{font-size:14px;white-space:nowrap}
+.ub-maker-page .maker-rhythms{gap:5px}
+.ub-maker-page .maker-rhythms button{box-sizing:border-box;min-height:44px;height:44px;min-width:56px;max-width:82px;padding:1px 5px}
+.ub-maker-page .maker-rhythms button svg{width:54px;height:37px}
+.ub-maker-page #erase{min-height:36px}
+@media(min-width:761px) and (max-height:920px){
+ .ub-maker-page.ub-compact main{padding-left:12px;padding-right:12px}
+ .ub-maker-page.ub-compact .maker-tools{padding:2px 6px;gap:6px}
+ .ub-maker-page.ub-compact .maker-rhythms button{min-height:44px;height:44px;min-width:56px;padding:1px 4px}
+ .ub-maker-page.ub-compact .maker-rhythms button svg{height:37px}
+}
+@media(max-width:760px){.ub-maker-page .maker-tools{grid-template-columns:1fr}.ub-maker-page .maker-tool-heading{justify-content:space-between}}
