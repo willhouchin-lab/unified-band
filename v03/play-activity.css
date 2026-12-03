@@ -72,3 +72,12 @@
 .ub-play-page #score.ub-score-window .ub-score-track svg{width:calc(var(--measure-count) * 50%);flex:0 0 calc(var(--measure-count) * 50%);height:auto;min-width:0;max-width:none;max-height:none;margin:0}
 .ub-play-page .score-count{position:absolute;inset:1px 1px 1px;z-index:2;display:grid;place-items:center;border-radius:13px;background:rgba(255,255,255,.20);font-size:clamp(64px,9vw,144px);font-weight:850;line-height:1;color:rgba(20,38,62,.64);text-shadow:0 0 2px rgba(255,255,255,.65);pointer-events:none;font-variant-numeric:tabular-nums}
 .ub-play-page .score-count[hidden]{display:none!important}
+
+/* Full-width score with the shared transport above it. */
+.ub-play-page .play-full-width{grid-template-columns:minmax(0,1fr);margin-top:8px;gap:8px}
+.ub-play-page .play-section-picker{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0}
+.ub-play-page .play-section-picker>span{font-size:13px;font-weight:750;color:#53647a}
+.ub-play-page .play-section-picker .section-buttons{flex:1;min-width:0;margin:0}
+.ub-play-page .play-section-picker .section-buttons button{flex:0 1 auto;min-height:36px;padding:4px 12px;font-size:13px}
+.ub-play-page #practice .play-full-width .play-music{padding:0}
+@media(min-width:761px) and (max-height:920px){.ub-play-page.ub-compact .play-full-width{margin-top:5px}.ub-play-page.ub-compact .play-section-picker{margin-top:5px}.ub-play-page.ub-compact .play-section-picker .section-buttons button{min-height:32px;font-size:12px}.ub-play-page.ub-compact .play-intro{font-size:14px;padding:5px 9px;margin-bottom:5px}}
