@@ -70,5 +70,5 @@
 .ub-play-page #score.ub-score-window .ub-score-track{width:100%;min-width:0;height:auto;align-items:stretch}
 .ub-play-page #score.ub-score-window .ub-score-track::after{content:"";display:block;flex:0 0 50%;height:1px}
 .ub-play-page #score.ub-score-window .ub-score-track svg{width:calc(var(--measure-count) * 50%);flex:0 0 calc(var(--measure-count) * 50%);height:auto;min-width:0;max-width:none;max-height:none;margin:0}
-.ub-play-page .score-count{position:absolute;inset:1px 1px 1px;z-index:2;display:grid;place-items:center;border-radius:13px;background:rgba(255,255,255,.88);font-size:clamp(64px,9vw,144px);font-weight:850;line-height:1;color:#14263e;pointer-events:none;font-variant-numeric:tabular-nums}
+.ub-play-page .score-count{position:absolute;inset:1px 1px 1px;z-index:2;display:grid;place-items:center;border-radius:13px;background:rgba(255,255,255,.20);font-size:clamp(64px,9vw,144px);font-weight:850;line-height:1;color:rgba(20,38,62,.64);text-shadow:0 0 2px rgba(255,255,255,.65);pointer-events:none;font-variant-numeric:tabular-nums}
 .ub-play-page .score-count[hidden]{display:none!important}
