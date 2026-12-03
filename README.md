@@ -24,3 +24,6 @@ Open `v03/song-library.html` from the student homepage. Select a traditional mel
 
 ## Melody Maker v0.11
 Open `v03/melody-maker.html` from student homepage. Choose rhythm and pitch (two pitches for eighths), place/drag into four measures, undo/redo/erase, hear the shared score and play a complete composition in Space Adventure. Drafts are browser-tab session only; no permanent storage, recording or assessment. Run `node v03/compose.test.js`; real browser and educator review pending.
+
+## Teacher Studio and Structured Lessons v0.12
+Open `v03/teacher-studio.html` to configure a single activity or sequence up to eight steps. Copy the generated `lessons.html` link; reopen it in Teacher Studio to edit. Student dashboard links to Free Practice and sample Structured Lessons. Activities show a return banner, with student-confirmed step completion. Links contain teaching content only; do not enter student-identifying details. Run `node v03/lessons.test.js`. No accounts, remote progress or MusicXML import yet. Classroom/browser sharing review pending.
