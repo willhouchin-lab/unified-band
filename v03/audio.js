@@ -1,6 +1,6 @@
 /* On-demand, local sample bank playback. No external network services. */
 class UBAudioLab {
- constructor(){this.context=null;this.nodes=new Set();this.cache=new Map();this.generation=0;this.frame=0;}
+ constructor(){this.context=null;this.nodes=new Set();this.cache=new Map();this.sustains=new WeakMap();this.generation=0;this.frame=0;}
  async unlock(){try{const session=window.navigator?.audioSession;if(session&&session.type!=='playback')session.type='playback';}catch{/* optional browser capability */}if(!this.context){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Web Audio unavailable');this.context=new C();}const context=this.context;let timer;try{await Promise.race([context.resume(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Audio did not start. Tap Play again.')),4000);})]);}finally{clearTimeout(timer);}if(context.state!=='running')throw Error('Audio is suspended. Tap Play again.');}
  stop(){this.generation++;cancelAnimationFrame(this.frame);for(const n of this.nodes){try{n.stop()}catch{}}this.nodes.clear();}
  async bank(name){if(this.cache.has(name))return this.cache.get(name);const promise=(async()=>{const asset=name==='Trumpet'?'trumpet-iowa-mf':name==='Trumpet VSCO'?'trumpet':name.toLowerCase().replace(/ /g,'-');const res=await fetch('assets/'+asset+'.json?v=081');if(!res.ok)throw Error('Sample bank unavailable: '+name);const bank=await res.json();if(!bank.samples?.length)throw Error('Empty sample bank');return Promise.all(bank.samples.map(async s=>{const raw=atob(s.data.split(',')[1]),u=Uint8Array.from(raw,c=>c.charCodeAt(0));const buffer=await this.context.decodeAudioData(u.buffer);if(name==='Trumpet')UBAudioLab.checkRoot(buffer,s.root);return {...s,buffer};}));})();this.cache.set(name,promise);try{return await promise;}catch(e){this.cache.delete(name);throw e;}}
@@ -12,6 +12,32 @@ class UBAudioLab {
  connect(n,g){n.connect(g);g.connect(this.context.destination);this.nodes.add(n);n.onended=()=>{this.nodes.delete(n);n.disconnect();g.disconnect();};}
  synth(midi,at,duration,kind,mode='legacy',click=false,accent=false){const c=this.context,n=c.createOscillator(),g=c.createGain();n.type=click?'sine':mode==='neutral'?'sine':kind==='flute'?'sine':kind==='violin'?'sawtooth':kind==='sax'?'triangle':kind==='piano'?'triangle':'square';n.frequency.value=click?(accent?1250:830):440*2**((midi-69)/12);const vol=click?.07:mode==='neutral'?.11:(kind==='trumpet'||kind==='violin')?.045:.13;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+Math.min(.018,duration/4));g.gain.exponentialRampToValueAtTime(.0001,at+duration);this.connect(n,g);n.start(at);n.stop(at+duration+.02);}
  sample(bank,midi,at,duration){const c=this.context,s=UBAudioLab.nearest(bank,midi),n=c.createBufferSource(),g=c.createGain();n.buffer=s.buffer;n.playbackRate.value=2**((midi-s.root)/12);const available=s.buffer.duration/n.playbackRate.value,d=Math.min(duration,available-.012);if(d<=0)throw Error('Sample too short');const release=Math.min(.075,d*.3);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.72,at+Math.min(.008,d/4));g.gain.setValueAtTime(.72,at+d-release);g.gain.linearRampToValueAtTime(0,at+d);this.connect(n,g);n.start(at);n.stop(at+d+.008);}
+ // Build a loop from a stable, audible portion of the recorded tone. Preserve
+ // the original attack, and crossfade the seam before the loop repeats.
+ sustain(s){
+  if(this.sustains.has(s.buffer))return this.sustains.get(s.buffer);
+  const b=s.buffer,sr=b.sampleRate,x=b.getChannelData(0),n=x.length,fade=Math.max(2,Math.floor(Math.min(.014,n/sr/12)*sr)),span=Math.max(fade*3,Math.min(Math.floor(.24*sr),Math.floor(n*.42))),lo=Math.min(Math.floor(.075*sr),Math.floor(n*.18)),hi=n-span-fade-1;
+  if(hi<lo||span<fade*2)throw Error('Sample too short for sustained playback');
+  let best=lo,bestScore=-1;
+  const stride=Math.max(1,Math.floor(sr*.015)),probe=Math.max(1,Math.floor(sr*.002)),block=Math.max(1,Math.floor(span/5));
+  for(let a=lo;a<=hi;a+=stride){let min=Infinity,max=0;for(let k=0;k<5;k++){let sum=0,count=0;for(let j=a+k*block;j<Math.min(n,a+(k+1)*block);j+=probe){sum+=x[j]*x[j];count++;}const rms=Math.sqrt(sum/Math.max(1,count));min=Math.min(min,rms);max=Math.max(max,rms);}const score=min*(min/Math.max(max,1e-8));if(score>bestScore){bestScore=score;best=a;}}
+  const base=best,period=sr/(440*2**((s.root-69)/12)),target=base+span;let end=target,correlation=-Infinity;
+  // Align the loop seam near the same waveform phase when possible.
+  for(let e=Math.max(base+fade*3,Math.floor(target-period));e<=Math.min(n-1,Math.ceil(target+period));e++){
+   let dot=0,aa=0,bb=0;for(let j=0;j<fade;j+=4){const u=x[base+j],v=x[e-fade+j];dot+=u*v;aa+=u*u;bb+=v*v;}const corr=dot/Math.sqrt(Math.max(1e-20,aa*bb));if(corr>correlation){correlation=corr;end=e;}
+  }
+  const loop=this.context.createBuffer(b.numberOfChannels,end,sr);
+  for(let ch=0;ch<b.numberOfChannels;ch++){const src=b.getChannelData(ch),dst=loop.getChannelData(ch);dst.set(src.subarray(0,end));for(let j=0;j<fade;j++){const w=.5-.5*Math.cos(Math.PI*j/(fade-1));dst[end-fade+j]=src[end-fade+j]*(1-w)+src[base+j]*w;}}
+  const result={buffer:loop,start:(base+fade)/sr,end:end/sr};this.sustains.set(b,result);return result;
+ }
+ // A live voice starts on key-down and is released on key-up, independently
+ // of the sequenced playback API. No fixed-duration stop is scheduled.
+ noteOn(bank,midi){
+  const c=this.context,s=UBAudioLab.nearest(bank,midi),loop=this.sustain(s),n=c.createBufferSource(),g=c.createGain(),at=c.currentTime+.008,attack=.012,level=.72;
+  n.buffer=loop.buffer;n.playbackRate.value=2**((midi-s.root)/12);n.loop=true;n.loopStart=loop.start;n.loopEnd=loop.end;
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(level,at+attack);this.connect(n,g);n.start(at);
+  let released=false;return {release:(delay=0)=>{if(released)return;released=true;const t=Math.max(at,c.currentTime)+Math.max(0,delay),p=g.gain;try{if(typeof p.cancelAndHoldAtTime==='function')p.cancelAndHoldAtTime(t);else{p.cancelScheduledValues(t);p.setValueAtTime(level*Math.max(0,Math.min(1,(t-at)/attack)),t);}p.linearRampToValueAtTime(0,t+.045);n.stop(t+.055);}catch{try{n.stop()}catch{}}}};
+ }
  async play(events,config,mode,onState,onEvent,onBeat=()=>{},onSchedule=()=>{}){this.stop();const id=this.generation;onState('Preparing audio…');try{await this.unlock();if(id!==this.generation)return;const name=mode==='piano'?'Piano':mode==='vsco'?'Trumpet VSCO':config.instrument,bank=(mode==='sample'||mode==='piano'||mode==='vsco')?await this.bank(name):null;if(id!==this.generation)return;if(this.context.state!=='running')throw Error('Audio was interrupted. Tap Play again.');const beat=60/config.tempo,start=this.context.currentTime+.12,count=config.countIn?4:0,end=Math.max(...events.map(e=>e.beat+e.duration));for(let n=0;n<count+end;n++)if(n<count||config.metronome)this.synth(0,start+n*beat,.065,'',mode,true,n%4===0);for(const e of events){if(e.degree===null)continue;const p=UB.pitch(e.degree,config.instrument),at=start+(count+e.beat)*beat,d=e.duration*beat*.9;if(bank)this.sample(bank,p.playbackMidi,at,d);else this.synth(p.playbackMidi,at,d,UB.instr[config.instrument].kind,mode);}
  onSchedule({origin:start+count*beat,beatSeconds:beat,end});let last=-2;const tick=()=>{if(id!==this.generation)return;const p=(this.context.currentTime-start)/beat-count;onBeat(p);if(p>=end){onEvent(-1);onState('Playback complete.');return;}const k=events.findIndex(e=>p>=e.beat&&p<e.beat+e.duration);if(last!==k){onEvent(k);onState(p<0?'Count-in…':((mode==='sample'||mode==='vsco')?'Sampled '+name:mode==='piano'?'Sampled piano':mode==='neutral'?'Neutral tone':'Original synthesis'));last=k;}this.frame=requestAnimationFrame(tick);};this.frame=requestAnimationFrame(tick);
  }catch(e){if(id===this.generation){this.stop();onEvent(-1);onState('Playback unavailable: '+e.message);}}}
