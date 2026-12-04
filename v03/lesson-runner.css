@@ -88,3 +88,11 @@
 .ub-lesson-preview #backToLessons{width:100%;min-height:48px;border-radius:24px;font-size:17px}
 
 .ub-lesson-preview #guideNotation{width:100%;max-width:480px;padding:10px}.ub-lesson-preview #guideNotation svg{width:100%;height:auto;display:block;max-height:230px}.ub-lesson-preview #patternCount{font-weight:700;color:#53647a;margin:3px 0 0}.ub-lesson-preview .sound-illustration img[hidden]{display:none!important}
+
+/* Lesson rhythm display: a full-size single measure with aligned beat indicators. */
+.ub-lesson-preview #taPractice #soundScore{padding:0;overflow:visible}
+.ub-lesson-preview #soundScore svg{max-height:220px;overflow:visible}
+.ub-lesson-preview #soundScore .lesson-pulse.active rect{fill:#1554a5}
+.ub-lesson-preview #soundScore .lesson-pulse.active text{fill:#fff}
+.ub-lesson-preview #beatNumbers{display:none!important}
+@media(min-width:761px) and (max-height:850px){.ub-lesson-preview #soundScore svg{max-height:195px}}
