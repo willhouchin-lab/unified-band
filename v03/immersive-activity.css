@@ -1,0 +1,53 @@
+/* Immersive Tangerine — scoped introductory activities. White learning surfaces. */
+body.ub-immersive-intro{--midnight:#14263e;--deep:#1e3e65;--electric:#2459c4;--tangerine:#ff8200;--orange-ink:#b94f00;--ice:#e8eff8;--light-text:#e4edf9;background:var(--deep);color:var(--midnight)}
+body.ub-immersive-intro:not(.ub-assigned-retry-page) header.student-nav{background:transparent;color:white}
+body.ub-immersive-intro:not(.ub-assigned-retry-page) header.student-nav a,body.ub-immersive-intro:not(.ub-assigned-retry-page) header.student-nav .brand{color:white}
+body.ub-immersive-intro:not(.ub-assigned-retry-page) .ub-read-title h1,body.ub-immersive-intro:not(.ub-assigned-retry-page) .rhythm-title h1{color:white}
+body.ub-immersive-intro:not(.ub-assigned-retry-page) .ub-read-title p,body.ub-immersive-intro:not(.ub-assigned-retry-page) .rhythm-title p,body.ub-immersive-intro:not(.ub-assigned-retry-page) main>footer,body.ub-immersive-intro:not(.ub-assigned-retry-page) main>.caption{color:var(--light-text)}
+body.ub-immersive-intro .card,body.ub-immersive-intro .lesson-return{color:var(--midnight)}
+body.ub-immersive-intro .lesson-return{background:white;border-color:#b9cbe0}
+body.ub-immersive-intro #changeMode{background:var(--midnight);color:white;border:1px solid #6b83a0;border-radius:12px}
+body.ub-immersive-intro.ub-pitch-note #game,body.ub-immersive-intro.ub-pitch-finger #game,body.ub-immersive-intro.rhythm-design #activity.detective-mode,body.ub-immersive-intro.rhythm-design #activity.echo-mode,body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work{background:var(--midnight);color:white;border:1px solid #526e91;border-radius:20px;box-shadow:0 6px 18px #07132333}
+body.ub-immersive-intro #game[hidden],body.ub-immersive-intro #activity[hidden]{display:none!important}
+body.ub-immersive-intro #game .progress,body.ub-immersive-intro #activity #progressRow{color:white}
+body.ub-immersive-intro .ub-read-dots span,body.ub-immersive-intro #progressDots span{background:#536c8a;color:white}
+body.ub-immersive-intro .ub-read-dots span.done,body.ub-immersive-intro #progressDots span.done{background:var(--tangerine);color:var(--midnight)}
+body.ub-immersive-intro .ub-read-dots span.current,body.ub-immersive-intro #progressDots span.current{background:var(--midnight);border:2px solid var(--tangerine);box-shadow:none}
+body.ub-immersive-intro.ub-pitch-note #game .ub-intro-instruction,body.ub-immersive-intro.ub-pitch-finger #game .ub-intro-instruction,body.ub-immersive-intro.rhythm-design #activity.detective-mode #instruction,body.ub-immersive-intro.rhythm-design #activity.echo-mode #instruction,body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work .ub-intro-instruction{background:white;color:var(--midnight);border:1px solid #e4eaf2;border-radius:14px}
+body.ub-immersive-intro .ub-keyword,body.ub-immersive-intro.rhythm-design #activity #instruction .ub-tap-word,body.ub-immersive-intro.rhythm-design #activity #instruction .ub-listen-word{color:var(--orange-ink);font-weight:850;background:none;padding:0;text-shadow:none}
+body.ub-immersive-intro.rhythm-design #activity .ub-instruction-icon{background:#fff0dc;color:var(--orange-ink)}
+body.ub-immersive-intro.ub-pitch-note #game #score,body.ub-immersive-intro.ub-pitch-finger #game #prompt.prompt,body.ub-immersive-intro.rhythm-design #activity.detective-mode #notationArea,body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work #score{background:white;color:var(--midnight);border-color:#dce5f0;box-shadow:none}
+body.ub-immersive-intro.ub-pitch-finger #game[data-finger-mode=note] #answers button:not(.correct):not(.retry),body.ub-immersive-intro.ub-pitch-note #game #answers button:not(.ub-colored-pitch):not(.right):not(.retry){background:white;color:var(--midnight);border-color:#a7c0e2}
+body.ub-immersive-intro #game details{background:white;color:var(--midnight);border:1px solid #dce5f0;border-radius:12px;padding:6px 12px}
+body.ub-immersive-intro #game details summary{color:var(--midnight)}
+body.ub-immersive-intro #game #feedback:not(:empty),body.ub-immersive-intro.rhythm-design #activity:not(.builder-mode) #feedback:not(:empty){background:white;color:var(--midnight);padding:7px 10px;border-radius:10px;text-align:center;min-height:0}
+body.ub-immersive-intro #game:has(.right,.correct) #feedback:not(:empty),body.ub-immersive-intro #activity:has(.correct) #feedback:not(:empty){background:#e6f5ea;color:#195f36}
+body.ub-immersive-intro #game:has(.retry):not(:has(.right,.correct)) #feedback:not(:empty),body.ub-immersive-intro #activity:has(.retry):not(:has(.correct)) #feedback:not(:empty){background:#fff3dc;color:#80500c}
+body.ub-immersive-intro #game #studentAudio,body.ub-immersive-intro #game #audioStatus,body.ub-immersive-intro.rhythm-design #activity:not(.builder-mode) #phase,body.ub-immersive-intro.rhythm-design #activity:not(.builder-mode) #tapHelp{color:var(--light-text)}
+body.ub-immersive-intro #game #next,body.ub-immersive-intro #activity #next,body.ub-immersive-intro #result #again{background:var(--tangerine);color:var(--midnight);border-color:var(--tangerine)}
+body.ub-immersive-intro.rhythm-design #activity.detective-mode #choices .detective-answer{--row:#fff;--tile:#ffead5;--number:#ff8200;--edge:#ffb86f}
+body.ub-immersive-intro.rhythm-design #activity.detective-mode #choices .detective-answer[data-tint=blue]{--row:#fff;--tile:#dfebff;--number:#8fb7ff;--edge:#8fb7ff}
+body.ub-immersive-intro.rhythm-design #activity.detective-mode #choices .detective-answer[data-tint=green]{--row:#fff;--tile:#fff3ce;--number:#ffcb58;--edge:#ffcb58}
+body.ub-immersive-intro.rhythm-design #activity.detective-mode #choices .detective-answer[data-tint=purple]{--row:#fff;--tile:#e8eff8;--number:#b5c6dc;--edge:#b5c6dc}
+body.ub-immersive-intro.rhythm-design #activity.detective-mode #choices .detective-answer.correct{border-color:#247044}
+body.ub-immersive-intro.rhythm-design #activity.detective-mode #choices .detective-answer.retry{border-color:#a46a13}
+body.ub-immersive-intro.rhythm-design #activity.detective-mode .rhythm-play #play,body.ub-immersive-intro.rhythm-design #activity.echo-mode .rhythm-play #play{background:var(--electric);color:white;border-color:var(--electric)}
+body.ub-immersive-intro.rhythm-design #activity .rhythm-play #stop{background:white;color:var(--midnight)}
+body.ub-immersive-intro.rhythm-design #echoStages:not([hidden]){background:white;border-color:#dce5f0;color:var(--electric)}
+body.ub-immersive-intro.rhythm-design #echoStages[data-phase="count"]{background:white;color:#415c78}
+body.ub-immersive-intro.rhythm-design #echoStages[data-phase="response"]{background:white;border-color:#ffb86f;color:var(--tangerine)}
+body.ub-immersive-intro.rhythm-design #echoStages .echo-phase-label{color:var(--midnight)}
+body.ub-immersive-intro.rhythm-design #echoStages .stage-beat{background:var(--ice);border-color:#c4d6e8;color:var(--midnight)}
+body.ub-immersive-intro.rhythm-design #echoStages .stage-beat.on{background:var(--electric);border-color:var(--electric);color:white}
+body.ub-immersive-intro.rhythm-design #echoStages[data-phase="response"] .stage-beat.on{background:var(--tangerine);border-color:var(--tangerine);color:var(--midnight)}
+body.ub-immersive-intro.rhythm-design #activity.echo-mode #tap{background:var(--tangerine);border-color:var(--tangerine);color:var(--midnight);box-shadow:0 3px 0 #b94f00}
+body.ub-immersive-intro.rhythm-design #activity.echo-mode #tap:disabled{opacity:.7;box-shadow:none}
+body.ub-immersive-intro.rhythm-design #activity.echo-mode #tap .tap-key{background:var(--midnight);color:white}
+body.ub-immersive-intro.rhythm-design #activity.echo-mode #tap.hit{background:#ffac4b;box-shadow:0 0 0 3px #ff820066}
+body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work .melody-actions #listenMelody{background:var(--electric);color:white;border-color:var(--electric)}
+body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work .melody-actions #play{background:var(--tangerine);color:var(--midnight);border-color:var(--tangerine)}
+body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work .melody-status,body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work .play-music h2,body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work .score-review .caption{color:var(--light-text)}
+body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work #keyboardPanel{background:white;color:var(--midnight);border-color:#dce5f0}
+body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work #keyboardPanel h3{color:var(--midnight)}
+body.ub-immersive-intro #reference{background:white;color:var(--midnight)}
+body.ub-immersive-intro main button:focus-visible,body.ub-immersive-intro main a:focus-visible,body.ub-immersive-intro main summary:focus-visible{outline:3px solid #ffcb58;outline-offset:3px;box-shadow:0 0 0 1px #14263e}
