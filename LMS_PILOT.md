@@ -53,3 +53,5 @@ Melody Challenge now uses simple Listen and Start buttons (Stop only during play
 
 ## Sustained virtual instrument
 Shared UBAudioLab.noteOn and UBKeyboard press/release lifecycle now preserve instrument sample attack, loop a crossfaded sustain segment, and release with a short fade. Melody Challenge and Pitch Echo exploration use the shared keyboard. Physical keyup, pointerup/cancel/lost capture, window blur, hidden tab and page exit stop voices. Existing one-shot note previews and scheduled audio are unchanged. Melody Challenge still scores onsets only, not duration.
+
+Rhythm Echo uses a single 4-beat count-in, 4-beat listening phrase, and immediate 4-beat response (12 beats total). The center pulse animation and single beat row follow the audio clock; the phase switches from blue Listen to orange Your turn. Reduced motion keeps the beat indicators but disables bouncing. Existing response accuracy and lesson completion rules retained.
