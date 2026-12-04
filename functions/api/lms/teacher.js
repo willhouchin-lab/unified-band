@@ -47,7 +47,8 @@ function activityConfig(raw){
   if(!Array.isArray(x)||x.length!==4||x[0]!==1||typeof x[1]!=='string'||!x[1].trim()||x[1].length>70||typeof x[2]!=='string'||x[2].length>180||!Array.isArray(steps)||steps.length<1||steps.length>8)return null;
   const modes={noisemaker:['sound','ta'],note:[''],finger:['note','finger','build'],rhythm:['detect','echo','build'],play:[''],space:['practice','challenge'],listen:['detect','echo','puzzle'],song:[''],compose:['']};
   for(const v of steps){
-  if(!Array.isArray(v)||v.length!==10||!Object.hasOwn(modes,v[0])||!modes[v[0]].includes(v[2])||!['any','Flute','Trumpet','Alto saxophone','Violin'].includes(v[1]))return null;
+  if(!Array.isArray(v)||![10,11].includes(v.length)||!Object.hasOwn(modes,v[0])||!modes[v[0]].includes(v[2])||!['any','Flute','Trumpet','Alto saxophone','Violin'].includes(v[1]))return null;
+  if(v.length===11){const q=v[10],counted=['note','finger','listen'].includes(v[0])||v[0]==='rhythm'&&v[2]!=='build';if(!(counted||v[0]==='play')||!Array.isArray(q)||q.length!==3||![3,5,10,15,20].includes(q[0])||!counted&&q[0]!==10||![50,60,70,80,90,100].includes(q[1])||![0,1].includes(q[2]))return null;}
   if(!['','hot-cross-buns','mary-lamb','ode-to-joy'].includes(v[3])||(v[3]&&!['space','song'].includes(v[0]))||!['all','part-1','part-2','part-3','part-4'].includes(v[4]))return null;
   if(typeof v[5]!=='string'||!(/^[0-4](,[0-4])*$/.test(v[5]))||v[5].length>9||typeof v[6]!=='string'||!v[6].split(',').every(z=>['ta','tadi','rest','half','halfrest'].includes(z))||!v[6].split(',').some(z=>['ta','tadi','half'].includes(z))||v[6].length>40)return null;
   if(!Number.isInteger(v[7])||v[7]<50||v[7]>120||v[7]%5||!Number.isInteger(v[8])||v[8]<0||v[8]>127||typeof v[9]!=='string'||v[9].length>180)return null;
