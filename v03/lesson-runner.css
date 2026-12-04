@@ -96,3 +96,6 @@
 .ub-lesson-preview #soundScore .lesson-pulse.active text{fill:#fff}
 .ub-lesson-preview #beatNumbers{display:none!important}
 @media(min-width:761px) and (max-height:850px){.ub-lesson-preview #soundScore svg{max-height:195px}}
+
+/* Standalone symbol: caption occupies its own row outside the music glyph SVG. */
+.ub-lesson-preview .lesson-symbol-card{display:grid;justify-items:center;gap:12px;padding:8px 0 12px}.ub-lesson-preview #guideNotation .lesson-symbol-card svg{display:block;width:min(100%,220px);height:auto;max-height:150px;overflow:hidden}.ub-lesson-preview .lesson-symbol-label{font-size:clamp(17px,2vw,21px);line-height:1.35;font-weight:750;color:#14263e;text-align:center}
