@@ -1,0 +1,71 @@
+/* First-lesson visual system: derived from the approved Rhythm Detective UI.
+   Scoped to Note Detective, Note-to-Fingering, Rhythm Echo and Melody Challenge. */
+.ub-intro-note #game,.ub-intro-finger #game[data-finger-mode=note],.ub-intro-melody .ub-intro-melody-work{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:8px 0;padding:18px 20px;background:#fff;border:1px solid #dce3ec;border-radius:20px;box-shadow:0 4px 16px #14263e0b;min-width:0}
+.ub-intro-note #game[hidden],.ub-intro-finger #game[hidden]{display:none!important}
+.ub-intro-note #game .ub-intro-instruction,.ub-intro-finger #game[data-finger-mode=note] .ub-intro-instruction,.ub-intro-melody .ub-intro-instruction{display:flex;align-items:center;gap:14px;margin:0;padding:12px 18px;border-radius:14px;background:linear-gradient(110deg,#e4f2ff,#d3e7fa);color:#14263e;font-size:clamp(18px,2.1vw,27px);line-height:1.3;font-weight:750;letter-spacing:-.4px}
+.ub-intro-instruction:before{content:"";display:block;flex:0 0 44px;width:44px;height:44px;background-size:36px;background-position:center;background-repeat:no-repeat}
+.ub-intro-look:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='20' cy='20' r='12' fill='white' stroke='%23154c80' stroke-width='4'/%3E%3Cpath d='M29 29l11 11' stroke='%23154c80' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M15 20h10m-5-5v10' stroke='%232469ad' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.ub-intro-listen:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M8 28v-6a16 16 0 0 1 32 0v6' fill='none' stroke='%23154c80' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='6' y='24' width='9' height='15' rx='4' fill='%232469ad'/%3E%3Crect x='33' y='24' width='9' height='15' rx='4' fill='%232469ad'/%3E%3C/svg%3E")}
+body.ub-intro-note #game #score,body.ub-intro-finger #game[data-finger-mode=note] #prompt.prompt{grid-column:1/-1;grid-row:auto;display:grid;place-items:center;min-height:120px;padding:8px 16px;margin:0;background:#fbfcfe;border:1px solid #dce3ec;border-radius:16px;box-shadow:0 2px 5px #14263e09;width:100%;max-width:none}
+body.ub-intro-note #game #score svg{width:min(100%,360px);height:auto;max-height:176px}
+body.ub-intro-finger #game[data-finger-mode=note] #prompt.prompt svg{width:min(100%,340px);height:auto;max-height:170px}
+body.ub-intro-note #game #answers,body.ub-intro-finger #game[data-finger-mode=note] #answers{grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:12px;margin:0}
+body.ub-intro-note #game #answers button,body.ub-intro-finger #game[data-finger-mode=note] #answers button{--row:#fffaf1;--tile:#ffebbd;--number:#ffd17a;--edge:#edc989;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);justify-items:stretch;gap:8px;background:var(--row);border:1.5px solid var(--edge);border-radius:16px;padding:10px;min-width:0;color:#14263e;box-shadow:0 3px 6px #14263e0b;transition:box-shadow .12s,border-color .12s}
+body.ub-intro-note #game #answers button[data-tint=blue],body.ub-intro-finger #game[data-finger-mode=note] #answers button[data-tint=blue]{--row:#f5faff;--tile:#d8e8ff;--number:#a9cdf8;--edge:#bdd7f4}
+body.ub-intro-note #game #answers button[data-tint=green],body.ub-intro-finger #game[data-finger-mode=note] #answers button[data-tint=green]{--row:#f5faf2;--tile:#dff1d5;--number:#bce4a8;--edge:#c2dfb6}
+body.ub-intro-note #game #answers button[data-tint=purple],body.ub-intro-finger #game[data-finger-mode=note] #answers button[data-tint=purple]{--row:#faf6ff;--tile:#e9dafa;--number:#d0b2f1;--edge:#d8c3ed}
+body.ub-intro-note #game #answers button[data-tint=slate],body.ub-intro-finger #game[data-finger-mode=note] #answers button[data-tint=slate]{--row:#f7f9fb;--tile:#e4e9ef;--number:#c8d3df;--edge:#bdcbd8}
+.ub-intro-choice-number{display:grid;place-items:center;justify-self:start;min-width:36px;height:36px;padding:0 8px;background:var(--number);border-radius:9px;font-size:20px;font-weight:850;line-height:1}
+.ub-intro-choice-content{display:grid;place-items:center;min-width:0;padding:7px;border-radius:11px;background:var(--tile);font-weight:850;line-height:1.1}
+.ub-intro-note .ub-intro-choice-content{min-height:68px;font-size:clamp(26px,4vw,42px)}
+.ub-intro-finger #game[data-finger-mode=note] .ub-intro-choice-content{background:#fff;min-height:136px}
+body.ub-intro-finger #game[data-finger-mode=note] #answers .ub-intro-choice-content svg{width:100%;max-width:200px;height:clamp(130px,22vh,196px);display:block;margin:auto}
+body.ub-intro-note #game #answers button:not(:disabled):hover,body.ub-intro-finger #game[data-finger-mode=note] #answers button:not(:disabled):hover{border-color:#456d9a;background:var(--row);box-shadow:0 3px 10px #14263e24}
+body.ub-intro-note #game #answers button.right,body.ub-intro-finger #game[data-finger-mode=note] #answers button.correct{border:2px solid #247044;box-shadow:0 0 0 2px #24704422;opacity:1}
+body.ub-intro-note #game #answers button.right .ub-intro-choice-number,body.ub-intro-finger #game[data-finger-mode=note] #answers button.correct .ub-intro-choice-number{background:#247044;color:white}
+body.ub-intro-note #game #answers button.retry,body.ub-intro-finger #game[data-finger-mode=note] #answers button.retry{border:2px dashed #a46a13}
+body.ub-intro-note #game #answers button.retry .ub-intro-choice-number,body.ub-intro-finger #game[data-finger-mode=note] #answers button.retry .ub-intro-choice-number{background:#fff0cf;color:#926321}
+body.ub-intro-note #game #answers button.right:after,body.ub-intro-note #game #answers button.retry:after,body.ub-intro-finger #game[data-finger-mode=note] #answers button.correct:after,body.ub-intro-finger #game[data-finger-mode=note] #answers button.retry:after{content:none}
+.ub-intro-note #game #feedback:not(:empty),.ub-intro-finger #game[data-finger-mode=note] #feedback:not(:empty){font-weight:700;line-height:1.35}
+.ub-intro-note #game:has(.right) #feedback,.ub-intro-finger #game[data-finger-mode=note]:has(.correct) #feedback{color:#23683c}
+.ub-intro-note #game:has(.retry):not(:has(.right)) #feedback,.ub-intro-finger #game[data-finger-mode=note]:has(.retry):not(:has(.correct)) #feedback{color:#855511}
+.ub-intro-note #game .ub-intro-supports{padding:0 8px;border:1px solid #dce3ec;border-radius:10px;background:#fbfcfe}
+.ub-intro-note #game .ub-intro-supports summary{min-height:44px}
+.ub-intro-note #game .ub-intro-supports label{display:flex;align-items:center;gap:8px;padding:0 0 8px}
+.ub-intro-finger #game[data-finger-mode=note] .actions:has(#next[hidden]){display:none}
+.ub-intro-rhythm #activity.echo-mode #echoStages:not([hidden]){width:min(100%,580px);border-radius:16px;box-shadow:0 2px 5px #14263e09}
+.ub-intro-rhythm #activity.echo-mode #echoStages .echo-count-row{width:min(100%,420px)}
+.ub-intro-rhythm #activity.echo-mode #tap{width:min(100%,480px);border-radius:28px}
+.ub-intro-rhythm #activity.echo-mode #tapHelp{color:#53647a}
+.ub-intro-melody .ub-intro-melody-work .melody-actions{margin:0;gap:12px}
+.ub-intro-melody .ub-intro-melody-work .melody-actions #listenMelody{border-color:#b5c9df;background:#dce9f6;color:#14263e}
+.ub-intro-melody .ub-intro-melody-work .melody-actions #play{background:#00805e;border-color:#00805e}
+.ub-intro-melody .ub-intro-melody-work .melody-status{margin:0;min-height:0;font-weight:650}
+.ub-intro-melody .ub-intro-melody-work .play-workspace{margin:0}
+.ub-intro-melody .ub-intro-melody-work .play-music{border:0;box-shadow:none;background:transparent;padding:0;margin:0}
+.ub-intro-melody .ub-intro-melody-work .play-music h2{font-size:16px;font-weight:750;color:#53647a;margin:0 0 5px}
+.ub-intro-melody .ub-intro-melody-work #score{background:#fbfcfe;border-radius:16px;box-shadow:0 2px 5px #14263e09}
+.ub-intro-melody .ub-intro-melody-work #keyboardPanel{border-radius:16px;background:#fffaf1;border-color:#edc989;text-align:center}
+@media(min-width:761px){
+ body.ub-intro-note.ub-compact #game,body.ub-intro-finger.ub-compact #game[data-finger-mode=note],body.ub-intro-melody.ub-compact .ub-intro-melody-work{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px;margin:4px 0}
+ body.ub-intro-note.ub-compact #game>*,body.ub-intro-finger.ub-compact #game[data-finger-mode=note]>*{grid-column:1/-1;grid-row:auto}
+ body.ub-intro-note.ub-compact #game .ub-intro-instruction,body.ub-intro-finger.ub-compact #game[data-finger-mode=note] .ub-intro-instruction,body.ub-intro-melody.ub-compact .ub-intro-instruction{padding:8px 12px;font-size:clamp(17px,1.8vw,23px)}
+ .ub-intro-instruction:before{flex-basis:34px;width:34px;height:34px;background-size:30px}
+ body.ub-intro-note.ub-compact #game #score,body.ub-intro-finger.ub-compact #game[data-finger-mode=note] #prompt.prompt{min-height:94px;padding:4px 12px}
+ body.ub-intro-note.ub-compact #game #score svg,body.ub-intro-finger.ub-compact #game[data-finger-mode=note] #prompt.prompt svg{max-height:130px;width:auto;max-width:100%}
+ body.ub-intro-note.ub-compact #game #answers,body.ub-intro-finger.ub-compact #game[data-finger-mode=note] #answers{gap:8px}
+ body.ub-intro-note.ub-compact #game #answers button,body.ub-intro-finger.ub-compact #game[data-finger-mode=note] #answers button{padding:7px;gap:5px}
+ .ub-intro-note.ub-compact .ub-intro-choice-content{min-height:54px}
+ .ub-intro-finger.ub-compact #game[data-finger-mode=note] .ub-intro-choice-content{min-height:100px}
+ body.ub-intro-finger.ub-compact #game[data-finger-mode=note] #answers .ub-intro-choice-content svg{height:clamp(100px,19vh,158px)}
+ .ub-intro-choice-number{height:30px;min-width:30px;font-size:18px}
+ .ub-intro-melody.ub-compact .ub-intro-melody-work .melody-actions button{min-height:46px;padding:7px 18px}
+}
+@media(max-width:760px){
+ .ub-intro-note #game,.ub-intro-finger #game[data-finger-mode=note],.ub-intro-melody .ub-intro-melody-work{padding:12px;gap:10px}
+ body.ub-intro-note #game #answers,body.ub-intro-finger #game[data-finger-mode=note] #answers{grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:7px}
+ body.ub-intro-note #game #answers button,body.ub-intro-finger #game[data-finger-mode=note] #answers button{padding:6px;gap:5px}
+ .ub-intro-note .ub-intro-choice-content{min-height:56px;font-size:25px}
+ body.ub-intro-finger #game[data-finger-mode=note] #answers .ub-intro-choice-content svg{height:130px}
+ .ub-intro-choice-number{height:30px;min-width:30px;font-size:18px}
+}

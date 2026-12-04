@@ -57,3 +57,6 @@ Shared UBAudioLab.noteOn and UBKeyboard press/release lifecycle now preserve ins
 Rhythm Echo uses a single 4-beat count-in, 4-beat listening phrase, and immediate 4-beat response (12 beats total). The center pulse animation and single beat row follow the audio clock; the phase switches from blue Listen to orange Your turn. Reduced motion keeps the beat indicators but disables bouncing. Existing response accuracy and lesson completion rules retained.
 
 Rhythm Echo visual cue now expands only on actual rhythm onsets during the model phrase and on accepted student taps during the response. The central circle stays centered; rests remain still. Count-in overlay and independent beat-number row are unchanged. Reduced motion uses an outline flash rather than scaling.
+
+## Intro lesson visual alignment
+Rhythm Detective is the reference. New scoped intro-activity.css aligns Note Detective and Note-to-Fingering with numbered tinted answer cards, consistent feedback, and full-width notation prompts; Rhythm Echo and Melody Challenge share the same card and instruction styling. Existing assessment, scoring, audio and lesson progression are unchanged. Other Finger Finder variants retain their original layouts.
