@@ -1,28 +1,65 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
-let busy=false;
+let busy=false,data=null,activeClass=new URLSearchParams(location.search).get('classId'),view='assignments',recipient='';
 async function api(body){const options=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{};const r=await fetch('/api/lms/teacher',{...options,credentials:'same-origin',cache:'no-store'});let data;try{data=await r.json();}catch{throw Error('LMS API unavailable. Check the deployment.');}if(!r.ok){const e=Error(data.error||'Request failed.');e.status=r.status;throw e;}return data;}
 function status(s){$('status').textContent=s;}
 function signIn(){ $('login').hidden=false;$('workspace').hidden=true;$('logout').hidden=true; }
 function showCode(data){$('codeAlias').textContent='Student ID: '+data.alias;$('studentCode').textContent='PIN: '+data.code;$('copyStatus').textContent='';$('codeDialog').showModal();}
 function button(label,fn,primary=false){const b=el('button',label);b.type='button';if(primary)b.className='primary';b.onclick=()=>act(fn);return b;}
 async function act(fn){if(busy)return;busy=true;status('Working…');try{await fn();status('');}catch(e){if(e.status===401)signIn();status(e.message);}finally{busy=false;}}
-async function refresh(){let data;try{data=await api();}catch(e){signIn();if(e.status!==401)throw e;return;}
- $('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;$('classes').replaceChildren();
- for(const c of data.classes){const sec=el('section'),students=data.students.filter(s=>s.class_id===c.id),assignments=data.assignments.filter(a=>a.class_id===c.id);
- sec.append(el('h2',c.label),el('p',students.filter(s=>!s.revoked_at).length+' active students · '+assignments.length+' assignments'));
- const actions=el('div');actions.className='actions';actions.append(button('Add demo student',async()=>{const d=await api({action:'add-student',classId:c.id});showCode(d);await refresh();},true));
- const pick=el('select');pick.setAttribute('aria-label','Choose lesson');for(const [id,name] of Object.entries(data.lessons)){const opt=el('option',name);opt.value=id;opt.disabled=assignments.some(a=>a.lesson_id===id);pick.append(opt);}const avail=Array.from(pick.options).find(o=>!o.disabled);if(avail)pick.value=avail.value;else pick.disabled=true;
- const assign=button('Assign lesson',async()=>{await api({action:'assign',classId:c.id,lessonId:pick.value});await refresh();});assign.disabled=!avail;actions.append(pick,assign);const studio=el('a','Assign activity →');studio.href='teacher-studio.html?classId='+encodeURIComponent(c.id);actions.append(studio);sec.append(actions);
- const wrap=el('div');wrap.className='scroll';const table=el('table'),head=el('thead'),row=el('tr');row.append(el('th','Student ID'),el('th','Instrument'));for(const a of assignments)row.append(el('th',a.kind==='activity'?a.title+' (activity)':data.lessons[a.lesson_id]));row.append(el('th','Access'));head.append(row);table.append(head);const body=el('tbody');
- for(const s of students){const tr=el('tr');tr.append(el('td',s.alias+(s.revoked_at?' (revoked)':'')),el('td',s.instrument||'Not selected'));for(const a of assignments){const mask=data.progress.find(p=>p.student_id===s.id&&p.assignment_id===a.id)?.step_mask||0;tr.append(el('td',mask===3?'Complete':mask?'In progress':'Not started'));}
- const td=el('td');td.className='actions';if(!s.revoked_at&&data.pinVaultReady)td.append(button('Show PIN',async()=>{const d=await api({action:'show-pin',classId:c.id,studentId:s.id});showCode(d);}));td.append(button(s.revoked_at?'Re-enable / new PIN':'New PIN',async()=>{if(!confirm('Generate a new PIN for '+s.alias+'? Their old PIN will stop working.'))return;const d=await api({action:'rotate-code',classId:c.id,studentId:s.id});showCode(d);await refresh();}));if(!s.revoked_at)td.append(button('Revoke',async()=>{if(!confirm('Revoke this student PIN?'))return;await api({action:'revoke-student',classId:c.id,studentId:s.id});await refresh();}));const remove=button('Remove',async()=>{if(!confirm('Permanently remove '+s.alias+'? Their account, access and saved progress will be deleted. This cannot be undone.'))return;await api({action:'remove-student',classId:c.id,studentId:s.id});await refresh();});remove.className='danger';td.append(remove);tr.append(td);body.append(tr);}
- table.append(body);wrap.append(table);sec.append(wrap);if(!students.length)sec.append(el('p','No students yet. Add a fictional student to test enrollment.'));$('classes').append(sec);
- }}
+async function refresh(){try{data=await api();}catch(e){signIn();data=null;if(e.status!==401)throw e;return;}render();}
+function node(tag,cls,text){const n=el(tag,text);if(cls)n.className=cls;return n;}
+function title(a){return a.kind==='activity'?a.title:data.lessons[a.lesson_id]||'Lesson';}
+function applies(a,s){return !a.target_student_id||a.target_student_id===s.id;}
+function mask(a,s){return data.progress.find(p=>p.student_id===s.id&&p.assignment_id===a.id)?.step_mask||0;}
+function state(m){return m===3?'Complete':m?'In progress':'Not started';}
+function pill(m){return node('span','state state-'+m,state(m));}
+function anchor(label,href,cls=''){const a=node('a',cls,label);a.href=href;return a;}
+function select(label,choices,value,change){const p=el('select');p.setAttribute('aria-label',label);for(const [v,t] of choices){const o=el('option',t);o.value=v;p.append(o);}p.value=value;p.onchange=()=>change(p.value);return p;}
+function cell(tr,content,header=false){const td=el(header?'th':'td');if(header)td.scope='col';td.append(content);tr.append(td);return td;}
+function table(headers){const wrap=node('div','scroll'),table=el('table'),head=el('thead'),row=el('tr'),body=el('tbody');headers.forEach(h=>cell(row,document.createTextNode(h),true));head.append(row);table.append(head,body);wrap.append(table);return {wrap,body};}
+function render(){
+ $('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;
+ const nav=$('classList'),panel=$('classes');nav.replaceChildren();panel.replaceChildren();
+ if(!data.classes.some(c=>c.id===activeClass)){activeClass=data.classes[0]?.id||null;recipient='';}
+ for(const c of data.classes){const b=el('button',c.label);b.className='class-link';b.setAttribute('aria-pressed',String(c.id===activeClass));b.onclick=()=>{if(busy)return;activeClass=c.id;recipient='';render();};nav.append(b);}
+ if(!activeClass){panel.append(node('section','empty','Create your first classroom using the form on the left.'));return;}
+ const c=data.classes.find(x=>x.id===activeClass),students=data.students.filter(s=>s.class_id===c.id),active=students.filter(s=>!s.revoked_at),assignments=data.assignments.filter(a=>a.class_id===c.id);
+ const pairs=assignments.flatMap(a=>active.filter(s=>applies(a,s)).map(s=>mask(a,s))),complete=pairs.filter(m=>m===3).length;
+ const top=node('div','class-heading');top.append(node('div','eyebrow','CLASSROOM'),el('h1',c.label));panel.append(top);
+ const stats=node('div','metrics');for(const [n,label] of [[active.length,'Active students'],[assignments.length,'Assignments'],[pairs.length?Math.round(100*complete/pairs.length)+'%':'—','Completion']]){const metric=node('div','metric');metric.append(el('strong',String(n)),el('span',label));stats.append(metric);}panel.append(stats);
+ const tabs=node('div','tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Classroom view');for(const v of ['assignments','students','progress']){const b=el('button',v[0].toUpperCase()+v.slice(1));b.setAttribute('aria-pressed',String(v===view));b.onclick=()=>{if(busy)return;view=v;render();};tabs.append(b);}panel.append(tabs);
+ const section=el('section');panel.append(section);
+ if(view==='assignments'){
+  section.append(el('h2','Create assignment'));
+  const form=node('div','assignment-controls');
+  if(!active.some(s=>s.id===recipient))recipient='';
+  const target=select('Assign to',[['','Entire classroom'],...(data.lessonTargets?active.map(s=>[s.id,s.alias]):[])],recipient,v=>{recipient=v;render();});
+  const options=Object.entries(data.lessons).filter(([id])=>!assignments.some(a=>a.lesson_id===id&&(a.target_student_id||'')===recipient));
+  const pick=select('Choose lesson',options.length?options:[['','All three lessons assigned']],'',()=>{});if(options.length)pick.value=options[0][0];else pick.disabled=true;
+  const assign=button('Assign lesson',async()=>{if(!pick.value)return;await api({action:'assign',classId:c.id,lessonId:pick.value,studentId:target.value||null});await refresh();},true);assign.disabled=!options.length;
+  const l1=node('label','field');l1.append(el('span','Assign to'),target);const l2=node('label','field');l2.append(el('span','Lesson'),pick);form.append(l1,l2,assign);section.append(form);
+  section.append(anchor('Configure & assign an activity →','teacher-studio.html?classId='+encodeURIComponent(c.id)+(recipient?'&studentId='+encodeURIComponent(recipient):''),'studio-action'));
+  if(!data.lessonTargets||!data.activityTargets)section.append(node('p','caption','Apply the individual assignment migration to enable individual recipients.'));
+  const list=el('section');list.append(el('h2','Assigned work'));panel.append(list);
+  if(!assignments.length)list.append(node('p','empty','No assignments yet.'));
+  for(const a of assignments){const row=node('div','assignment-row'),copy=node('div','assignment-copy'),who=a.target_student_id?(students.find(s=>s.id===a.target_student_id)?.alias||'Individual student'):'Entire classroom',recipients=active.filter(s=>applies(a,s)),n=recipients.filter(s=>mask(a,s)===3).length;copy.append(node('small','eyebrow',a.kind==='activity'?'ACTIVITY':'LESSON'),el('h3',title(a)),el('p',who+' · '+n+' of '+recipients.length+' complete'));const right=node('div','row-actions');const meter=el('progress');meter.max=Math.max(1,recipients.length);meter.value=n;meter.setAttribute('aria-label','Assignment completion');right.append(meter);const remove=button('Remove',async()=>{if(!confirm('Remove “'+title(a)+'”? Its saved progress will also be permanently deleted.'))return;await api({action:'remove-assignment',classId:c.id,assignmentId:a.id,kind:a.kind==='activity'?'activity':'lesson'});await refresh();});remove.className='danger';right.append(remove);row.append(copy,right);list.append(row);}
+ }else if(view==='students'){
+  const heading=node('div','section-heading');heading.append(el('h2','Student roster'),button('Add demo student',async()=>{const d=await api({action:'add-student',classId:c.id});showCode(d);await refresh();},true));section.append(heading);
+  const {wrap,body}=table(['Student ID','Instrument','Access','Manage']);
+  for(const s of students){const tr=el('tr');cell(tr,node('strong','student-id',s.alias));cell(tr,document.createTextNode(s.instrument||'Not selected'));cell(tr,node('span',s.revoked_at?'state state-0':'state state-3',s.revoked_at?'Revoked':'Active'));const manage=node('div','actions');if(!s.revoked_at&&data.pinVaultReady)manage.append(button('Show PIN',async()=>showCode(await api({action:'show-pin',classId:c.id,studentId:s.id}))));manage.append(button(s.revoked_at?'Re-enable / new PIN':'New PIN',async()=>{if(!confirm('Generate a new PIN for '+s.alias+'? Their old PIN will stop working.'))return;showCode(await api({action:'rotate-code',classId:c.id,studentId:s.id}));await refresh();}));if(!s.revoked_at)manage.append(button('Revoke',async()=>{if(!confirm('Revoke this student PIN?'))return;await api({action:'revoke-student',classId:c.id,studentId:s.id});await refresh();}));const remove=button('Remove',async()=>{if(!confirm('Permanently remove '+s.alias+'? Their account, individual assignments and saved progress will be deleted.'))return;await api({action:'remove-student',classId:c.id,studentId:s.id});await refresh();});remove.className='danger';manage.append(remove);cell(tr,manage);body.append(tr);}
+  section.append(wrap);if(!students.length)section.append(node('p','empty','Add a demo student to get started.'));
+ }else{
+  section.append(el('h2','Learning progress'),node('p','caption','Completion is reported by students. It is not a score or measure of musical proficiency.'));
+  const legend=node('div','actions');legend.append(pill(0),pill(1),pill(3),node('span','state na','— Not assigned'));section.append(legend);
+  const {wrap,body}=table(['Student ID','Instrument',...assignments.map(a=>title(a)+(a.target_student_id?' · individual':''))]);for(const s of students){const tr=el('tr');cell(tr,node('strong','student-id',s.alias+(s.revoked_at?' (revoked)':'')));cell(tr,document.createTextNode(s.instrument||'—'));for(const a of assignments)cell(tr,applies(a,s)?pill(mask(a,s)):node('span','state na','—'));body.append(tr);}section.append(wrap);
+  if(!students.length||!assignments.length)section.append(node('p','empty','Add students and assignments to see progress.'));
+ }
+}
  $('loginForm').onsubmit=e=>{e.preventDefault();const secret=$('secret').value;$('secret').value='';act(async()=>{await api({action:'login',secret});await refresh();});};
- $('classForm').onsubmit=e=>{e.preventDefault();act(async()=>{await api({action:'create-class',label:$('label').value});$('label').value='';await refresh();});};
+ $('classForm').onsubmit=e=>{e.preventDefault();act(async()=>{const d=await api({action:'create-class',label:$('label').value});$('label').value='';activeClass=d.id;recipient='';view='assignments';await refresh();});};
  $('refreshProgress').onclick=()=>act(refresh);
- $('logout').onclick=()=>act(async()=>{await api({action:'logout'});$('classes').replaceChildren();signIn();});
+ $('logout').onclick=()=>act(async()=>{await api({action:'logout'});$('classes').replaceChildren();$('classList').replaceChildren();data=null;signIn();});
  $('closeCode').onclick=()=>$('codeDialog').close();$('codeDialog').addEventListener('close',()=>{$('studentCode').textContent='';$('codeAlias').textContent='';$('copyStatus').textContent='';});
  $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText($('codeAlias').textContent+'\n'+$('studentCode').textContent);$('copyStatus').textContent='Copied.';}catch{$('copyStatus').textContent='Select and copy the ID and PIN manually.';}};
  act(refresh);

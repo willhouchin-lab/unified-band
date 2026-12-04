@@ -28,6 +28,7 @@ async function allowAttempt(db,req,secret,alias){
  return true;
 }
 async function activitiesReady(db){const q=await db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('ub_activity_assignments','ub_activity_progress')").first();return q?.n===2;}
+async function targetReady(db,activity=false){const q=await db.prepare(activity?'PRAGMA table_info(ub_activity_assignments)':'PRAGMA table_info(ub_assignments)').all();return q.results.some(c=>c.name==='target_student_id');}
 export async function onRequest({request,env}){
  const db=env.DB,secret=env.UB_TEACHER_SECRET;
  if(!db||typeof secret!=='string'||secret.length<32)return reply(503,{error:'Student access is not configured.'});
@@ -56,10 +57,11 @@ export async function onRequest({request,env}){
   }
   const s=await session(db,request);
   if(!s)return reply(401,{error:'Student sign-in required.'},cookie('',0));
+  const lessonTargets=await targetReady(db),activityTargets=await targetReady(db,true);
   if(request.method==='GET'){
-   const rows=await db.prepare('SELECT a.id,a.lesson_id,COALESCE(p.step_mask,0) AS step_mask FROM ub_assignments a LEFT JOIN ub_progress p ON p.assignment_id=a.id AND p.student_id=? AND p.class_id=a.class_id WHERE a.class_id=? ORDER BY a.created_at,a.id').bind(s.id,s.class_id).all();
+   const rows=await db.prepare('SELECT a.id,a.lesson_id,COALESCE(p.step_mask,0) AS step_mask FROM ub_assignments a LEFT JOIN ub_progress p ON p.assignment_id=a.id AND p.student_id=? AND p.class_id=a.class_id WHERE a.class_id=?'+(lessonTargets?' AND (a.target_student_id IS NULL OR a.target_student_id=?)':'')+' ORDER BY a.created_at,a.id').bind(...(lessonTargets?[s.id,s.class_id,s.id]:[s.id,s.class_id])).all();
    let custom=[];
-   if(await activitiesReady(db)){const ar=await db.prepare('SELECT a.id,a.title,a.config,COALESCE(p.step_mask,0) AS mask FROM ub_activity_assignments a LEFT JOIN ub_activity_progress p ON p.assignment_id=a.id AND p.student_id=? AND p.class_id=a.class_id WHERE a.class_id=? ORDER BY a.created_at,a.id').bind(s.id,s.class_id).all();custom=ar.results.map(a=>({...a,kind:'activity'}));}
+   if(await activitiesReady(db)){const ar=await db.prepare('SELECT a.id,a.title,a.config,COALESCE(p.step_mask,0) AS mask FROM ub_activity_assignments a LEFT JOIN ub_activity_progress p ON p.assignment_id=a.id AND p.student_id=? AND p.class_id=a.class_id WHERE a.class_id=?'+(activityTargets?' AND (a.target_student_id IS NULL OR a.target_student_id=?)':'')+' ORDER BY a.created_at,a.id').bind(...(activityTargets?[s.id,s.class_id,s.id]:[s.id,s.class_id])).all();custom=ar.results.map(a=>({...a,kind:'activity'}));}
    return reply(200,{student:{alias:s.alias,instrument:s.instrument,avatarId:s.avatar_id},assignments:[...rows.results.map(a=>({id:a.id,lessonId:a.lesson_id,title:lessons[a.lesson_id],mask:a.step_mask})),...custom]});
   }
   if(b.action==='logout'){
@@ -79,6 +81,7 @@ export async function onRequest({request,env}){
    const result=await db.prepare(`INSERT INTO ub_activity_progress(class_id,student_id,assignment_id,step_mask)
    SELECT a.class_id,s.id,a.id,? FROM ub_activity_assignments a JOIN ub_students s ON s.class_id=a.class_id JOIN ub_sessions x ON x.student_id=s.id
    WHERE a.id=? AND s.id=? AND s.alias=? AND s.revoked_at IS NULL AND x.token_hash=? AND x.expires_at>?
+   ${activityTargets?'AND (a.target_student_id IS NULL OR a.target_student_id=s.id)':''}
    AND (?=1 OR EXISTS(SELECT 1 FROM ub_activity_progress p WHERE p.student_id=s.id AND p.assignment_id=a.id AND (p.step_mask & 1)=1))
    ON CONFLICT(student_id,assignment_id) DO UPDATE SET step_mask=ub_activity_progress.step_mask | excluded.step_mask,updated_at=CURRENT_TIMESTAMP RETURNING step_mask`).bind(bit,b.assignmentId,s.id,s.alias,t,stamp,bit).first();
    return result?reply(200,{ok:true,mask:result.step_mask}):reply(409,{error:'Activity progress could not be saved. Reopen your assignment.'});
@@ -92,6 +95,7 @@ export async function onRequest({request,env}){
      JOIN ub_sessions x ON x.student_id=s.id
      WHERE a.id=? AND a.lesson_id=? AND s.id=? AND s.alias=? AND s.revoked_at IS NULL
        AND x.token_hash=? AND x.expires_at>?
+       ${lessonTargets?'AND (a.target_student_id IS NULL OR a.target_student_id=s.id)':''}
        AND (?=1 OR EXISTS(SELECT 1 FROM ub_progress p WHERE p.student_id=s.id AND p.assignment_id=a.id AND (p.step_mask & 1)=1))
      ON CONFLICT(student_id,assignment_id) DO UPDATE SET step_mask=ub_progress.step_mask | excluded.step_mask,updated_at=CURRENT_TIMESTAMP
      RETURNING step_mask`).bind(bit,b.assignmentId,b.lessonId,s.id,s.alias,t,stamp,bit).first();

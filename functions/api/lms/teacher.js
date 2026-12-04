@@ -53,6 +53,7 @@ function activityConfig(raw){
   return {title:x[1].trim(),config:JSON.stringify(x)};
  }catch{return null;}
 }
+async function targetReady(db,activity=false){const q=await db.prepare(activity?'PRAGMA table_info(ub_activity_assignments)':'PRAGMA table_info(ub_assignments)').all();return q.results.some(c=>c.name==='target_student_id');}
 export async function onRequest({request,env}){
  const db=env.DB, secret=env.UB_TEACHER_SECRET;
  if(!db||typeof secret!=='string'||secret.length<32)return reply(503,{error:'Teacher access is not configured.'});
@@ -75,15 +76,16 @@ export async function onRequest({request,env}){
   if(!session)return reply(401,{error:'Teacher sign-in required.'},cookie('',0));
   const tid=session.teacher_id;
   if(request.method==='GET'){
+   const lessonTargets=await targetReady(db),activityTargets=await targetReady(db,true);
    const [classes,students,assignments,progress]=await db.batch([
     db.prepare('SELECT id,label FROM ub_classes WHERE teacher_id=? ORDER BY created_at,id').bind(tid),
     db.prepare('SELECT s.id,s.class_id,s.alias,s.instrument,s.revoked_at FROM ub_students s JOIN ub_classes c ON c.id=s.class_id WHERE c.teacher_id=? ORDER BY s.created_at,s.id').bind(tid),
-    db.prepare('SELECT a.id,a.class_id,a.lesson_id FROM ub_assignments a JOIN ub_classes c ON c.id=a.class_id WHERE c.teacher_id=? ORDER BY a.created_at,a.id').bind(tid),
+    db.prepare('SELECT a.id,a.class_id,a.lesson_id'+(lessonTargets?',a.target_student_id':',NULL AS target_student_id')+' FROM ub_assignments a JOIN ub_classes c ON c.id=a.class_id WHERE c.teacher_id=? ORDER BY a.created_at,a.id').bind(tid),
     db.prepare('SELECT p.student_id,p.assignment_id,p.step_mask FROM ub_progress p JOIN ub_classes c ON c.id=p.class_id WHERE c.teacher_id=?').bind(tid)
    ]);
    const activityReady=await activitiesReady(db);let custom=[],customProgress=[];
-   if(activityReady){const [a,p]=await db.batch([db.prepare('SELECT a.id,a.class_id,a.title FROM ub_activity_assignments a JOIN ub_classes c ON c.id=a.class_id WHERE c.teacher_id=? ORDER BY a.created_at,a.id').bind(tid),db.prepare('SELECT p.student_id,p.assignment_id,p.step_mask FROM ub_activity_progress p JOIN ub_classes c ON c.id=p.class_id WHERE c.teacher_id=?').bind(tid)]);custom=a.results.map(v=>({...v,kind:'activity'}));customProgress=p.results;}
-   return reply(200,{classes:classes.results,students:students.results,assignments:[...assignments.results,...custom],progress:[...progress.results,...customProgress],lessons,activityReady,pinVaultReady:await pinVaultReady(db)});
+   if(activityReady){const [a,p]=await db.batch([db.prepare('SELECT a.id,a.class_id,a.title'+(activityTargets?',a.target_student_id':',NULL AS target_student_id')+' FROM ub_activity_assignments a JOIN ub_classes c ON c.id=a.class_id WHERE c.teacher_id=? ORDER BY a.created_at,a.id').bind(tid),db.prepare('SELECT p.student_id,p.assignment_id,p.step_mask FROM ub_activity_progress p JOIN ub_classes c ON c.id=p.class_id WHERE c.teacher_id=?').bind(tid)]);custom=a.results.map(v=>({...v,kind:'activity'}));customProgress=p.results;}
+   return reply(200,{classes:classes.results,students:students.results,assignments:[...assignments.results,...custom],progress:[...progress.results,...customProgress],lessons,activityReady,lessonTargets,activityTargets,pinVaultReady:await pinVaultReady(db)});
   }
   if(b.action==='logout'){
    await db.prepare('DELETE FROM ub_sessions WHERE token_hash=? AND teacher_id=?').bind(await hash(token(request)),tid).run();
@@ -134,18 +136,32 @@ export async function onRequest({request,env}){
    }
    return reply(409,{error:'No student ID available. Contact the pilot administrator.'});
   }
-  if(b.action==='assign-activity'){
+  if(b.action==='remove-assignment'){
+   if(!['lesson','activity'].includes(b.kind)||typeof b.assignmentId!=='string')return reply(400,{error:'Invalid assignment.'});
+   if(b.kind==='activity'&&!await activitiesReady(db))return reply(404,{error:'Assignment not found.'});
+   const table=b.kind==='activity'?'ub_activity_assignments':'ub_assignments';
+   const result=await db.prepare('DELETE FROM '+table+' WHERE id=? AND class_id=? AND EXISTS (SELECT 1 FROM ub_classes WHERE id=? AND teacher_id=?)').bind(b.assignmentId,b.classId,b.classId,tid).run();
+   return result.meta.changes===1?reply(200,{ok:true}):reply(404,{error:'Assignment not found.'});
+  }
+  if(b.action==='assign-activity'||b.action==='assign'){
+   const isActivity=b.action==='assign-activity',target=b.studentId==null?null:b.studentId;
+   if(target!==null&&(typeof target!=='string'||!await db.prepare('SELECT id FROM ub_students WHERE id=? AND class_id=? AND revoked_at IS NULL').bind(target,b.classId).first()))return reply(400,{error:'Select an active student in this classroom.'});
+   const hasTarget=await targetReady(db,isActivity);
+   if(target!==null&&!hasTarget)return reply(409,{error:'Apply the individual assignment database migration first.'});
+   if(isActivity){
    if(!await activitiesReady(db))return reply(503,{error:'Apply the activity assignment database migration first.'});
    const a=activityConfig(b.config);if(!a)return reply(400,{error:'Choose one supported activity without imported music.'});
-   const id=crypto.randomUUID();await db.prepare('INSERT INTO ub_activity_assignments(id,class_id,title,config) VALUES(?,?,?,?)').bind(id,b.classId,a.title,a.config).run();
+   const id=crypto.randomUUID();
+   if(hasTarget)await db.prepare('INSERT INTO ub_activity_assignments(id,class_id,title,config,target_student_id) VALUES(?,?,?,?,?)').bind(id,b.classId,a.title,a.config,target).run();
+   else await db.prepare('INSERT INTO ub_activity_assignments(id,class_id,title,config) VALUES(?,?,?,?)').bind(id,b.classId,a.title,a.config).run();
    return reply(201,{ok:true,id});
-  }
-  if(b.action==='assign'){
+   }
    if(!Object.hasOwn(lessons,b.lessonId))return reply(400,{error:'Unknown lesson.'});
-   const existing=await db.prepare('SELECT id FROM ub_assignments WHERE class_id=? AND lesson_id=?').bind(b.classId,b.lessonId).first();
+   const existing=hasTarget?await db.prepare('SELECT id FROM ub_assignments WHERE class_id=? AND lesson_id=? AND target_student_id IS ?').bind(b.classId,b.lessonId,target).first():await db.prepare('SELECT id FROM ub_assignments WHERE class_id=? AND lesson_id=?').bind(b.classId,b.lessonId).first();
    if(existing)return reply(200,{ok:true,id:existing.id});
    const id=crypto.randomUUID();
-   await db.prepare('INSERT INTO ub_assignments(id,class_id,lesson_id) VALUES(?,?,?)').bind(id,b.classId,b.lessonId).run();
+   if(hasTarget)await db.prepare('INSERT INTO ub_assignments(id,class_id,lesson_id,target_student_id) VALUES(?,?,?,?)').bind(id,b.classId,b.lessonId,target).run();
+   else await db.prepare('INSERT INTO ub_assignments(id,class_id,lesson_id) VALUES(?,?,?)').bind(id,b.classId,b.lessonId).run();
    return reply(201,{ok:true,id});
   }
   return reply(400,{error:'Unknown action.'});
