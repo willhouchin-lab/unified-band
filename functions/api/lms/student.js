@@ -1,0 +1,73 @@
+// Student pilot API. No names, no public roster, no PINs returned.
+const COOKIE='__Host-ub_student',TTL=8*3600,WINDOW=600;
+const instruments=['Flute','Trumpet','Alto saxophone','Violin'];
+const lessons={'make-a-sound':'Make a Sound','sound-and-silence':'Sound and Silence','two-sounds-per-beat':'Two Sounds per Beat'};
+const enc=new TextEncoder(),hex=a=>Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');
+const random=()=>hex(crypto.getRandomValues(new Uint8Array(24)));
+const now=()=>Math.floor(Date.now()/1000);
+async function hash(s){return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s))));}
+async function hmac(secret,s){const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(s))));}
+function same(a,b){let d=a.length^b.length;for(let i=0;i<64;i++)d|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);return d===0;}
+function reply(status,body,setCookie){const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};if(setCookie)headers['Set-Cookie']=setCookie;if(status===429)headers['Retry-After']=String(WINDOW);return new Response(JSON.stringify(body),{status,headers});}
+const cookie=(v,age)=>COOKIE+'='+v+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+age;
+function token(req){return (req.headers.get('Cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1)||'';}
+async function session(db,req){const t=token(req);if(!/^[a-f0-9]{48}$/.test(t))return null;return db.prepare('SELECT s.id,s.class_id,s.alias,s.instrument,s.avatar_id FROM ub_sessions x JOIN ub_students s ON s.id=x.student_id WHERE x.token_hash=? AND x.expires_at>? AND s.revoked_at IS NULL').bind(await hash(t),now()).first();}
+// SQLite conditional UPSERT is atomic. A blocked bucket is not incremented.
+async function take(db,bucket,start,limit){
+ const row=await db.prepare('INSERT INTO ub_login_limits(bucket,window_start,attempts) VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET window_start=excluded.window_start,attempts=CASE WHEN ub_login_limits.window_start=excluded.window_start THEN ub_login_limits.attempts+1 ELSE 1 END WHERE ub_login_limits.window_start<>excluded.window_start OR ub_login_limits.attempts<? RETURNING attempts').bind(bucket,start,limit).first();
+ return !!row;
+}
+async function allowAttempt(db,req,secret,alias){
+ const start=Math.floor(now()/WINDOW)*WINDOW;
+ // Bound source and ID bucket creation using a global budget. Do not store raw IPs.
+ if(!await take(db,'global',start,180))return false;
+ const source=await hmac(secret,'ub-login-source-v1:'+ (req.headers.get('CF-Connecting-IP')||'unknown'));
+ if(!await take(db,'source:'+source,start,60))return false;
+ if(!await take(db,'id:'+alias,start,5))return false;
+ await db.prepare('DELETE FROM ub_login_limits WHERE window_start<?').bind(start-WINDOW).run();
+ return true;
+}
+export async function onRequest({request,env}){
+ const db=env.DB,secret=env.UB_TEACHER_SECRET;
+ if(!db||typeof secret!=='string'||secret.length<32)return reply(503,{error:'Student access is not configured.'});
+ if(!['GET','POST'].includes(request.method))return reply(405,{error:'Method not allowed.'});
+ let b={};
+ if(request.method==='POST'){
+  if(request.headers.get('Origin')!==new URL(request.url).origin||!(request.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return reply(403,{error:'Request origin not allowed.'});
+  try{const raw=await request.text();if(raw.length>4096)return reply(413,{error:'Request too large.'});b=JSON.parse(raw);if(!b||typeof b!=='object'||Array.isArray(b))throw Error();}catch{return reply(400,{error:'Invalid request.'});}
+ }
+ try{
+  if(request.method==='POST'&&b.action==='login'){
+   const alias=typeof b.alias==='string'?b.alias.trim().toUpperCase():'',pin=b.pin;
+   if(!/^[A-Z][0-9]$/.test(alias)||typeof pin!=='string'||!/^\d{4}$/.test(pin))return reply(400,{error:'Enter your two-character ID and four-digit PIN.'});
+   if(!await allowAttempt(db,request,secret,alias))return reply(429,{error:'Too many sign-in attempts. Try again in 10 minutes or ask your teacher.'});
+   const digest=await hmac(secret,'ub-student-pin-v1:'+alias+':'+pin);
+   const s=await db.prepare('SELECT id,code_hash,revoked_at FROM ub_students WHERE alias=?').bind(alias).first();
+   if(!same(digest,s?.code_hash||'0'.repeat(64))||!s||s.revoked_at)return reply(401,{error:'ID or PIN is incorrect.'});
+   const t=random(),old=token(request);
+   const results=await db.batch([
+    db.prepare('DELETE FROM ub_sessions WHERE expires_at<=?').bind(now()),
+    db.prepare('DELETE FROM ub_sessions WHERE token_hash=? AND student_id IS NOT NULL').bind(await hash(old)),
+    db.prepare('INSERT INTO ub_sessions(token_hash,student_id,expires_at) SELECT ?,id,? FROM ub_students WHERE id=? AND code_hash=? AND revoked_at IS NULL').bind(await hash(t),now()+TTL,s.id,digest)
+   ]);
+   if(results[2].meta.changes!==1)return reply(401,{error:'ID or PIN is incorrect.'});
+   return reply(200,{ok:true},cookie(t,TTL));
+  }
+  const s=await session(db,request);
+  if(!s)return reply(401,{error:'Student sign-in required.'},cookie('',0));
+  if(request.method==='GET'){
+   const rows=await db.prepare('SELECT a.id,a.lesson_id,COALESCE(p.step_mask,0) AS step_mask FROM ub_assignments a LEFT JOIN ub_progress p ON p.assignment_id=a.id AND p.student_id=? AND p.class_id=a.class_id WHERE a.class_id=? ORDER BY a.created_at,a.id').bind(s.id,s.class_id).all();
+   return reply(200,{student:{alias:s.alias,instrument:s.instrument,avatarId:s.avatar_id},assignments:rows.results.map(a=>({id:a.id,lessonId:a.lesson_id,title:lessons[a.lesson_id],mask:a.step_mask}))});
+  }
+  if(b.action==='logout'){
+   await db.prepare('DELETE FROM ub_sessions WHERE token_hash=? AND student_id=?').bind(await hash(token(request)),s.id).run();
+   return reply(200,{ok:true},cookie('',0));
+  }
+  if(b.action==='instrument'){
+   if(!instruments.includes(b.instrument))return reply(400,{error:'Choose your instrument.'});
+   const result=await db.prepare('UPDATE ub_students SET instrument=? WHERE id=? AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM ub_sessions WHERE token_hash=? AND student_id=? AND expires_at>?)').bind(b.instrument,s.id,await hash(token(request)),s.id,now()).run();
+   return result.meta.changes===1?reply(200,{ok:true}):reply(401,{error:'Student sign-in required.'},cookie('',0));
+  }
+  return reply(400,{error:'Unknown action.'});
+ }catch{return reply(503,{error:'Student service is not ready. Ask your teacher.'});}
+}
