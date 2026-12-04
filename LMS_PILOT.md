@@ -36,3 +36,6 @@ Teacher Studio now accepts one to eight configured non-imported activities as a 
 
 ## Library assignment picker
 Teacher Classroom includes Curriculum, My Library and New resource sources. The picker reads the existing browser-local teaching library; saved non-imported activities and lessons are assignable directly, using the existing assignment API and a snapshot of the saved resource. Imported-music resources remain unsupported for classroom assignments. No migration required. Library data is not account-synced.
+
+## Per-activity classroom lesson progress
+Apply migrations/0006_activity_steps.sql once. Custom assignments open directly on their activity overview; each step opens in the same tab, and a completed activity saves its bit in D1 and offers Return to lesson. Quiz result screens trigger completion; open-ended practice uses a student-reported Finish activity button. Teacher summary status remains compatible. Legacy complete assignments are treated as all activities complete; previously started assignments have no known individual completion and start at zero. Built-in lesson progress remains unchanged. Existing free practice and local lesson mode remain independent.
