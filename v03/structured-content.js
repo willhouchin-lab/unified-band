@@ -17,5 +17,13 @@ function soundSilence(instrument){
  {title:'Read sound and silence',text:'Play on Ta. Do not play on a rest. Keep the beat going, even when you are silent.',pattern:['ta','rest','ta','rest']}
  ],retry:{title:'Try sound and silence',text:'Point to each symbol. Say Ta for a note. Stay silent for a rest. Keep moving or tapping your foot to the beat if that helps.',pattern:['ta','ta','rest','ta']},practiceTitle:'Play Ta and rests',practiceText:'Listen to four count-in clicks. Make a sound on Ta. Stay silent on a rest. Keep feeling the beat.',patterns:[['ta','rest','ta','rest'],['ta','ta','rest','ta'],['rest','ta','ta','rest']],wrap:'Can you make a sound on each Ta and stay silent for one beat on each quarter rest?',complete:'You practiced playing Ta and staying silent during quarter rests. Keep making music!'};
 }
-return {get:(id,instrument)=>id==='make-a-sound'?firstSounds(instrument):id==='sound-and-silence'?soundSilence(instrument):null};
+function twoSounds(instrument){
+ return {title:'Two Sounds per Beat',number:3,subtitle:'Play two even sounds on one beat. Meet Ta-di!',equipment:instrument==='Violin'?'Violin · Use the first-sound technique your teacher showed you':instrument+' · Use your noisemaker',credit:'',stages:['Meet Ta-di','Try it again','Play mixed rhythms','Wrap up'],guide:[
+ {title:'Remember Ta',text:'Ta is one sound on one beat. Tap a steady beat and say Ta each time you tap.',pattern:['ta','ta','ta','ta']},
+ {title:'Meet Ta-di',text:'Two eighth notes joined by a beam are called Ta-di. Make two equal sounds in the time of one beat.',pattern:['tadi','tadi','tadi','tadi']},
+ {title:'One beat, two sounds',text:'Ta and Ta-di take the same amount of time. Tap the same steady beat. Say Ta once, then say Ta-di twice as quickly.',pattern:['ta','tadi','ta','tadi']},
+ {title:'Add a rest',text:'Remember: a quarter rest is one silent beat. Keep the beat steady as you switch between Ta, Ta-di and rests.',pattern:['ta','tadi','rest','ta']}
+ ],retry:{title:'Say the rhythm',text:'Tap a steady beat and say Ta or Ta-di. On a rest, keep tapping but stay silent. Then try it on your noisemaker or violin.',pattern:['tadi','ta','rest','tadi']},practiceTitle:'Play mixed rhythms',practiceText:'Listen to four count-in clicks. Play one sound for Ta, two even sounds for Ta-di and stay silent on rests. The beat stays steady.',patterns:[['tadi','tadi','tadi','tadi'],['ta','tadi','ta','tadi'],['ta','tadi','rest','tadi'],['tadi','rest','ta','tadi']],wrap:'Can you play two even sounds on one beat, switch between Ta and Ta-di, and stay silent during a rest?',complete:'You practiced Ta-di, Ta and quarter rests. Keep making music!',doneLabel:'I practiced Ta and Ta-di',model:true};
+}
+return {get:(id,instrument)=>id==='make-a-sound'?firstSounds(instrument):id==='sound-and-silence'?soundSilence(instrument):id==='two-sounds-per-beat'?twoSounds(instrument):null};
 })();
