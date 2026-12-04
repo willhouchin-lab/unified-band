@@ -8,7 +8,7 @@ async function hash(s){return hex(new Uint8Array(await crypto.subtle.digest('SHA
 function pin(){const n=new Uint16Array(1);do{crypto.getRandomValues(n);}while(n[0]>=60000);return String(n[0]%10000).padStart(4,'0');}
 const shortId=s=>typeof s==='string'&&/^[A-Z][0-9]$/.test(s);
 const aliases=Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',letter=>Array.from('1234567890',digit=>letter+digit)).flat();
-async function availableAliases(db){const rows=await db.prepare('SELECT alias FROM ub_students').all();const used=new Set(rows.results.map(s=>s.alias));return aliases.filter(a=>!used.has(a));}
+async function availableAliases(db){const rows=await db.prepare('SELECT alias FROM ub_students').all();const used=new Set(rows.results.map(s=>s.alias));const free=aliases.filter(a=>!used.has(a));for(let i=free.length-1;i>0;i--){const n=new Uint32Array(1),bound=Math.floor(4294967296/(i+1))*(i+1);do{crypto.getRandomValues(n);}while(n[0]>=bound);const j=n[0]%(i+1);[free[i],free[j]]=[free[j],free[i]];}return free;}
 async function pinHash(secret,alias,code){const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode('ub-student-pin-v1:'+alias+':'+code))));}
 async function equal(a,b){const x=await hash(a),y=await hash(b);let d=0;for(let i=0;i<x.length;i++)d|=x.charCodeAt(i)^y.charCodeAt(i);return d===0;}
 function reply(status,body,cookie){const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};if(cookie)headers['Set-Cookie']=cookie;return new Response(JSON.stringify(body),{status,headers});}
@@ -68,6 +68,10 @@ export async function onRequest({request,env}){
     if(result.meta.changes===1)return reply(201,{ok:true,id,alias,code});
    }
    return reply(409,{error:'All 260 student IDs are in use. Contact the pilot administrator.'});
+  }
+  if(b.action==='remove-student'){
+   const result=await db.prepare('DELETE FROM ub_students WHERE id=? AND class_id=? AND EXISTS (SELECT 1 FROM ub_classes WHERE id=? AND teacher_id=?)').bind(String(b.studentId||''),b.classId,b.classId,tid).run();
+   return result.meta.changes===1?reply(200,{ok:true}):reply(404,{error:'Student not found.'});
   }
   if(b.action==='revoke-student'||b.action==='rotate-code'){
    const s=await db.prepare('SELECT id,alias,code_hash FROM ub_students WHERE id=? AND class_id=?').bind(String(b.studentId||''),b.classId).first();
