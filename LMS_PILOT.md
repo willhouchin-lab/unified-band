@@ -39,3 +39,6 @@ Teacher Classroom includes Curriculum, My Library and New resource sources. The 
 
 ## Per-activity classroom lesson progress
 Apply migrations/0006_activity_steps.sql once. Custom assignments open directly on their activity overview; each step opens in the same tab, and a completed activity saves its bit in D1 and offers Return to lesson. Quiz result screens trigger completion; open-ended practice uses a student-reported Finish activity button. Teacher summary status remains compatible. Legacy complete assignments are treated as all activities complete; previously started assignments have no known individual completion and start at zero. Built-in lesson progress remains unchanged. Existing free practice and local lesson mode remain independent.
+
+## Assigned activity retry threshold
+Scored activities use first-attempt correctness with a 70% threshold. Below threshold, completion is not saved until the learner retries successfully or explicitly chooses Continue anyway. Previously completed steps are not cleared on retry. Pitch Echo has ten sequences in assigned mode; skipping a sequence counts as incorrect for this threshold. Free Practice and unscored activities retain prior behavior. Accuracy is a client-side instructional cue, not a persisted mastery score or secure assessment. No migration required.
