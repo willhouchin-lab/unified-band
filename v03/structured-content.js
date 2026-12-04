@@ -1,0 +1,21 @@
+/* Built-in lesson content. Keep pedagogy and artwork mappings independent of the runner. */
+const UBStructuredContent=(()=>{
+const alt={
+ 'Flute':['Two hands holding a flute headjoint horizontally.','Lower lip covering approximately one third of the embouchure hole.','Mouth shape cue: WHEEE, then TOO.','Focused air entering the embouchure hole toward the inside wall.','Student practicing the headjoint sound, listening and trying again.'],
+ 'Trumpet':['Student exhaling a relaxed sigh.','Student holding a hand in front of the mouth to feel the air.','Close-up of flat lips lightly touching, with a banana as a cue for the first B sound.','Two fingers and thumb holding the narrow shank of the trumpet mouthpiece.','Mouthpiece gently centered on the lips.','Student buzzing on the mouthpiece.','Student listening and trying to reproduce a mouthpiece buzz.'],
+ 'Alto saxophone':['Student moistening both sides of the reed.','Saxophone neck, mouthpiece and ligature assembly.','Reed aligned straight against the underside of the mouthpiece, with its tip just below the mouthpiece tip.','Side view of mouthpiece position and lower lip rolled in slightly over lower teeth.','Lips forming a circle around the mouthpiece.','Student playing the mouthpiece and neck, listening and trying again.']
+};
+function firstSounds(instrument){
+ const source=UBFirstSounds[instrument],art=instrument==='Flute'?window.UBFluteFirstSoundsArt:instrument==='Trumpet'?window.UBTrumpetFirstSoundsArt:instrument==='Alto saxophone'?window.UBAltoSaxFirstSoundsArt:null;
+ const steps=source?source.steps.map((s,i)=>({...s,text:s.text+(instrument==='Flute'&&i===0?' Use your own right hand for the open end.':''),art:art?.[i],alt:alt[instrument]?.[i]})):[{title:'Make your first sound with your teacher',text:'Ask your teacher to show you how to make your first sound on the violin.'}];
+ return {title:'Make a Sound',number:1,subtitle:'Learn how to make your first sound, then play Ta.',equipment:source?instrument+' · You need: '+source.equipment:'Violin · Teacher-supported practice',credit:source?'Adapted with permission from Matt Stout, March of the Noisemakers, '+source.pages+'.':'',stages:['First sound','Try it again','Play Ta','Wrap up'],guide:steps,retry:{title:'Make your sound again',text:'Try a few more times. Take your time. Listen to your teacher and try to make a similar sound.',art:steps.at(-1).art,alt:steps.at(-1).alt},practiceTitle:'Play Ta',practiceText:'One sound on each beat. Listen to four count-in clicks, then play.',patterns:[['ta','ta','ta','ta']],wrap:'Think about what you practiced. Can you make a sound and play one Ta on each beat?',complete:'You practiced making your first sound and playing Ta. Keep making music!'};
+}
+function soundSilence(instrument){
+ return {title:'Sound and Silence',number:2,subtitle:'Make a sound on Ta. Stay silent during a quarter rest.',equipment:instrument+' · Use your noisemaker',credit:'',stages:['Meet the rest','Try it again','Play Ta and rests','Wrap up'],guide:[
+ {title:'Remember Ta',text:'A quarter note is called Ta. Make one sound for one beat.',pattern:['ta','ta','ta','ta']},
+ {title:'Meet the quarter rest',text:'A quarter rest means one beat of silence. Keep feeling the beat while your instrument is quiet.',symbol:'rest'},
+ {title:'Read sound and silence',text:'Play on Ta. Do not play on a rest. Keep the beat going, even when you are silent.',pattern:['ta','rest','ta','rest']}
+ ],retry:{title:'Try sound and silence',text:'Point to each symbol. Say Ta for a note. Stay silent for a rest. Keep moving or tapping your foot to the beat if that helps.',pattern:['ta','ta','rest','ta']},practiceTitle:'Play Ta and rests',practiceText:'Listen to four count-in clicks. Make a sound on Ta. Stay silent on a rest. Keep feeling the beat.',patterns:[['ta','rest','ta','rest'],['ta','ta','rest','ta'],['rest','ta','ta','rest']],wrap:'Can you make a sound on each Ta and stay silent for one beat on each quarter rest?',complete:'You practiced playing Ta and staying silent during quarter rests. Keep making music!'};
+}
+return {get:(id,instrument)=>id==='make-a-sound'?firstSounds(instrument):id==='sound-and-silence'?soundSilence(instrument):null};
+})();
