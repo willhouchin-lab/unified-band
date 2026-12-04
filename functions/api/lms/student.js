@@ -63,6 +63,12 @@ export async function onRequest({request,env}){
    await db.prepare('DELETE FROM ub_sessions WHERE token_hash=? AND student_id=?').bind(await hash(token(request)),s.id).run();
    return reply(200,{ok:true},cookie('',0));
   }
+  if(b.action==='profile'){
+   const avatars=['side-eye','beanie','glasses','headphones','braids','pink-hair','pigeon','business-frog','possum','cat','capybara','goose','ghost','cyclops','alien-blob','dragon','potato','toaster','pickle','banana','sock','pizza','traffic-cone','mushroom','cowboy-egg','disco-ball','bread','tv-robot','calculator','broken-robot'];
+   if(b.alias!==s.alias||!instruments.includes(b.instrument)||!avatars.includes(b.avatarId))return reply(400,{error:'Choose your instrument and avatar.'});
+   const result=await db.prepare('UPDATE ub_students SET instrument=?,avatar_id=? WHERE id=? AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM ub_sessions WHERE token_hash=? AND student_id=? AND expires_at>?)').bind(b.instrument,b.avatarId,s.id,await hash(token(request)),s.id,now()).run();
+   return result.meta.changes===1?reply(200,{ok:true}):reply(401,{error:'Student sign-in required.'},cookie('',0));
+  }
   if(b.action==='instrument'){
    if(!instruments.includes(b.instrument))return reply(400,{error:'Choose your instrument.'});
    const result=await db.prepare('UPDATE ub_students SET instrument=? WHERE id=? AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM ub_sessions WHERE token_hash=? AND student_id=? AND expires_at>?)').bind(b.instrument,s.id,await hash(token(request)),s.id,now()).run();
