@@ -4,6 +4,12 @@ const lessons={'make-a-sound':'Make a Sound','sound-and-silence':'Sound and Sile
 const hex=a=>Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');
 const random=(n=24)=>hex(crypto.getRandomValues(new Uint8Array(n)));
 async function hash(s){return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))));}
+// Student PINs are strings; preserve leading zeroes. Rejection sampling avoids modulo bias.
+function pin(){const n=new Uint16Array(1);do{crypto.getRandomValues(n);}while(n[0]>=60000);return String(n[0]%10000).padStart(4,'0');}
+const shortId=s=>typeof s==='string'&&/^[A-Z][0-9]$/.test(s);
+const aliases=Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',letter=>Array.from('1234567890',digit=>letter+digit)).flat();
+async function availableAliases(db){const rows=await db.prepare('SELECT alias FROM ub_students').all();const used=new Set(rows.results.map(s=>s.alias));return aliases.filter(a=>!used.has(a));}
+async function pinHash(secret,alias,code){const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode('ub-student-pin-v1:'+alias+':'+code))));}
 async function equal(a,b){const x=await hash(a),y=await hash(b);let d=0;for(let i=0;i<x.length;i++)d|=x.charCodeAt(i)^y.charCodeAt(i);return d===0;}
 function reply(status,body,cookie){const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};if(cookie)headers['Set-Cookie']=cookie;return new Response(JSON.stringify(body),{status,headers});}
 const cookie=(v,age)=>COOKIE+'='+v+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+age;
@@ -54,16 +60,29 @@ export async function onRequest({request,env}){
   }
   if(!await owns(db,tid,b.classId))return reply(404,{error:'Classroom not found.'});
   if(b.action==='add-student'){
-   const id=crypto.randomUUID(),code=random(16),alias='Player '+id.slice(0,8).toUpperCase();
-   await db.prepare('INSERT INTO ub_students(id,class_id,alias,code_hash) VALUES(?,?,?,?)').bind(id,b.classId,alias,await hash(code)).run();
-   return reply(201,{ok:true,id,alias,code});
+   const id=crypto.randomUUID();
+   for(const alias of await availableAliases(db)){
+    const code=pin(),digest=await pinHash(secret,alias,code);
+    // A single conditional write prevents duplicate IDs even across concurrent classroom requests.
+    const result=await db.prepare('INSERT INTO ub_students(id,class_id,alias,code_hash) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM ub_students WHERE alias=?)').bind(id,b.classId,alias,digest,alias).run();
+    if(result.meta.changes===1)return reply(201,{ok:true,id,alias,code});
+   }
+   return reply(409,{error:'All 260 student IDs are in use. Contact the pilot administrator.'});
   }
   if(b.action==='revoke-student'||b.action==='rotate-code'){
-   const s=await db.prepare('SELECT id,alias FROM ub_students WHERE id=? AND class_id=?').bind(String(b.studentId||''),b.classId).first();
+   const s=await db.prepare('SELECT id,alias,code_hash FROM ub_students WHERE id=? AND class_id=?').bind(String(b.studentId||''),b.classId).first();
    if(!s)return reply(404,{error:'Student not found.'});
-   const code=random(16);
-   await db.batch([db.prepare('UPDATE ub_students SET code_hash=?,revoked_at='+ (b.action==='revoke-student'?'CURRENT_TIMESTAMP':'NULL')+' WHERE id=? AND class_id=?').bind(await hash(code),s.id,b.classId),db.prepare('DELETE FROM ub_sessions WHERE student_id=?').bind(s.id)]);
-   return reply(200,b.action==='revoke-student'?{ok:true}:{ok:true,alias:s.alias,code});
+   if(b.action==='revoke-student'){
+    await db.batch([db.prepare('UPDATE ub_students SET code_hash=?,revoked_at=CURRENT_TIMESTAMP WHERE id=? AND class_id=?').bind(await hash(random()),s.id,b.classId),db.prepare('DELETE FROM ub_sessions WHERE student_id=?').bind(s.id)]);
+    return reply(200,{ok:true});
+   }
+   // Existing long aliases are upgraded on PIN reset, preserving internal IDs and progress.
+   for(const alias of shortId(s.alias)?[s.alias]:await availableAliases(db)){
+    let code,digest;do{code=pin();digest=await pinHash(secret,alias,code);}while(digest===s.code_hash);
+    const [result]=await db.batch([db.prepare('UPDATE ub_students SET alias=?,code_hash=?,revoked_at=NULL WHERE id=? AND class_id=? AND NOT EXISTS (SELECT 1 FROM ub_students WHERE alias=? AND id<>?)').bind(alias,digest,s.id,b.classId,alias,s.id),db.prepare('DELETE FROM ub_sessions WHERE student_id=?').bind(s.id)]);
+    if(result.meta.changes===1)return reply(200,{ok:true,alias,code});
+   }
+   return reply(409,{error:'No student ID available. Contact the pilot administrator.'});
   }
   if(b.action==='assign'){
    if(!Object.hasOwn(lessons,b.lessonId))return reply(400,{error:'Unknown lesson.'});
