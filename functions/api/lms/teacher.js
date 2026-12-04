@@ -42,14 +42,16 @@ const validLabel=s=>typeof s==='string'&&s.trim().length>0&&s.trim().length<=80;
 async function activitiesReady(db){const q=await db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('ub_activity_assignments','ub_activity_progress')").first();return q?.n===2;}
 function activityConfig(raw){
  try{
-  if(typeof raw!=='string'||raw.length>2500)return null;
+  if(typeof raw!=='string'||raw.length>12000)return null;
   const x=JSON.parse(raw),steps=x[3];
-  if(!Array.isArray(x)||x.length!==4||x[0]!==1||typeof x[1]!=='string'||!x[1].trim()||x[1].length>70||typeof x[2]!=='string'||x[2].length>180||!Array.isArray(steps)||steps.length!==1)return null;
-  const v=steps[0],modes={note:[''],finger:['note','finger','build'],rhythm:['detect','echo','build'],play:[''],space:['practice','challenge'],listen:['detect','echo','puzzle'],song:[''],compose:['']};
+  if(!Array.isArray(x)||x.length!==4||x[0]!==1||typeof x[1]!=='string'||!x[1].trim()||x[1].length>70||typeof x[2]!=='string'||x[2].length>180||!Array.isArray(steps)||steps.length<1||steps.length>8)return null;
+  const modes={noisemaker:['sound','ta'],note:[''],finger:['note','finger','build'],rhythm:['detect','echo','build'],play:[''],space:['practice','challenge'],listen:['detect','echo','puzzle'],song:[''],compose:['']};
+  for(const v of steps){
   if(!Array.isArray(v)||v.length!==10||!Object.hasOwn(modes,v[0])||!modes[v[0]].includes(v[2])||!['any','Flute','Trumpet','Alto saxophone','Violin'].includes(v[1]))return null;
   if(!['','hot-cross-buns','mary-lamb','ode-to-joy'].includes(v[3])||(v[3]&&!['space','song'].includes(v[0]))||!['all','part-1','part-2','part-3','part-4'].includes(v[4]))return null;
   if(typeof v[5]!=='string'||!(/^[0-4](,[0-4])*$/.test(v[5]))||v[5].length>9||typeof v[6]!=='string'||!v[6].split(',').every(z=>['ta','tadi','rest','half','halfrest'].includes(z))||!v[6].split(',').some(z=>['ta','tadi','half'].includes(z))||v[6].length>40)return null;
   if(!Number.isInteger(v[7])||v[7]<50||v[7]>120||v[7]%5||!Number.isInteger(v[8])||v[8]<0||v[8]>127||typeof v[9]!=='string'||v[9].length>180)return null;
+  }
   return {title:x[1].trim(),config:JSON.stringify(x)};
  }catch{return null;}
 }
@@ -61,7 +63,7 @@ export async function onRequest({request,env}){
  let b={};
  if(request.method==='POST'){
    if(request.headers.get('Origin')!==new URL(request.url).origin||!(request.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return reply(403,{error:'Request origin not allowed.'});
-   try{const raw=await request.text();if(raw.length>4096)return reply(413,{error:'Request too large.'});b=JSON.parse(raw);if(!b||typeof b!=='object'||Array.isArray(b))throw Error();}catch{return reply(400,{error:'Invalid request.'});}
+   try{const raw=await request.text();if(raw.length>24000)return reply(413,{error:'Request too large.'});b=JSON.parse(raw);if(!b||typeof b!=='object'||Array.isArray(b))throw Error();}catch{return reply(400,{error:'Invalid request.'});}
  }
  try{
   if(request.method==='POST'&&b.action==='login'){
@@ -151,7 +153,7 @@ export async function onRequest({request,env}){
    if(target!==null&&!hasTarget)return reply(409,{error:'Apply the individual assignment database migration first.'});
    if(isActivity){
    if(!await activitiesReady(db))return reply(503,{error:'Apply the activity assignment database migration first.'});
-   const a=activityConfig(b.config);if(!a)return reply(400,{error:'Choose one supported activity without imported music.'});
+   const a=activityConfig(b.config);if(!a)return reply(400,{error:'Choose 1–8 supported activities without imported music.'});
    const id=crypto.randomUUID();
    if(hasTarget)await db.prepare('INSERT INTO ub_activity_assignments(id,class_id,title,config,target_student_id) VALUES(?,?,?,?,?)').bind(id,b.classId,a.title,a.config,target).run();
    else await db.prepare('INSERT INTO ub_activity_assignments(id,class_id,title,config) VALUES(?,?,?,?)').bind(id,b.classId,a.title,a.config).run();

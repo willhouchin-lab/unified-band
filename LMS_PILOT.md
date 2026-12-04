@@ -30,3 +30,6 @@ Apply migrations/0004_pin_vault.sql exactly once. Newly generated or reset PINs 
 
 ## Teacher workspace and individual assignments
 The classroom workspace has Assignments, Students and Progress views, per-class summary counts, library/studio navigation, and confirmed assignment removal. Apply migrations/0005_individual_assignments.sql once to enable targeting one active student or the whole class. Existing assignments default to whole class. Both listing and progress writes enforce recipient restrictions. Removing an assignment permanently deletes its progress; removing a student also removes their individually targeted assignments. No scores or mastery claims. If the migration is not installed, class-wide assignments continue to work.
+
+## Multi-activity classroom assignments
+Teacher Studio now accepts one to eight configured non-imported activities as a single assignment. Existing participation tracking is retained: not started, in progress, or student-reported complete for the entire sequence. Each activity opens with its saved settings and the student's instrument. No separate per-activity persistence or scoring yet. No schema change. The teacher sees a reason when the assignment button is disabled.
