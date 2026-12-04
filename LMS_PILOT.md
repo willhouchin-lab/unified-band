@@ -60,3 +60,5 @@ Rhythm Echo visual cue now expands only on actual rhythm onsets during the model
 
 ## Intro lesson visual alignment
 Rhythm Detective is the reference. New scoped intro-activity.css aligns Note Detective and Note-to-Fingering with numbered tinted answer cards, consistent feedback, and full-width notation prompts; Rhythm Echo and Melody Challenge share the same card and instruction styling. Existing assessment, scoring, audio and lesson progression are unchanged. Other Finger Finder variants retain their original layouts.
+
+Refined after visual review: restored original Note Detective and Note-to-Fingering layouts (including responsive compact behavior); retained plain-language instructions and highlighted key action words. Pitch-name answer buttons derive exact colors from UB.pitch and honor the note color support toggle; reverse fingering-to-note answers have pitch-colored outlines when color support is enabled. Note-to-fingering options remain neutral so their backgrounds do not reveal the answer. The notation prompt is enlarged. Rhythm Detective, Rhythm Echo and Melody Challenge retain their mechanics and established designs.
