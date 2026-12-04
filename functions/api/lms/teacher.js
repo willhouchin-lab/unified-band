@@ -116,8 +116,8 @@ export async function onRequest({request,env}){
    return reply(409,{error:'All 260 student IDs are in use. Contact the pilot administrator.'});
   }
   if(b.action==='remove-student'){
-   const result=await db.prepare('DELETE FROM ub_students WHERE id=? AND class_id=? AND EXISTS (SELECT 1 FROM ub_classes WHERE id=? AND teacher_id=?)').bind(String(b.studentId||''),b.classId,b.classId,tid).run();
-   return result.meta.changes===1?reply(200,{ok:true}):reply(404,{error:'Student not found.'});
+   const result=await db.prepare('DELETE FROM ub_students WHERE id=? AND class_id=? AND EXISTS (SELECT 1 FROM ub_classes WHERE id=? AND teacher_id=?) RETURNING id').bind(String(b.studentId||''),b.classId,b.classId,tid).first();
+   return result?reply(200,{ok:true,id:result.id}):reply(404,{error:'Student not found.'});
   }
   if(b.action==='revoke-student'||b.action==='rotate-code'){
    const s=await db.prepare('SELECT id,alias,code_hash FROM ub_students WHERE id=? AND class_id=?').bind(String(b.studentId||''),b.classId).first();
@@ -140,8 +140,9 @@ export async function onRequest({request,env}){
    if(!['lesson','activity'].includes(b.kind)||typeof b.assignmentId!=='string')return reply(400,{error:'Invalid assignment.'});
    if(b.kind==='activity'&&!await activitiesReady(db))return reply(404,{error:'Assignment not found.'});
    const table=b.kind==='activity'?'ub_activity_assignments':'ub_assignments';
-   const result=await db.prepare('DELETE FROM '+table+' WHERE id=? AND class_id=? AND EXISTS (SELECT 1 FROM ub_classes WHERE id=? AND teacher_id=?)').bind(b.assignmentId,b.classId,b.classId,tid).run();
-   return result.meta.changes===1?reply(200,{ok:true}):reply(404,{error:'Assignment not found.'});
+   // RETURNING confirms the parent row was deleted, independently of cascading progress deletions.
+   const result=await db.prepare('DELETE FROM '+table+' WHERE id=? AND class_id=? AND EXISTS (SELECT 1 FROM ub_classes WHERE id=? AND teacher_id=?) RETURNING id').bind(b.assignmentId,b.classId,b.classId,tid).first();
+   return result?reply(200,{ok:true,id:result.id}):reply(404,{error:'Assignment not found.'});
   }
   if(b.action==='assign-activity'||b.action==='assign'){
    const isActivity=b.action==='assign-activity',target=b.studentId==null?null:b.studentId;
