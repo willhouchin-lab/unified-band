@@ -69,11 +69,7 @@ export async function onRequest({request,env}){
    const result=await db.prepare('UPDATE ub_students SET instrument=?,avatar_id=? WHERE id=? AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM ub_sessions WHERE token_hash=? AND student_id=? AND expires_at>?)').bind(b.instrument,b.avatarId,s.id,await hash(token(request)),s.id,now()).run();
    return result.meta.changes===1?reply(200,{ok:true}):reply(401,{error:'Student sign-in required.'},cookie('',0));
   }
-  if(b.action==='instrument'){
-   if(!instruments.includes(b.instrument))return reply(400,{error:'Choose your instrument.'});
-   const result=await db.prepare('UPDATE ub_students SET instrument=? WHERE id=? AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM ub_sessions WHERE token_hash=? AND student_id=? AND expires_at>?)').bind(b.instrument,s.id,await hash(token(request)),s.id,now()).run();
-   return result.meta.changes===1?reply(200,{ok:true}):reply(401,{error:'Student sign-in required.'},cookie('',0));
-  }
+  if(b.action==='instrument')return reply(409,{error:'Use Edit Profile on your student homepage to change your instrument.'});
   if(b.action==='progress'){
    if(b.alias!==s.alias||typeof b.assignmentId!=='string'||b.assignmentId.length>80||!Object.hasOwn(lessons,b.lessonId)||![0,1].includes(b.step))return reply(400,{error:'Invalid lesson progress request. Reopen your assignment.'});
    const bit=1<<b.step,t=await hash(token(request)),stamp=now();
