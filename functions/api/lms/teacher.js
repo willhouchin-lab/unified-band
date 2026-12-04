@@ -10,6 +10,27 @@ const shortId=s=>typeof s==='string'&&/^[A-Z][0-9]$/.test(s);
 const aliases=Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',letter=>Array.from('1234567890',digit=>letter+digit)).flat();
 async function availableAliases(db){const rows=await db.prepare('SELECT alias FROM ub_students').all();const used=new Set(rows.results.map(s=>s.alias));const free=aliases.filter(a=>!used.has(a));for(let i=free.length-1;i>0;i--){const n=new Uint32Array(1),bound=Math.floor(4294967296/(i+1))*(i+1);do{crypto.getRandomValues(n);}while(n[0]>=bound);const j=n[0]%(i+1);[free[i],free[j]]=[free[j],free[i]];}return free;}
 async function pinHash(secret,alias,code){const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode('ub-student-pin-v1:'+alias+':'+code))));}
+// Separate encryption key derived from the existing high-entropy server secret.
+async function vaultKey(secret){
+ const enc=new TextEncoder(),base=await crypto.subtle.importKey('raw',enc.encode(secret),'HKDF',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:enc.encode('unified-band-pilot-v1'),info:enc.encode('student-pin-vault-aes-gcm-v1')},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+const aad=(id,classId,alias,digest)=>new TextEncoder().encode(JSON.stringify(['ub-pin-v1',id,classId,alias,digest]));
+async function encryptPin(secret,id,classId,alias,digest,code){
+ const iv=crypto.getRandomValues(new Uint8Array(12)),key=await vaultKey(secret);
+ const encrypted=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(id,classId,alias,digest)},key,new TextEncoder().encode(code)));
+ return 'v1:'+hex(iv)+':'+hex(encrypted);
+}
+async function decryptPin(secret,s,classId){
+ const parts=typeof s.pin_ciphertext==='string'?s.pin_ciphertext.split(':'):[];
+ if(parts.length!==3||parts[0]!=='v1'||!(/^[a-f0-9]{24}$/.test(parts[1]))||!(/^[a-f0-9]{40}$/.test(parts[2])))return null;
+ try{
+  const bytes=str=>Uint8Array.from(str.match(/../g),x=>parseInt(x,16));
+  const key=await vaultKey(secret),decoded=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(parts[1]),additionalData:aad(s.id,classId,s.alias,s.code_hash)},key,bytes(parts[2])));
+  return /^\d{4}$/.test(decoded)&&await equal(await pinHash(secret,s.alias,decoded),s.code_hash)?decoded:null;
+ }catch{return null;}
+}
+async function pinVaultReady(db){const q=await db.prepare('PRAGMA table_info(ub_students)').all();return q.results.some(c=>c.name==='pin_ciphertext');}
 async function equal(a,b){const x=await hash(a),y=await hash(b);let d=0;for(let i=0;i<x.length;i++)d|=x.charCodeAt(i)^y.charCodeAt(i);return d===0;}
 function reply(status,body,cookie){const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};if(cookie)headers['Set-Cookie']=cookie;return new Response(JSON.stringify(body),{status,headers});}
 const cookie=(v,age)=>COOKIE+'='+v+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+age;
@@ -62,7 +83,7 @@ export async function onRequest({request,env}){
    ]);
    const activityReady=await activitiesReady(db);let custom=[],customProgress=[];
    if(activityReady){const [a,p]=await db.batch([db.prepare('SELECT a.id,a.class_id,a.title FROM ub_activity_assignments a JOIN ub_classes c ON c.id=a.class_id WHERE c.teacher_id=? ORDER BY a.created_at,a.id').bind(tid),db.prepare('SELECT p.student_id,p.assignment_id,p.step_mask FROM ub_activity_progress p JOIN ub_classes c ON c.id=p.class_id WHERE c.teacher_id=?').bind(tid)]);custom=a.results.map(v=>({...v,kind:'activity'}));customProgress=p.results;}
-   return reply(200,{classes:classes.results,students:students.results,assignments:[...assignments.results,...custom],progress:[...progress.results,...customProgress],lessons,activityReady});
+   return reply(200,{classes:classes.results,students:students.results,assignments:[...assignments.results,...custom],progress:[...progress.results,...customProgress],lessons,activityReady,pinVaultReady:await pinVaultReady(db)});
   }
   if(b.action==='logout'){
    await db.prepare('DELETE FROM ub_sessions WHERE token_hash=? AND teacher_id=?').bind(await hash(token(request)),tid).run();
@@ -75,12 +96,19 @@ export async function onRequest({request,env}){
    return reply(201,{ok:true,id});
   }
   if(!await owns(db,tid,b.classId))return reply(404,{error:'Classroom not found.'});
+  if(b.action==='show-pin'){
+   if(!await pinVaultReady(db))return reply(409,{error:'Apply the PIN storage migration first.'});
+   const s=await db.prepare('SELECT id,alias,code_hash,pin_ciphertext,revoked_at FROM ub_students WHERE id=? AND class_id=?').bind(String(b.studentId||''),b.classId).first();
+   if(!s||s.revoked_at)return reply(404,{error:'No active student found.'});
+   const code=await decryptPin(secret,s,b.classId);
+   return code===null?reply(409,{error:'This PIN was created before recoverable PIN storage or is no longer recoverable. Use New PIN once.'}):reply(200,{ok:true,alias:s.alias,code});
+  }
   if(b.action==='add-student'){
-   const id=crypto.randomUUID();
+   const id=crypto.randomUUID(),vault=await pinVaultReady(db);
    for(const alias of await availableAliases(db)){
     const code=pin(),digest=await pinHash(secret,alias,code);
     // A single conditional write prevents duplicate IDs even across concurrent classroom requests.
-    const result=await db.prepare('INSERT INTO ub_students(id,class_id,alias,code_hash) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM ub_students WHERE alias=?)').bind(id,b.classId,alias,digest,alias).run();
+    const result=vault?await db.prepare('INSERT INTO ub_students(id,class_id,alias,code_hash,pin_ciphertext) SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM ub_students WHERE alias=?)').bind(id,b.classId,alias,digest,await encryptPin(secret,id,b.classId,alias,digest,code),alias).run():await db.prepare('INSERT INTO ub_students(id,class_id,alias,code_hash) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM ub_students WHERE alias=?)').bind(id,b.classId,alias,digest,alias).run();
     if(result.meta.changes===1)return reply(201,{ok:true,id,alias,code});
    }
    return reply(409,{error:'All 260 student IDs are in use. Contact the pilot administrator.'});
@@ -92,14 +120,16 @@ export async function onRequest({request,env}){
   if(b.action==='revoke-student'||b.action==='rotate-code'){
    const s=await db.prepare('SELECT id,alias,code_hash FROM ub_students WHERE id=? AND class_id=?').bind(String(b.studentId||''),b.classId).first();
    if(!s)return reply(404,{error:'Student not found.'});
+   const vault=await pinVaultReady(db);
    if(b.action==='revoke-student'){
-    await db.batch([db.prepare('UPDATE ub_students SET code_hash=?,revoked_at=CURRENT_TIMESTAMP WHERE id=? AND class_id=?').bind(await hash(random()),s.id,b.classId),db.prepare('DELETE FROM ub_sessions WHERE student_id=?').bind(s.id)]);
+    await db.batch([db.prepare('UPDATE ub_students SET code_hash=?,revoked_at=CURRENT_TIMESTAMP'+(vault?',pin_ciphertext=NULL':'')+' WHERE id=? AND class_id=?').bind(await hash(random()),s.id,b.classId),db.prepare('DELETE FROM ub_sessions WHERE student_id=?').bind(s.id)]);
     return reply(200,{ok:true});
    }
    // Existing long aliases are upgraded on PIN reset, preserving internal IDs and progress.
    for(const alias of shortId(s.alias)?[s.alias]:await availableAliases(db)){
     let code,digest;do{code=pin();digest=await pinHash(secret,alias,code);}while(digest===s.code_hash);
-    const [result]=await db.batch([db.prepare('UPDATE ub_students SET alias=?,code_hash=?,revoked_at=NULL WHERE id=? AND class_id=? AND NOT EXISTS (SELECT 1 FROM ub_students WHERE alias=? AND id<>?)').bind(alias,digest,s.id,b.classId,alias,s.id),db.prepare('DELETE FROM ub_sessions WHERE student_id=?').bind(s.id)]);
+    const update=vault?db.prepare('UPDATE ub_students SET alias=?,code_hash=?,pin_ciphertext=?,revoked_at=NULL WHERE id=? AND class_id=? AND NOT EXISTS (SELECT 1 FROM ub_students WHERE alias=? AND id<>?)').bind(alias,digest,await encryptPin(secret,s.id,b.classId,alias,digest,code),s.id,b.classId,alias,s.id):db.prepare('UPDATE ub_students SET alias=?,code_hash=?,revoked_at=NULL WHERE id=? AND class_id=? AND NOT EXISTS (SELECT 1 FROM ub_students WHERE alias=? AND id<>?)').bind(alias,digest,s.id,b.classId,alias,s.id);
+    const [result]=await db.batch([update,db.prepare('DELETE FROM ub_sessions WHERE student_id=?').bind(s.id)]);
     if(result.meta.changes===1)return reply(200,{ok:true,alias,code});
    }
    return reply(409,{error:'No student ID available. Contact the pilot administrator.'});
