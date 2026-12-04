@@ -72,7 +72,7 @@ body.ub-intro-note #game #answers button.right:after,body.ub-intro-note #game #a
 
 /* Refined reading supports, restoring the original pitch exercise layout. */
 .ub-pitch-note #game .ub-intro-instruction,.ub-pitch-finger #game .ub-intro-instruction{display:flex;align-items:center;gap:12px;line-height:1.3}
-.ub-keyword{font-weight:850;color:#124d83;background:#ffffffb8;border-radius:5px;padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ub-keyword,.ub-intro-rhythm #instruction .ub-listen-word,.ub-intro-rhythm #instruction .ub-tap-word{font-weight:850;color:#ba5000;background:transparent;border-radius:0;padding:0;text-shadow:none}
 .ub-pitch-note #game #answers button.ub-colored-pitch{background:var(--pitch-color);color:var(--pitch-ink);border-color:#26384b;box-shadow:0 3px 6px #14263e16}
 .ub-pitch-note #game #answers button.ub-colored-pitch:not(:disabled):hover{background:var(--pitch-color);color:var(--pitch-ink);border-color:#14263e;box-shadow:0 0 0 3px #14263e28}
 .ub-pitch-note #game #answers button.ub-colored-pitch.right{background:var(--pitch-color);color:var(--pitch-ink);border:3px solid #247044;box-shadow:0 0 0 3px #24704440;opacity:1}
