@@ -18,6 +18,20 @@ const now=()=>Math.floor(Date.now()/1000);
 async function teacher(db,req){const t=token(req);if(!/^[a-f0-9]{48}$/.test(t))return null;return db.prepare('SELECT teacher_id FROM ub_sessions WHERE token_hash=? AND teacher_id IS NOT NULL AND expires_at>?').bind(await hash(t),now()).first();}
 async function owns(db,teacherId,classId){return typeof classId==='string'&&await db.prepare('SELECT id FROM ub_classes WHERE id=? AND teacher_id=?').bind(classId,teacherId).first();}
 const validLabel=s=>typeof s==='string'&&s.trim().length>0&&s.trim().length<=80;
+async function activitiesReady(db){const q=await db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('ub_activity_assignments','ub_activity_progress')").first();return q?.n===2;}
+function activityConfig(raw){
+ try{
+  if(typeof raw!=='string'||raw.length>2500)return null;
+  const x=JSON.parse(raw),steps=x[3];
+  if(!Array.isArray(x)||x.length!==4||x[0]!==1||typeof x[1]!=='string'||!x[1].trim()||x[1].length>70||typeof x[2]!=='string'||x[2].length>180||!Array.isArray(steps)||steps.length!==1)return null;
+  const v=steps[0],modes={note:[''],finger:['note','finger','build'],rhythm:['detect','echo','build'],play:[''],space:['practice','challenge'],listen:['detect','echo','puzzle'],song:[''],compose:['']};
+  if(!Array.isArray(v)||v.length!==10||!Object.hasOwn(modes,v[0])||!modes[v[0]].includes(v[2])||!['any','Flute','Trumpet','Alto saxophone','Violin'].includes(v[1]))return null;
+  if(!['','hot-cross-buns','mary-lamb','ode-to-joy'].includes(v[3])||(v[3]&&!['space','song'].includes(v[0]))||!['all','part-1','part-2','part-3','part-4'].includes(v[4]))return null;
+  if(typeof v[5]!=='string'||!(/^[0-4](,[0-4])*$/.test(v[5]))||v[5].length>9||typeof v[6]!=='string'||!v[6].split(',').every(z=>['ta','tadi','rest','half','halfrest'].includes(z))||!v[6].split(',').some(z=>['ta','tadi','half'].includes(z))||v[6].length>40)return null;
+  if(!Number.isInteger(v[7])||v[7]<50||v[7]>120||v[7]%5||!Number.isInteger(v[8])||v[8]<0||v[8]>127||typeof v[9]!=='string'||v[9].length>180)return null;
+  return {title:x[1].trim(),config:JSON.stringify(x)};
+ }catch{return null;}
+}
 export async function onRequest({request,env}){
  const db=env.DB, secret=env.UB_TEACHER_SECRET;
  if(!db||typeof secret!=='string'||secret.length<32)return reply(503,{error:'Teacher access is not configured.'});
@@ -46,7 +60,9 @@ export async function onRequest({request,env}){
     db.prepare('SELECT a.id,a.class_id,a.lesson_id FROM ub_assignments a JOIN ub_classes c ON c.id=a.class_id WHERE c.teacher_id=? ORDER BY a.created_at,a.id').bind(tid),
     db.prepare('SELECT p.student_id,p.assignment_id,p.step_mask FROM ub_progress p JOIN ub_classes c ON c.id=p.class_id WHERE c.teacher_id=?').bind(tid)
    ]);
-   return reply(200,{classes:classes.results,students:students.results,assignments:assignments.results,progress:progress.results,lessons});
+   const activityReady=await activitiesReady(db);let custom=[],customProgress=[];
+   if(activityReady){const [a,p]=await db.batch([db.prepare('SELECT a.id,a.class_id,a.title FROM ub_activity_assignments a JOIN ub_classes c ON c.id=a.class_id WHERE c.teacher_id=? ORDER BY a.created_at,a.id').bind(tid),db.prepare('SELECT p.student_id,p.assignment_id,p.step_mask FROM ub_activity_progress p JOIN ub_classes c ON c.id=p.class_id WHERE c.teacher_id=?').bind(tid)]);custom=a.results.map(v=>({...v,kind:'activity'}));customProgress=p.results;}
+   return reply(200,{classes:classes.results,students:students.results,assignments:[...assignments.results,...custom],progress:[...progress.results,...customProgress],lessons,activityReady});
   }
   if(b.action==='logout'){
    await db.prepare('DELETE FROM ub_sessions WHERE token_hash=? AND teacher_id=?').bind(await hash(token(request)),tid).run();
@@ -87,6 +103,12 @@ export async function onRequest({request,env}){
     if(result.meta.changes===1)return reply(200,{ok:true,alias,code});
    }
    return reply(409,{error:'No student ID available. Contact the pilot administrator.'});
+  }
+  if(b.action==='assign-activity'){
+   if(!await activitiesReady(db))return reply(503,{error:'Apply the activity assignment database migration first.'});
+   const a=activityConfig(b.config);if(!a)return reply(400,{error:'Choose one supported activity without imported music.'});
+   const id=crypto.randomUUID();await db.prepare('INSERT INTO ub_activity_assignments(id,class_id,title,config) VALUES(?,?,?,?)').bind(id,b.classId,a.title,a.config).run();
+   return reply(201,{ok:true,id});
   }
   if(b.action==='assign'){
    if(!Object.hasOwn(lessons,b.lessonId))return reply(400,{error:'Unknown lesson.'});

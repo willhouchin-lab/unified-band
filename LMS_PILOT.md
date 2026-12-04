@@ -21,3 +21,6 @@ The verified student classroom portal remains available as a fallback and links 
 
 ## Student entry flow
 Student sign-in redirects to the integrated homepage. New students choose an instrument and avatar once; accounts that already have an instrument but lack an avatar choose only the avatar. Returning students with complete profiles go directly to the dashboard. Instrument changes are made through Edit Profile; the legacy instrument-only endpoint no longer changes stored profiles. A read-only standalone assignment fallback for complete profiles is available at student-classroom.html?fallback=1. No database migration required.
+
+## Activity assignment pilot
+Apply migrations/0003_activity_assignments.sql. Teacher Studio assigns one configured non-imported activity to a classroom; students launch it using their own instrument and explicitly report practice completion. No score or automatic assessment. Existing lessons remain independent. Teacher roster Remove permanently deletes the account and cascading progress/sessions; revoked IDs are retained, deleted IDs may be reused. New IDs are randomly chosen from the unused pool. Use fictional accounts only.
