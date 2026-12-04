@@ -1,0 +1,78 @@
+// Single-teacher pilot. All database access stays server-side.
+const COOKIE='__Host-ub_teacher', TTL=8*3600;
+const lessons={'make-a-sound':'Make a Sound','sound-and-silence':'Sound and Silence','two-sounds-per-beat':'Two Sounds per Beat'};
+const hex=a=>Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');
+const random=(n=24)=>hex(crypto.getRandomValues(new Uint8Array(n)));
+async function hash(s){return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))));}
+async function equal(a,b){const x=await hash(a),y=await hash(b);let d=0;for(let i=0;i<x.length;i++)d|=x.charCodeAt(i)^y.charCodeAt(i);return d===0;}
+function reply(status,body,cookie){const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};if(cookie)headers['Set-Cookie']=cookie;return new Response(JSON.stringify(body),{status,headers});}
+const cookie=(v,age)=>COOKIE+'='+v+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+age;
+function token(req){return (req.headers.get('Cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1)||'';}
+const now=()=>Math.floor(Date.now()/1000);
+async function teacher(db,req){const t=token(req);if(!/^[a-f0-9]{48}$/.test(t))return null;return db.prepare('SELECT teacher_id FROM ub_sessions WHERE token_hash=? AND teacher_id IS NOT NULL AND expires_at>?').bind(await hash(t),now()).first();}
+async function owns(db,teacherId,classId){return typeof classId==='string'&&await db.prepare('SELECT id FROM ub_classes WHERE id=? AND teacher_id=?').bind(classId,teacherId).first();}
+const validLabel=s=>typeof s==='string'&&s.trim().length>0&&s.trim().length<=80;
+export async function onRequest({request,env}){
+ const db=env.DB, secret=env.UB_TEACHER_SECRET;
+ if(!db||typeof secret!=='string'||secret.length<32)return reply(503,{error:'Teacher access is not configured.'});
+ if(!['GET','POST'].includes(request.method))return reply(405,{error:'Method not allowed.'});
+ let b={};
+ if(request.method==='POST'){
+   if(request.headers.get('Origin')!==new URL(request.url).origin||!(request.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return reply(403,{error:'Request origin not allowed.'});
+   try{const raw=await request.text();if(raw.length>4096)return reply(413,{error:'Request too large.'});b=JSON.parse(raw);if(!b||typeof b!=='object'||Array.isArray(b))throw Error();}catch{return reply(400,{error:'Invalid request.'});}
+ }
+ try{
+  if(request.method==='POST'&&b.action==='login'){
+   if(typeof b.secret!=='string'||b.secret.length>512||!await equal(b.secret,secret))return reply(401,{error:'Invalid teacher access key.'});
+   const t=random(),id='pilot-teacher';
+   await db.prepare('INSERT OR IGNORE INTO ub_teachers(id) VALUES(?)').bind(id).run();
+   const old=token(request);
+   await db.batch([db.prepare('DELETE FROM ub_sessions WHERE expires_at<=?').bind(now()),db.prepare('DELETE FROM ub_sessions WHERE token_hash=? AND teacher_id IS NOT NULL').bind(await hash(old)),db.prepare('INSERT INTO ub_sessions(token_hash,teacher_id,expires_at) VALUES(?,?,?)').bind(await hash(t),id,now()+TTL)]);
+   return reply(200,{ok:true},cookie(t,TTL));
+  }
+  const session=await teacher(db,request);
+  if(!session)return reply(401,{error:'Teacher sign-in required.'},cookie('',0));
+  const tid=session.teacher_id;
+  if(request.method==='GET'){
+   const [classes,students,assignments,progress]=await db.batch([
+    db.prepare('SELECT id,label FROM ub_classes WHERE teacher_id=? ORDER BY created_at,id').bind(tid),
+    db.prepare('SELECT s.id,s.class_id,s.alias,s.instrument,s.revoked_at FROM ub_students s JOIN ub_classes c ON c.id=s.class_id WHERE c.teacher_id=? ORDER BY s.created_at,s.id').bind(tid),
+    db.prepare('SELECT a.id,a.class_id,a.lesson_id FROM ub_assignments a JOIN ub_classes c ON c.id=a.class_id WHERE c.teacher_id=? ORDER BY a.created_at,a.id').bind(tid),
+    db.prepare('SELECT p.student_id,p.assignment_id,p.step_mask FROM ub_progress p JOIN ub_classes c ON c.id=p.class_id WHERE c.teacher_id=?').bind(tid)
+   ]);
+   return reply(200,{classes:classes.results,students:students.results,assignments:assignments.results,progress:progress.results,lessons});
+  }
+  if(b.action==='logout'){
+   await db.prepare('DELETE FROM ub_sessions WHERE token_hash=? AND teacher_id=?').bind(await hash(token(request)),tid).run();
+   return reply(200,{ok:true},cookie('',0));
+  }
+  if(b.action==='create-class'){
+   if(!validLabel(b.label))return reply(400,{error:'Enter a classroom label (1–80 characters).'});
+   const id=crypto.randomUUID();
+   await db.prepare('INSERT INTO ub_classes(id,teacher_id,label) VALUES(?,?,?)').bind(id,tid,b.label.trim()).run();
+   return reply(201,{ok:true,id});
+  }
+  if(!await owns(db,tid,b.classId))return reply(404,{error:'Classroom not found.'});
+  if(b.action==='add-student'){
+   const id=crypto.randomUUID(),code=random(16),alias='Player '+id.slice(0,8).toUpperCase();
+   await db.prepare('INSERT INTO ub_students(id,class_id,alias,code_hash) VALUES(?,?,?,?)').bind(id,b.classId,alias,await hash(code)).run();
+   return reply(201,{ok:true,id,alias,code});
+  }
+  if(b.action==='revoke-student'||b.action==='rotate-code'){
+   const s=await db.prepare('SELECT id,alias FROM ub_students WHERE id=? AND class_id=?').bind(String(b.studentId||''),b.classId).first();
+   if(!s)return reply(404,{error:'Student not found.'});
+   const code=random(16);
+   await db.batch([db.prepare('UPDATE ub_students SET code_hash=?,revoked_at='+ (b.action==='revoke-student'?'CURRENT_TIMESTAMP':'NULL')+' WHERE id=? AND class_id=?').bind(await hash(code),s.id,b.classId),db.prepare('DELETE FROM ub_sessions WHERE student_id=?').bind(s.id)]);
+   return reply(200,b.action==='revoke-student'?{ok:true}:{ok:true,alias:s.alias,code});
+  }
+  if(b.action==='assign'){
+   if(!Object.hasOwn(lessons,b.lessonId))return reply(400,{error:'Unknown lesson.'});
+   const existing=await db.prepare('SELECT id FROM ub_assignments WHERE class_id=? AND lesson_id=?').bind(b.classId,b.lessonId).first();
+   if(existing)return reply(200,{ok:true,id:existing.id});
+   const id=crypto.randomUUID();
+   await db.prepare('INSERT INTO ub_assignments(id,class_id,lesson_id) VALUES(?,?,?)').bind(id,b.classId,b.lessonId).run();
+   return reply(201,{ok:true,id});
+  }
+  return reply(400,{error:'Unknown action.'});
+ }catch{return reply(500,{error:'Request failed. Check the pilot database and try again.'});}
+}
