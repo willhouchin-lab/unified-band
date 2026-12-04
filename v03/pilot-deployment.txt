@@ -1,0 +1,1 @@
+Unified Band pilot: redeploy to activate configured teacher authentication secret.
