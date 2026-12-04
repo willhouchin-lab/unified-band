@@ -1,4 +1,4 @@
-/* Navy + Tangerine — white activity workspace, dark instruction banner. Scoped introductory activities. */
+/* Navy + Tangerine — white activity workspace, icon-led instruction strip. Scoped introductory activities. */
 body.ub-immersive-intro{--midnight:#14263e;--deep:#1e3e65;--electric:#2459c4;--tangerine:#ff8200;--orange-ink:#b94f00;--ice:#e8eff8;--light-text:#e4edf9;background:var(--deep);color:var(--midnight)}
 body.ub-immersive-intro:not(.ub-assigned-retry-page) header.student-nav{background:transparent;color:white}
 body.ub-immersive-intro:not(.ub-assigned-retry-page) header.student-nav a,body.ub-immersive-intro:not(.ub-assigned-retry-page) header.student-nav .brand{color:white}
@@ -13,9 +13,9 @@ body.ub-immersive-intro #game .progress,body.ub-immersive-intro #activity #progr
 body.ub-immersive-intro .ub-read-dots span,body.ub-immersive-intro #progressDots span{background:#d7e0ec;color:var(--midnight)}
 body.ub-immersive-intro .ub-read-dots span.done,body.ub-immersive-intro #progressDots span.done{background:var(--tangerine);color:var(--midnight)}
 body.ub-immersive-intro .ub-read-dots span.current,body.ub-immersive-intro #progressDots span.current{background:white;border:2px solid var(--tangerine);box-shadow:none}
-body.ub-immersive-intro.ub-pitch-note #game .ub-intro-instruction,body.ub-immersive-intro.ub-pitch-finger #game .ub-intro-instruction,body.ub-immersive-intro.rhythm-design #activity.detective-mode #instruction,body.ub-immersive-intro.rhythm-design #activity.echo-mode #instruction,body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work .ub-intro-instruction{background:var(--midnight);color:white;border:1px solid var(--midnight);border-radius:14px}
-body.ub-immersive-intro .ub-keyword,body.ub-immersive-intro.rhythm-design #activity #instruction .ub-tap-word,body.ub-immersive-intro.rhythm-design #activity #instruction .ub-listen-word{color:var(--tangerine);font-weight:850;background:none;padding:0;text-shadow:none}
-body.ub-immersive-intro.rhythm-design #activity .ub-instruction-icon{background:#fff0dc;color:var(--orange-ink)}
+body.ub-immersive-intro.ub-pitch-note #game .ub-intro-instruction,body.ub-immersive-intro.ub-pitch-finger #game .ub-intro-instruction,body.ub-immersive-intro.rhythm-design #activity.detective-mode #instruction,body.ub-immersive-intro.rhythm-design #activity.echo-mode #instruction,body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work .ub-intro-instruction{background:#f0f4fa;color:var(--midnight);border:1px solid #dce5f0;border-radius:12px}
+body.ub-immersive-intro .ub-keyword,body.ub-immersive-intro.rhythm-design #activity #instruction .ub-tap-word,body.ub-immersive-intro.rhythm-design #activity #instruction .ub-listen-word{color:var(--orange-ink);font-weight:850;background:none;padding:0;text-shadow:none}
+body.ub-immersive-intro.rhythm-design #activity:is(.detective-mode,.echo-mode) .ub-instruction-icon{background:var(--tangerine);color:var(--midnight);border-radius:12px;width:52px;height:52px;flex:0 0 52px}
 body.ub-immersive-intro.ub-pitch-note #game #score,body.ub-immersive-intro.ub-pitch-finger #game #prompt.prompt,body.ub-immersive-intro.rhythm-design #activity.detective-mode #notationArea,body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work #score{background:white;color:var(--midnight);border-color:#dce5f0;box-shadow:none}
 body.ub-immersive-intro.ub-pitch-finger #game[data-finger-mode=note] #answers button:not(.correct):not(.retry),body.ub-immersive-intro.ub-pitch-note #game #answers button:not(.ub-colored-pitch):not(.right):not(.retry){background:white;color:var(--midnight);border-color:#a7c0e2}
 body.ub-immersive-intro #game details{background:white;color:var(--midnight);border:1px solid #dce5f0;border-radius:12px;padding:6px 12px}
@@ -52,7 +52,17 @@ body.ub-immersive-intro.ub-intro-melody .ub-intro-melody-work #keyboardPanel h3{
 body.ub-immersive-intro #reference{background:white;color:var(--midnight)}
 body.ub-immersive-intro main button:focus-visible,body.ub-immersive-intro main a:focus-visible,body.ub-immersive-intro main summary:focus-visible{outline:3px solid #ffcb58;outline-offset:3px;box-shadow:0 0 0 1px #14263e}
 
-/* Keep instruction symbols readable on navy while retaining existing artwork. */
-body.ub-immersive-intro .ub-intro-instruction:before{border-radius:50%;background-color:#fff0dc}
-body.ub-immersive-intro #game .ub-intro-instruction{color:white}
-body.ub-immersive-intro #game .ub-intro-instruction .ub-keyword{color:var(--tangerine)}
+/* Hybrid instruction treatment: compact tangerine icon tile, soft ice strip, bold orange keywords. */
+body.ub-immersive-intro .ub-intro-instruction:before{border-radius:12px;background-color:var(--tangerine);width:52px;height:52px;flex:0 0 52px;background-size:34px}
+body.ub-immersive-intro #game .ub-intro-instruction{color:var(--midnight)}
+body.ub-immersive-intro #game .ub-intro-instruction .ub-keyword{color:var(--orange-ink)}
+
+body.ub-immersive-intro .ub-intro-look:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='20' cy='20' r='12' fill='none' stroke='%2314263e' stroke-width='4'/%3E%3Cpath d='M29 29l11 11' stroke='%2314263e' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E")}
+body.ub-immersive-intro .ub-intro-listen:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M8 28v-6a16 16 0 0 1 32 0v6' fill='none' stroke='%2314263e' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='6' y='24' width='9' height='15' rx='4' fill='%2314263e'/%3E%3Crect x='33' y='24' width='9' height='15' rx='4' fill='%2314263e'/%3E%3C/svg%3E")}
+body.ub-immersive-intro.ub-pitch-finger #game .ub-intro-look:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M16 23V10a3 3 0 0 1 6 0v11-15a3 3 0 0 1 6 0v15-11a3 3 0 0 1 6 0v14-7a3 3 0 0 1 6 0v13c0 9-5 14-13 14h-3c-6 0-9-4-13-9l-6-8c-3-4 2-8 5-5l6 6z' fill='none' stroke='%2314263e' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+body.ub-immersive-intro.rhythm-design #activity:is(.detective-mode,.echo-mode) .ub-instruction-icon img{width:36px;height:36px;object-fit:contain}
+@media (max-height:920px),(max-width:760px){
+ body.ub-immersive-intro .ub-intro-instruction:before,
+ body.ub-immersive-intro.rhythm-design #activity:is(.detective-mode,.echo-mode) .ub-instruction-icon{width:42px;height:42px;flex-basis:42px;border-radius:10px;background-size:30px}
+ body.ub-immersive-intro.rhythm-design #activity:is(.detective-mode,.echo-mode) .ub-instruction-icon img{width:30px;height:30px}
+}
