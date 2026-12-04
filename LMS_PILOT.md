@@ -48,3 +48,5 @@ Retry screens use a yellow palette. Continue lesson launches the next unfinished
 
 ## Melody Challenge
 Former Music Generator retains its existing activity ID and assignment links. Listen is unscored; Play Along captures keypress onsets against the scheduled audio clock. One-to-one ordered timing matches award separate melody (pitch within 0.45 beats) and rhythm (onset within 0.20 beats) credit. Missed and extra notes reduce accuracy; each score must reach 70%. Assigned melodies use deterministic seeds so retries repeat the same melody. Note duration and real instrument microphone input are not assessed. Scores are client-side instructional feedback, not persisted; existing completion and override behavior retained. No migration needed.
+
+Melody Challenge now uses simple Listen and Start buttons (Stop only during playback). Tempo follows the selected activity configuration. Overall rating is the equally weighted average of pitch and rhythm, rounded down; medals require both individual scores to reach 70%. Bronze: 70–79%, silver: 80–89%, gold: 90–100%. Scores and medals are displayed but not persisted.
