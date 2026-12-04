@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
-let busy=false,data=null,activeClass=new URLSearchParams(location.search).get('classId'),view='assignments',recipient='';
+let busy=false,data=null,activeClass=new URLSearchParams(location.search).get('classId'),view='assignments',recipient='',resourceSource='curriculum',selectedResource='';
 async function api(body){const options=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{};const r=await fetch('/api/lms/teacher'+(body?'':'?refresh='+Date.now()),{...options,credentials:'same-origin',cache:'no-store'});let data;try{data=await r.json();}catch{throw Error('LMS API unavailable. Check the deployment.');}if(!r.ok){const e=Error(data.error||'Request failed.');e.status=r.status;throw e;}return data;}
 function status(s){$('status').textContent=s;}
 function signIn(){ $('login').hidden=false;$('workspace').hidden=true;$('logout').hidden=true; }
@@ -35,11 +35,42 @@ function render(){
   const form=node('div','assignment-controls');
   if(!active.some(s=>s.id===recipient))recipient='';
   const target=select('Assign to',[['','Entire classroom'],...(data.lessonTargets?active.map(s=>[s.id,s.alias]):[])],recipient,v=>{recipient=v;render();});
-  const options=Object.entries(data.lessons).filter(([id])=>!assignments.some(a=>a.lesson_id===id&&(a.target_student_id||'')===recipient));
-  const pick=select('Choose lesson',options.length?options:[['','All three lessons assigned']],'',()=>{});if(options.length)pick.value=options[0][0];else pick.disabled=true;
-  const assign=button('Assign lesson',async()=>{if(!pick.value)return;await api({action:'assign',classId:c.id,lessonId:pick.value,studentId:target.value||null});await refresh();},true);assign.disabled=!options.length;
-  const l1=node('label','field');l1.append(el('span','Assign to'),target);const l2=node('label','field');l2.append(el('span','Lesson'),pick);form.append(l1,l2,assign);section.append(form);
-  section.append(anchor('Configure & assign an activity →','teacher-studio.html?classId='+encodeURIComponent(c.id)+(recipient?'&studentId='+encodeURIComponent(recipient):''),'studio-action'));
+  const l1=node('label','field');l1.append(el('span','Assign to'),target);form.append(l1);
+  const sources=node('div','resource-sources');sources.setAttribute('role','group');sources.setAttribute('aria-label','Resource source');
+  for(const [id,label] of [['curriculum','Curriculum'],['library','My Library'],['new','New']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(resourceSource===id));b.onclick=()=>{if(busy)return;resourceSource=id;selectedResource='';render();};sources.append(b);}
+  section.append(form,sources);
+  const controls=node('div','assignment-controls');section.append(controls);
+  const studioURL='teacher-studio.html?classId='+encodeURIComponent(c.id)+(recipient?'&studentId='+encodeURIComponent(recipient):'');
+  if(resourceSource==='new'){
+   controls.append(anchor('Open Teacher Studio →',studioURL,'studio-action'));
+   section.append(node('p','caption','Create a customized lesson or activity, then assign it or save it to your library.'));
+  }else{
+   let options=[],records=[],libraryError='',excluded=0;
+   if(resourceSource==='curriculum')options=Object.entries(data.lessons).filter(([id])=>!assignments.some(a=>a.lesson_id===id&&(a.target_student_id||'')===recipient));
+   else{try{records=UBTeachingLibrary.read().filter(x=>x.kind==='lesson').map(x=>({...x,lesson:UBLessons.unpack(x.payload.lesson)}));excluded=records.filter(x=>!x.lesson||x.lesson.music).length;records=records.filter(x=>x.lesson&&!x.lesson.music&&x.lesson.steps.length>=1&&x.lesson.steps.length<=8).sort((a,b)=>a.title.localeCompare(b.title));options=records.map(x=>[x.id,(x.folder?x.folder+' / ':'')+x.title+' ('+x.lesson.steps.length+(x.lesson.steps.length===1?' activity)':' activities)')]);}catch(e){libraryError=e.message||'Unable to read your teaching library.';}}
+   const empty=resourceSource==='curriculum'?'All curriculum lessons assigned':'No assignable saved lessons';
+   if(!options.some(([id])=>id===selectedResource))selectedResource=options[0]?.[0]||'';
+   const pick=select(resourceSource==='library'?'Choose saved resource':'Choose curriculum lesson',options.length?options:[['',empty]],selectedResource,v=>{selectedResource=v;});pick.disabled=!options.length;
+   const l2=node('label','field');l2.append(el('span',resourceSource==='library'?'Saved resource':'Lesson'),pick);controls.append(l2);
+   const assign=button('Assign lesson',async()=>{
+    if(!pick.value)return;
+    if(resourceSource==='library'){
+     const record=UBTeachingLibrary.find(pick.value),l=record?.kind==='lesson'?UBLessons.unpack(record.payload.lesson):null;
+     if(!l||l.music||!l.steps.length)throw Error('This saved resource is no longer assignable. Refresh your library.');
+     await api({action:'assign-activity',classId:c.id,studentId:target.value||null,config:UBLessons.pack(l)});
+    }else await api({action:'assign',classId:c.id,lessonId:pick.value,studentId:target.value||null});
+    await refresh();
+   },true);
+   assign.disabled=!options.length||(resourceSource==='library'&&(!data.activityReady||!!recipient&&!data.activityTargets));controls.append(assign);
+   if(resourceSource==='library'){
+    section.append(anchor('Open My Teaching Library →','teaching-library.html','studio-action'));
+    if(libraryError)section.append(node('p','caption',libraryError));
+    else if(!options.length)section.append(node('p','caption','Save a lesson or activity in Teacher Studio first. Resources are stored in this browser.'));
+    else section.append(node('p','caption','Assign a saved copy of the resource. Changes to the library will not change existing assignments.'));
+    if(excluded)section.append(node('p','caption',excluded+' imported-music resource(s) cannot yet be assigned.'));
+    if(!data.activityReady)section.append(node('p','caption','Apply the activity assignment migration first.'));
+   }
+  }
   if(!data.lessonTargets||!data.activityTargets)section.append(node('p','caption','Apply the individual assignment migration to enable individual recipients.'));
   const list=el('section');list.append(el('h2','Assigned work'));panel.append(list);
   if(!assignments.length)list.append(node('p','empty','No assignments yet.'));
@@ -62,5 +93,8 @@ function render(){
  $('logout').onclick=()=>act(async()=>{await api({action:'logout'});$('classes').replaceChildren();$('classList').replaceChildren();data=null;signIn();});
  $('closeCode').onclick=()=>$('codeDialog').close();$('codeDialog').addEventListener('close',()=>{$('studentCode').textContent='';$('codeAlias').textContent='';$('copyStatus').textContent='';});
  $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText($('codeAlias').textContent+'\n'+$('studentCode').textContent);$('copyStatus').textContent='Copied.';}catch{$('copyStatus').textContent='Select and copy the ID and PIN manually.';}};
+ window.addEventListener('storage',e=>{if(e.key==='ub-teaching-library-v1'&&data&&!busy&&view==='assignments'&&resourceSource==='library')render();});
+ window.addEventListener('pageshow',e=>{if(e.persisted&&data&&!busy)act(refresh);});
+ window.addEventListener('focus',()=>{if(data&&!busy&&view==='assignments'&&resourceSource==='library')render();});
  act(refresh);
 })();

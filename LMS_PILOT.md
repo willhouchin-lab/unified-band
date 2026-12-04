@@ -33,3 +33,6 @@ The classroom workspace has Assignments, Students and Progress views, per-class 
 
 ## Multi-activity classroom assignments
 Teacher Studio now accepts one to eight configured non-imported activities as a single assignment. Existing participation tracking is retained: not started, in progress, or student-reported complete for the entire sequence. Each activity opens with its saved settings and the student's instrument. No separate per-activity persistence or scoring yet. No schema change. The teacher sees a reason when the assignment button is disabled.
+
+## Library assignment picker
+Teacher Classroom includes Curriculum, My Library and New resource sources. The picker reads the existing browser-local teaching library; saved non-imported activities and lessons are assignable directly, using the existing assignment API and a snapshot of the saved resource. Imported-music resources remain unsupported for classroom assignments. No migration required. Library data is not account-synced.
