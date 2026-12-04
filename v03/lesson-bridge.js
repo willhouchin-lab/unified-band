@@ -8,6 +8,8 @@ if(lmsParams.has('ubAssignment')||lmsParams.has('ubPlayer')){
  const ctx=UBLessons.read(location.hash),L=UBLessons;let valid=false,saving=false,saved=false,mask=0,observer,completion=null,score=null;const threshold=70;
  async function api(body){const r=await fetch('/api/lms/student',body?{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not save progress.');return d;}
  const result=document.getElementById('result');
+ function nextActivity(){const l=ctx.lesson,i=L.nextIncomplete(l,mask,ctx.index);if(i<0)return returnURL;const s=l.steps[i],S=UBStudent,p=S.normalize({...s.p,instrument:ctx.instrument}),a=L.activity(s.a),build=s.a==='rhythm'&&s.mode==='build',path=build?'melody-maker.html':a[2],mode=build?'rhythm':s.mode;return S.link(path,p)+(mode?'&mode='+encodeURIComponent(mode):'')+(s.song?'&song='+encodeURIComponent(s.song)+'&part='+encodeURIComponent(s.part):'')+L.hash(l,i,ctx.instrument)+'&ubAssignment='+encodeURIComponent(assignment)+'&ubPlayer='+encodeURIComponent(alias);}
+ function continueLesson(){location.assign(nextActivity());}
  function showCompletion(state,error=''){
   if(!completion){
    const create=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -18,22 +20,22 @@ if(lmsParams.has('ubAssignment')||lmsParams.has('ubPlayer')){
    const stop=document.getElementById('stop');if(stop&&!stop.disabled)stop.click();
   }
   const c=completion,total=ctx.lesson.steps.length,n=L.count(ctx.lesson,mask),done=n===total,success=state==='saved',retry=state==='retry';
-  c.card.dataset.state=state;c.mark.textContent=success?'✓':retry?'↻':state==='error'?'!':'…';
+  c.card.dataset.state=state;document.body.classList.toggle('ub-assigned-retry-page',retry);c.mark.textContent=success?'✓':retry?'↻':state==='error'?'!':'…';
   c.title.textContent=success?'Activity complete!':retry?'Let’s try again!':state==='error'?'Save your progress':'Finishing your activity…';
   c.subtitle.textContent=success?'You finished Activity '+(ctx.index+1)+' of '+total+(done?' — all activities complete!':'.'):retry?'Practice Activity '+(ctx.index+1)+' of '+total+' one more time.':state==='error'?'Your activity is finished. Try saving again.':'Saving your progress to your lesson.';
   c.scoreLine.hidden=!retry;c.scoreLine.textContent=retry?score.correct+' of '+score.total+' correct on your first try. Aim for at least '+threshold+'% ('+Math.ceil(score.total*threshold/100)+' correct).':'';
   c.count.textContent=n+' of '+total+' activities completed';c.percent.textContent=Math.round(n/total*100)+'%';c.meter.value=n;
-  c.primary.textContent=success?'Continue lesson →':retry?'Try activity again →':state==='error'?'Try saving again':'Saving…';c.primary.disabled=state==='saving';c.primary.onclick=success?()=>location.assign(returnURL):retry?()=>location.reload():()=>complete();
-  c.again.hidden=!success&&!retry;c.again.textContent=retry?'Continue anyway':'Practice again';c.again.onclick=retry?()=>complete():()=>location.reload();c.status.textContent=error;c.status.hidden=!error;
+  c.primary.textContent=success?(done?'Finish lesson ✓':'Continue lesson →'):retry?'Try activity again →':state==='error'?'Try saving again':'Saving…';c.primary.disabled=state==='saving';c.primary.onclick=success?continueLesson:retry?()=>location.reload():()=>complete();
+  c.again.hidden=!success&&!retry;c.again.textContent=retry?'Continue anyway':'Practice again';c.again.onclick=retry?()=>complete(true):()=>location.reload();c.status.textContent=error;c.status.hidden=!error;
   if(state!=='saving')c.title.focus();
  }
- async function complete(){
+ async function complete(advance=false){
   if(!valid||saving||saved)return;saving=true;finish.disabled=true;showCompletion('saving');
-  try{const d=await api({action:'activity-step',alias,assignmentId:assignment,step:ctx.index});mask=d.completedMask;saved=true;observer?.disconnect();showCompletion('saved');}
+  try{const d=await api({action:'activity-step',alias,assignmentId:assignment,step:ctx.index});mask=d.completedMask;saved=true;observer?.disconnect();if(advance){continueLesson();return;}showCompletion('saved');}
   catch(e){showCompletion('error',e.message||'Could not save progress.');}
   finally{saving=false;finish.disabled=false;}
  }
- finish.onclick=()=>saved?location.assign(returnURL):complete();
+ finish.onclick=()=>saved?continueLesson():complete();
  async function init(){try{if(!ctx||!assignment||!alias)throw Error('Reopen this activity from your lesson.');const d=await api(),a=d.assignments.find(x=>x.id===assignment&&x.kind==='activity'),l=a&&L.unpack(a.config),s=ctx.lesson.steps[ctx.index],route=location.pathname.split('/').filter(Boolean).pop().replace(/(?:\.html)?$/,'.html'),expected=s.a==='rhythm'&&s.mode==='build'?'melody-maker.html':L.activity(s.a)[2],nested=route==='space-adventure.html'&&['song','compose'].includes(s.a);
  if(!d.activityStepTracking||!a||!l||d.student.alias!==alias||L.pack(l)!==L.pack(ctx.lesson)||(!nested&&route!==expected)||ctx.instrument!==d.student.instrument)throw Error('Reopen this activity from your own lesson.');
  valid=true;mask=a.completedMask||0;heading.textContent=l.title+' · Activity '+(ctx.index+1)+'/'+l.steps.length;task.textContent=s.task||'Practice this activity.';progress.textContent=L.count(l,mask)+' of '+l.steps.length+' activities completed';

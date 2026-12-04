@@ -42,3 +42,6 @@ Apply migrations/0006_activity_steps.sql once. Custom assignments open directly 
 
 ## Assigned activity retry threshold
 Scored activities use first-attempt correctness with a 70% threshold. Below threshold, completion is not saved until the learner retries successfully or explicitly chooses Continue anyway. Previously completed steps are not cleared on retry. Pitch Echo has ten sequences in assigned mode; skipping a sequence counts as incorrect for this threshold. Free Practice and unscored activities retain prior behavior. Accuracy is a client-side instructional cue, not a persisted mastery score or secure assessment. No migration required.
+
+## Assigned lesson continuation
+Retry screens use a yellow palette. Continue lesson launches the next unfinished activity in lesson order, wrapping to an earlier incomplete activity if needed. Continue anyway saves completion and advances directly; the last completion returns to the overview. No migration required.
