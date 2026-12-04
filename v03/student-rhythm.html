@@ -110,7 +110,7 @@ body.rhythm-design #echoStages[hidden],.echo-count-overlay[hidden]{display:none!
 .echo-phase-label{font-weight:800;font-size:clamp(20px,3vw,26px);line-height:1.2}
 .echo-pulse-stage{position:relative;width:100%;height:clamp(94px,15vh,138px);display:flex;justify-content:center;align-items:center}
 .echo-pulse-stage svg{width:100%;height:100%;overflow:visible}
-.echo-count-overlay{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(64px,10vw,100px);font-weight:850;line-height:1;color:rgba(20,38,62,.70);text-shadow:0 0 5px #fff;pointer-events:none}
+.echo-count-overlay{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(64px,10vw,100px);font-weight:850;line-height:1;color:#fff;-webkit-text-stroke:2px #14263e;paint-order:stroke fill;text-shadow:0 2px 4px #14263e;pointer-events:none}
 .echo-count-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(100%,350px)}
 body.rhythm-design .echo-count-row .stage-beat{display:grid;place-items:center;min-height:44px;border-radius:10px;background:#ffffffb8;border:2px solid #c4d6e8;color:#415c78;font-size:25px;font-weight:800}
 body.rhythm-design .echo-count-row .stage-beat.on{background:#2469ad;border-color:#2469ad;color:#fff}
