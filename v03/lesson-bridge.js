@@ -3,7 +3,11 @@
 // Keep context, teacher directions and navigation in a compact two-line lesson strip.
 function compactLesson(box,heading,task,progress,actions,back,message){
  document.body.classList.add('ub-lesson-activity');
- if(document.querySelector('.ub-nav a[href^="student.html"]'))document.body.classList.add('ub-lesson-sidebar');
+ if(document.querySelector('.ub-nav a[href^="student.html"]')){
+ document.body.classList.add('ub-lesson-sidebar');
+ const links=document.querySelectorAll('.ub-nav > a');for(const link of links)link.removeAttribute('aria-current');
+ if(links[1]){links[1].setAttribute('aria-current','page');if(new URLSearchParams(location.hash.slice(1)).has('ubAssignment'))links[1].href='student.html?classroom=1#assignments';}
+ }
  box.classList.add('ub-lesson-strip');
  const context=document.createElement('div'),line=document.createElement('div');context.className='ub-lesson-context';line.className='ub-lesson-context-line';
  heading.className='ub-lesson-heading';progress.classList.add('ub-lesson-count');task.className='ub-lesson-task';
