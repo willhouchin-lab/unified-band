@@ -45,3 +45,6 @@ Scored activities use first-attempt correctness with a 70% threshold. Below thre
 
 ## Assigned lesson continuation
 Retry screens use a yellow palette. Continue lesson launches the next unfinished activity in lesson order, wrapping to an earlier incomplete activity if needed. Continue anyway saves completion and advances directly; the last completion returns to the overview. No migration required.
+
+## Melody Challenge
+Former Music Generator retains its existing activity ID and assignment links. Listen is unscored; Play Along captures keypress onsets against the scheduled audio clock. One-to-one ordered timing matches award separate melody (pitch within 0.45 beats) and rhythm (onset within 0.20 beats) credit. Missed and extra notes reduce accuracy; each score must reach 70%. Assigned melodies use deterministic seeds so retries repeat the same melody. Note duration and real instrument microphone input are not assessed. Scores are client-side instructional feedback, not persisted; existing completion and override behavior retained. No migration needed.
