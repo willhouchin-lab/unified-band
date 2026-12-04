@@ -10,10 +10,10 @@ async function refresh(){let d;try{d=await api();}catch(e){login();if(e.status!=
  $('instruments').replaceChildren();for(const [name,emoji] of Object.entries(instruments)){const b=el('button',emoji+' '+name);b.type='button';b.setAttribute('aria-pressed',String(name===d.student.instrument));b.onclick=()=>act(async()=>{await api({action:'instrument',instrument:name});await refresh();});$('instruments').append(b);}
  $('assignments').replaceChildren();if(!d.assignments.length)$('assignments').append(el('p','No assignments yet. Check with your teacher.'));
  for(const a of d.assignments){const row=el('div');row.className='assignment';const copy=el('div');copy.append(el('strong',a.title),el('small',a.mask===3?'Complete':a.mask?'In progress':'Not started'));row.append(copy);
- if(d.student.instrument){const link=el('a','Open lesson →');link.className='lesson';link.href='lesson-runner-r6.html?lesson='+encodeURIComponent(a.lessonId)+'&instrument='+encodeURIComponent(d.student.instrument);row.append(link);}else row.append(el('small','Choose your instrument first.'));$('assignments').append(row);}
+ if(d.student.instrument){const link=el('a',a.mask===3?'Practice again →':a.mask?'Continue lesson →':'Start lesson →');link.className='lesson';link.href='lesson-runner-r6.html?lesson='+encodeURIComponent(a.lessonId)+'&instrument='+encodeURIComponent(d.student.instrument)+'&assignment='+encodeURIComponent(a.id)+'&playerId='+encodeURIComponent(d.student.alias)+'&lms=1';row.append(link);}else row.append(el('small','Choose your instrument first.'));$('assignments').append(row);}
 }
 $('alias').oninput=()=>{$('alias').value=$('alias').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,2);};
 $('pin').oninput=()=>{$('pin').value=$('pin').value.replace(/[^0-9]/g,'').slice(0,4);};
 $('loginForm').onsubmit=e=>{e.preventDefault();const alias=$('alias').value,pin=$('pin').value;$('pin').value='';act(async()=>{await api({action:'login',alias,pin});await refresh();});};
-$('refresh').onclick=()=>act(refresh);$('logout').onclick=()=>act(async()=>{await api({action:'logout'});login();});act(refresh);
+window.addEventListener('pageshow',e=>{if(e.persisted)act(refresh);});$('refresh').onclick=()=>act(refresh);$('logout').onclick=()=>act(async()=>{await api({action:'logout'});login();});act(refresh);
 })();

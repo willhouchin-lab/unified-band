@@ -21,6 +21,7 @@ async function refresh(){let data;try{data=await api();}catch(e){signIn();if(e.s
  }}
  $('loginForm').onsubmit=e=>{e.preventDefault();const secret=$('secret').value;$('secret').value='';act(async()=>{await api({action:'login',secret});await refresh();});};
  $('classForm').onsubmit=e=>{e.preventDefault();act(async()=>{await api({action:'create-class',label:$('label').value});$('label').value='';await refresh();});};
+ $('refreshProgress').onclick=()=>act(refresh);
  $('logout').onclick=()=>act(async()=>{await api({action:'logout'});$('classes').replaceChildren();signIn();});
  $('closeCode').onclick=()=>$('codeDialog').close();$('codeDialog').addEventListener('close',()=>{$('studentCode').textContent='';$('codeAlias').textContent='';$('copyStatus').textContent='';});
  $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText($('codeAlias').textContent+'\n'+$('studentCode').textContent);$('copyStatus').textContent='Copied.';}catch{$('copyStatus').textContent='Select and copy the ID and PIN manually.';}};

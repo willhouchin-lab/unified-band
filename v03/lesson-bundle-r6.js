@@ -58,12 +58,43 @@ return {get:(id,instrument)=>id==='make-a-sound'?firstSounds(instrument):id==='s
 })();
 
 'use strict';
-function startStructuredLesson(){
-const $=id=>document.getElementById(id),S=UBStudent,L=UBLessons,sp=S.read(S.storage(),location.search),params=new URLSearchParams(location.search),id=params.get('lesson')||'make-a-sound',lesson=L.templateLesson(id),data=UBStructuredContent.get(id,sp.instrument);
+async function startStructuredLesson(){
+const $=id=>document.getElementById(id),S=UBStudent,L=UBLessons,params=new URLSearchParams(location.search),id=params.get('lesson')||'make-a-sound',lesson=L.templateLesson(id);
+const assignment=params.get('assignment'),playerId=params.get('playerId'),assigned=params.has('assignment')||params.has('lms')||params.has('playerId');
+let sp=S.read(S.storage(),location.search),remoteMask=0,saving=false;
+async function remote(body){
+ const options=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{};
+ const response=await fetch('/api/lms/student',{...options,credentials:'same-origin',cache:'no-store'});
+ const d=await response.json();if(!response.ok)throw Error(d.error||'Could not connect to your classroom.');return d;
+}
+if(assigned){
+ const d=await remote();
+ const a=d.assignments.find(x=>x.id===assignment&&x.lessonId===id);
+ if(!a||d.student.alias!==playerId||!d.student.instrument)throw Error('Open this lesson from your own My Assignments page.');
+ sp=S.normalize({...sp,instrument:d.student.instrument});remoteMask=a.mask;
+}
+const data=UBStructuredContent.get(id,sp.instrument);
+async function saveStep(step){
+ if(!assigned)return !!L.finishStep(lesson,step);
+ const result=await remote({action:'progress',alias:playerId,assignmentId:assignment,lessonId:id,step});
+ remoteMask=result.mask;return (remoteMask & (1<<step))!==0;
+}
+async function commitStep(step,button,status,success){
+ if(saving)return;saving=true;button.disabled=true;status.textContent='Saving your progress…';
+ try{if(!await saveStep(step))throw Error('Could not save your progress. Try again.');status.textContent='';success();}
+ catch(e){status.textContent=assigned?'Could not save to your classroom. '+(e.message||'Try again.'):'Progress could not be saved in this browser tab. Try again.';}
+ finally{saving=false;button.disabled=false;}
+}
 if(!lesson||!data){throw Error('Lesson definition not found: '+id);}else{
 S.attach(sp,data.title);$('studentContext').textContent=sp.instrument+' · Rhythm practice';document.querySelector('header .brand').textContent=data.title;$('soundTitle').textContent=data.title;$('soundSubtitle').textContent=data.subtitle;$('lessonLabel').textContent='Lesson '+data.number+' · '+data.title;$('equipment').textContent=data.equipment;$('credit').textContent=data.credit;$('credit').hidden=!data.credit;$('practiceTitle').textContent=data.practiceTitle;$('practiceText').textContent=data.practiceText;$('wrapText').textContent=data.wrap;$('completionSubtitle').textContent='You finished '+data.title+'!';$('lessonCompleteDescription').textContent=data.complete;
 const audio=new UBAudioLab(),viewed=new Set(),done=new Set(),guide=data.guide,dialog=$('lessonCompleteDialog'),n=data.stages.length;
-const initialMask=L.loadProgress(lesson);
+const initialMask=assigned?remoteMask:L.loadProgress(lesson);
+if(assigned){
+ const back=document.querySelector('.preview-back');if(back){back.href='student-classroom.html';back.textContent='← My Assignments';}
+ const footer=document.querySelector('.student-footer');if(footer)footer.textContent='Your teacher can see your lesson completion. No microphone or automatic assessment.';
+ $('backToLessons').textContent='Back to My Assignments →';
+ for(const a of document.querySelectorAll('.ub-nav a, #studentHome')){a.href='student-classroom.html';}
+}
 let stage=0,index=0,patternIndex=0,bpm=+lesson.steps[1].p.tempo,run=0,frame=0,playing=false;
 const events=p=>p.flatMap((t,i)=>t==='tadi'?[{beat:i,duration:.5,degree:0,type:'pair'},{beat:i+.5,duration:.5,degree:0,type:'pair'}]:[{beat:i,duration:1,degree:t==='rest'?null:0,type:t==='rest'?'rest':'quarter'}]);
 const rhythmName=t=>t==='rest'?'Quarter rest':t==='tadi'?'Ta-di':'Ta';
@@ -89,7 +120,7 @@ function mark(i){done.add(i);drawMap();}
 function finishGuide(){const missing=guide.findIndex((_,i)=>!viewed.has(i));if(missing>=0){index=missing;showStep();$('guideStatus').textContent='Review this step before continuing.';return;}mark(0);setStage(1);}
 function setStage(i){if(!unlocked(i))return;if(playing&&i!==2)stop();stage=i;$('guide').hidden=i>=2;$('taPractice').hidden=i!==2;$('wrapUp').hidden=i!==3;$('taPractice').classList.toggle('preview-active',i===2);
  if(i===0){$('soundNav').hidden=false;$('soundDots').hidden=false;showStep();$('previous').onclick=()=>{index=Math.max(0,index-1);showStep();};$('nextGuide').onclick=()=>{if(index===guide.length-1)finishGuide();else{index++;showStep();}};}
- if(i===1){$('soundNav').hidden=false;$('soundDots').hidden=true;$('stepNumber').textContent=data.stages[1];$('stepTitle').textContent=data.retry.title;$('stepText').textContent=data.retry.text;showIllustration(data.retry);$('guideStatus').textContent='';$('previous').disabled=false;$('previous').onclick=()=>setStage(0);$('nextGuide').textContent='Ready to '+data.practiceTitle.toLowerCase()+' →';$('nextGuide').onclick=()=>{if(!L.finishStep(lesson,0)){$('guideStatus').textContent='Progress could not be saved in this browser tab. Try again.';return;}mark(1);setStage(2);};}
+ if(i===1){$('soundNav').hidden=false;$('soundDots').hidden=true;$('stepNumber').textContent=data.stages[1];$('stepTitle').textContent=data.retry.title;$('stepText').textContent=data.retry.text;showIllustration(data.retry);$('guideStatus').textContent='';$('previous').disabled=false;$('previous').onclick=()=>setStage(0);$('nextGuide').textContent='Ready to '+data.practiceTitle.toLowerCase()+' →';$('nextGuide').onclick=()=>{if(stage!==1||!unlocked(1))return;if(!assigned){if(!L.finishStep(lesson,0)){$('guideStatus').textContent='Progress could not be saved in this browser tab. Try again.';return;}mark(1);setStage(2);return;}return commitStep(0,$('nextGuide'),$('guideStatus'),()=>{mark(1);setStage(2);});};}
  if(i===2){renderPattern();$('taPractice').scrollIntoView({block:'nearest'});}if(i===3)$('wrapUp').scrollIntoView({block:'nearest'});drawMap();}
 function renderPattern(){const p=data.patterns[patternIndex];$('soundScore').innerHTML=score(p,true);$('soundScore').setAttribute('aria-label',rhythmLabel(p));$('patternCount').hidden=data.patterns.length===1;$('patternCount').textContent='Pattern '+(patternIndex+1)+' of '+data.patterns.length;$('taDone').textContent=patternIndex<data.patterns.length-1?'Next pattern →':'I practiced '+(data.doneLabel?data.doneLabel.replace(/^I practiced /,''):id==='make-a-sound'?'Ta':'sound and silence')+' →';highlight(-1);}
 $('hearRhythm').hidden=!data.model;
@@ -99,9 +130,9 @@ function stop(message='Ready.'){run++;playing=false;cancelAnimationFrame(frame);
 async function play(model=false){if(playing||stage!==2||!unlocked(2))return;const token=++run,p=data.patterns[patternIndex],ev=events(p);playing=true;controls();$('audioStatus').textContent='Preparing audio…';try{await audio.unlock();if(token!==run)return;const sec=60/bpm,origin=audio.context.currentTime+.2+4*sec;for(let i=-4;i<p.length;i++){if(i<0||sp.metro)audio.synth(0,origin+i*sec,.065,'','neutral',true,i%4===0);}if(model){for(const e of ev){if(e.degree!==null)audio.synth(60,origin+e.beat*sec,Math.min(.12,e.duration*sec*.65),'','neutral',false,false);}}let last='';const tick=()=>{if(token!==run)return;const position=(audio.context.currentTime-origin)/sec,i=Math.floor(position);if(i>=p.length){stop('Great practice! Play again when you are ready.');return;}const k=position<0?-1:ev.findIndex(e=>position>=e.beat&&position<e.beat+e.duration),key=i+':'+k;if(key!==last){last=key;highlight(k,i<0?i+4:i);$('audioStatus').textContent=i< -4?'Get ready…':i<0?'Count-in: '+(i+5):(p[i]==='rest'?'Rest':p[i]==='tadi'?(position-i<.5?'Ta':'di'):'Play Ta')+' · Beat '+(i+1);}frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);}catch(e){if(token===run)stop('Audio could not start: '+e.message);}}
 $('play').onclick=()=>play(false);$('hearRhythm').onclick=()=>play(true);$('stop').onclick=()=>stop();$('slower').onclick=()=>{if(!playing){bpm=Math.max(50,bpm-5);controls();}};$('faster').onclick=()=>{if(!playing){bpm=Math.min(120,bpm+5);controls();}};
 $('taDone').onclick=()=>{if(stage!==2||!unlocked(2))return;stop();if(patternIndex<data.patterns.length-1){patternIndex++;renderPattern();return;}mark(2);setStage(3);};
-function returnToLessons(){location.assign('lessons.html');}
+function returnToLessons(){location.assign(assigned?'student-classroom.html':'lessons.html');}
 $('backToLessons').onclick=returnToLessons;dialog.addEventListener('cancel',e=>{e.preventDefault();returnToLessons();});
-$('finishPreview').onclick=()=>{if(stage!==3||!unlocked(3))return;if(!L.finishStep(lesson,1)){$('finishMessage').textContent='Progress could not be saved in this browser tab. Try again.';return;}mark(3);$('finishMessage').textContent='Lesson complete! Great practice.';if(!dialog.open)dialog.showModal();$('backToLessons').focus();};
+$('finishPreview').onclick=()=>{if(stage!==3||!unlocked(3))return;const success=()=>{mark(3);$('finishMessage').textContent='Lesson complete! Great practice.';if(!dialog.open)dialog.showModal();$('backToLessons').focus();};if(!assigned){if(!L.finishStep(lesson,1)){$('finishMessage').textContent='Progress could not be saved in this browser tab. Try again.';return;}success();return;}return commitStep(1,$('finishPreview'),$('finishMessage'),success);};
 controls();window.addEventListener('pagehide',()=>stop());document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 if(L.completed(lesson,initialMask,0)&&!L.completed(lesson,initialMask,1)){done.add(0);done.add(1);guide.forEach((_,i)=>viewed.add(i));setStage(2);}else setStage(0);
 $('lessonLoadStatus').hidden=true;$('lessonWorkspace').hidden=false;
@@ -109,4 +140,4 @@ $('lessonLoadStatus').hidden=true;$('lessonWorkspace').hidden=false;
 }
 
 
-try{startStructuredLesson();}catch(error){const status=document.getElementById('lessonLoadStatus'),workspace=document.getElementById('lessonWorkspace');if(workspace)workspace.hidden=true;if(status){status.hidden=false;status.querySelector('strong').textContent='This lesson could not load.';status.querySelector('p').textContent='Reload the page or return to Lessons. '+(error?.message||'Unknown startup error');}console.error('Unified Band lesson initialization failed:',error);}
+startStructuredLesson().catch(error=>{const status=document.getElementById('lessonLoadStatus'),workspace=document.getElementById('lessonWorkspace');if(workspace)workspace.hidden=true;if(status){status.hidden=false;status.querySelector('strong').textContent='This lesson could not load.';status.querySelector('p').textContent='Reload the page or return to Lessons. '+(error?.message||'Unknown startup error');}if(new URLSearchParams(location.search).has('assignment')){const a=status?.querySelector('a');if(a){a.href='student-classroom.html';a.textContent='← My Assignments';}}console.error('Unified Band lesson initialization failed:',error);});

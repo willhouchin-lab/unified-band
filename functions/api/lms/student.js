@@ -68,6 +68,20 @@ export async function onRequest({request,env}){
    const result=await db.prepare('UPDATE ub_students SET instrument=? WHERE id=? AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM ub_sessions WHERE token_hash=? AND student_id=? AND expires_at>?)').bind(b.instrument,s.id,await hash(token(request)),s.id,now()).run();
    return result.meta.changes===1?reply(200,{ok:true}):reply(401,{error:'Student sign-in required.'},cookie('',0));
   }
+  if(b.action==='progress'){
+   if(b.alias!==s.alias||typeof b.assignmentId!=='string'||b.assignmentId.length>80||!Object.hasOwn(lessons,b.lessonId)||![0,1].includes(b.step))return reply(400,{error:'Invalid lesson progress request. Reopen your assignment.'});
+   const bit=1<<b.step,t=await hash(token(request)),stamp=now();
+   // One atomic, membership-checked write. Step 2 requires previously saved step 1.
+   const result=await db.prepare(`INSERT INTO ub_progress(class_id,student_id,assignment_id,step_mask)
+     SELECT a.class_id,s.id,a.id,? FROM ub_assignments a JOIN ub_students s ON s.class_id=a.class_id
+     JOIN ub_sessions x ON x.student_id=s.id
+     WHERE a.id=? AND a.lesson_id=? AND s.id=? AND s.alias=? AND s.revoked_at IS NULL
+       AND x.token_hash=? AND x.expires_at>?
+       AND (?=1 OR EXISTS(SELECT 1 FROM ub_progress p WHERE p.student_id=s.id AND p.assignment_id=a.id AND (p.step_mask & 1)=1))
+     ON CONFLICT(student_id,assignment_id) DO UPDATE SET step_mask=ub_progress.step_mask | excluded.step_mask,updated_at=CURRENT_TIMESTAMP
+     RETURNING step_mask`).bind(bit,b.assignmentId,b.lessonId,s.id,s.alias,t,stamp,bit).first();
+   return result?reply(200,{ok:true,mask:result.step_mask}):reply(409,{error:'Progress could not be saved. Reopen your assignment and try again.'});
+  }
   return reply(400,{error:'Unknown action.'});
  }catch{return reply(503,{error:'Student service is not ready. Ask your teacher.'});}
 }
