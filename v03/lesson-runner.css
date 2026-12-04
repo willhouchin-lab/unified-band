@@ -1,0 +1,90 @@
+
+.ub-first-sound-page .sound-card{padding:clamp(14px,2.5vw,26px);margin:0 0 12px;min-width:0}
+.ub-first-sound-page .sound-kicker{font-size:14px;color:#53647a;font-weight:750;margin:0}
+.ub-first-sound-page .sound-step{display:grid;gap:8px;background:#edf5fe;border:1px solid #bfd4ed;border-radius:18px;padding:clamp(18px,3vw,30px);margin:12px 0;min-height:200px}
+.ub-first-sound-page .sound-step h2{font-size:clamp(24px,3.5vw,38px);margin:0;line-height:1.15}
+.ub-first-sound-page .sound-step p{font-size:clamp(18px,2.2vw,26px);line-height:1.45;margin:0;max-width:38em}
+.ub-first-sound-page .sound-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ub-first-sound-page .sound-nav button{min-height:44px;font-size:15px}
+.ub-first-sound-page .sound-dots{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ub-first-sound-page .sound-dots button{width:32px;min-height:32px;padding:0;border:1px solid #b6cce3;background:#f5f8fc;border-radius:8px;font-size:13px}
+.ub-first-sound-page .sound-dots button[aria-current=step]{background:#1554a5;color:white;border-color:#1554a5}
+.ub-first-sound-page #soundScore{background:white;border:1px solid #dce3ec;border-radius:14px;overflow:hidden;margin:10px 0}
+.ub-first-sound-page #soundScore svg{width:100%;height:auto;max-height:230px;display:block}
+.ub-first-sound-page .sound-beat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:5px 0}
+.ub-first-sound-page .sound-beat span{padding:8px;text-align:center;border-radius:9px;background:#edf3f9;font-weight:750}
+.ub-first-sound-page .sound-beat span.active{background:#1554a5;color:#fff}
+.ub-first-sound-page #soundScore [data-event]{transition:opacity .08s}
+.ub-first-sound-page #soundInstruction{font-size:clamp(18px,2.3vw,24px);font-weight:700;margin:0 0 12px}
+.ub-first-sound-page .source-credit{font-size:13px;color:#53647a;line-height:1.4;margin:12px 0 0}
+.ub-first-sound-page .lesson-return{margin-top:12px}
+@media(max-width:760px){.ub-first-sound-page .sound-step{min-height:220px}.ub-first-sound-page .sound-dots{order:3;width:100%;justify-content:center}}
+.ub-first-sound-page .sound-step:has(.sound-illustration:not([hidden])){align-content:start;gap:8px;background:#edf5fe;padding:clamp(14px,2vw,22px)}
+.ub-first-sound-page .sound-illustration{min-width:0;display:flex;justify-content:center;align-items:center;background:#e2f1fc;border-radius:12px;overflow:hidden}
+.ub-first-sound-page .sound-illustration img{display:block;width:auto;height:auto;max-width:100%;max-height:clamp(160px,33dvh,310px);object-fit:contain}
+@media(max-width:760px){.ub-first-sound-page .sound-illustration img{width:100%;max-height:none}}
+
+.ub-lesson-preview main{padding-top:4px;max-width:1450px}
+.ub-lesson-preview .preview-back{display:inline-block;font-size:14px;font-weight:750;color:#315478;text-decoration:none;margin-bottom:5px}
+.ub-lesson-preview .ub-read-title{margin:3px 0 12px;gap:12px}
+.ub-lesson-preview .ub-read-title h1{font-size:clamp(30px,3vw,44px)}
+.ub-lesson-preview .ub-read-title p{font-size:clamp(15px,1.6vw,19px)}
+.ub-lesson-preview .preview-mark{display:grid;place-items:center;background:#e6dffc;color:#18264b;border-radius:15px;min-width:66px;height:66px;font-size:34px;font-weight:bold}
+.ub-lesson-preview .preview-progress{display:flex;align-items:center;gap:12px;background:white;border:1px solid #d6dce4;border-radius:13px;padding:9px 13px;margin-bottom:12px;font-size:14px}
+.ub-lesson-preview .preview-progress progress{flex:1;min-width:40px;height:13px;accent-color:#e4a02a}
+.ub-lesson-preview .preview-progress span{font-size:13px;white-space:nowrap;color:#53647a}
+.ub-lesson-preview .preview-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,25%);gap:14px;align-items:start}
+.ub-lesson-preview .preview-content{min-width:0}
+.ub-lesson-preview .sound-card,.ub-lesson-preview .preview-map{background:#fff;border:1px solid #d6dce4;border-radius:16px;padding:12px;box-shadow:none}
+.ub-lesson-preview .sound-step,.ub-lesson-preview .sound-step:has(.sound-illustration:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:15px;background:transparent;border:0;padding:0;margin:9px 0 0;min-height:0}
+.ub-lesson-preview .sound-step:has(.sound-illustration[hidden]){grid-template-columns:1fr}
+.ub-lesson-preview .sound-illustration{align-self:stretch;background:#e2f1fc;border-radius:13px;min-height:155px}
+.ub-lesson-preview .sound-illustration[hidden],.ub-lesson-preview [hidden]{display:none!important}
+.ub-lesson-preview .sound-illustration img{width:100%;height:100%;max-height:230px;object-fit:contain}
+.ub-lesson-preview .preview-copy{min-width:0;display:grid;gap:7px}
+.ub-lesson-preview #stepNumber{display:inline-block;justify-self:start;background:#d7e8ff;border-radius:20px;padding:4px 10px;font-size:13px}
+.ub-lesson-preview #stepTitle{font-size:clamp(21px,2.4vw,32px);letter-spacing:-.6px}
+.ub-lesson-preview #stepText{font-size:clamp(16px,1.65vw,21px);line-height:1.4}
+.ub-lesson-preview .sound-nav{margin:7px 0 0;gap:6px}
+.ub-lesson-preview .sound-nav button{min-height:39px;padding:6px 12px;border-radius:22px}
+.ub-lesson-preview .sound-dots{order:3;width:100%;justify-content:center}
+.ub-lesson-preview .sound-dots button{width:24px;min-height:24px;font-size:12px;padding:0;border-radius:50%}
+.ub-lesson-preview #guideStatus{margin:6px 0 0;font-size:13px}
+.ub-lesson-preview #guideStatus:empty{display:none}
+.ub-lesson-preview .source-credit{font-size:11px;margin:8px 0 0}
+.ub-lesson-preview .preview-map{padding:0;overflow:hidden}
+.ub-lesson-preview .preview-map-heading{background:#e1eefb;padding:14px}
+.ub-lesson-preview .preview-map h2,.ub-lesson-preview .preview-rhythm-heading h2{margin:0;font-size:22px;letter-spacing:-.4px}
+.ub-lesson-preview .preview-map-heading p,.ub-lesson-preview .preview-rhythm-heading p{margin:4px 0 0;font-size:14px;line-height:1.3}
+.ub-lesson-preview #previewMap{display:grid;gap:7px;padding:10px}
+.ub-lesson-preview .preview-map-item{display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-height:48px;background:white;border:1px solid #c9d4e0;border-radius:12px;padding:8px;font-size:15px;font-weight:750;color:#14263e}
+.ub-lesson-preview .preview-map-item span:nth-child(2){flex:1}
+.ub-lesson-preview .preview-map-item:disabled{background:#f3f5f8;color:#677487;border-color:#d6dce4;opacity:1;cursor:not-allowed}.ub-lesson-preview .preview-map-item.current{background:#ffe9ad;border-color:#e7b94a}
+.ub-lesson-preview .preview-dot{display:grid;place-items:center;border:2px solid #aab7c8;border-radius:50%;width:27px;height:27px;flex:none;font-size:13px}
+.ub-lesson-preview .preview-map-item.current .preview-dot{border-color:#bd6500;color:#9e5100}
+.ub-lesson-preview .preview-map-item.complete .preview-dot{background:#278548;border-color:#278548;color:#fff}
+.ub-lesson-preview .preview-map-note{margin:0 12px 12px;font-size:12px}
+.ub-lesson-preview .preview-rhythm-heading{background:#dfedff;padding:9px 13px;border-radius:11px;margin:0 0 8px}
+.ub-lesson-preview #taPractice.preview-active{outline:2px solid #e8ae39}
+.ub-lesson-preview #taPractice #soundScore{margin:6px 0;padding:0 10px;border:0}
+.ub-lesson-preview #soundScore svg{max-height:145px;width:100%;display:block}
+.ub-lesson-preview .sound-beat{margin:0}
+.ub-lesson-preview .sound-beat span{padding:3px;font-size:13px}
+.ub-lesson-preview .preview-rhythm-actions{display:flex;justify-content:center;margin-top:6px}
+.ub-lesson-preview .preview-rhythm-actions button{min-height:40px;border-radius:24px;padding:5px 22px}
+.ub-lesson-preview #taPractice>.caption{margin:5px 0;text-align:center;font-size:12px}
+@media(min-width:761px) and (max-height:850px){.ub-lesson-preview header.student-nav{min-height:50px;padding-top:5px;padding-bottom:0}.ub-lesson-preview main{padding:0 14px 12px}.ub-lesson-preview .ub-read-title{margin:0 0 8px}.ub-lesson-preview .preview-mark{min-width:52px;height:52px;font-size:27px}.ub-lesson-preview .preview-progress{padding:6px 10px;margin-bottom:8px}.ub-lesson-preview .preview-layout{gap:8px}.ub-lesson-preview .sound-card{padding:9px;margin-bottom:8px}.ub-lesson-preview .sound-illustration img{max-height:170px}.ub-lesson-preview .sound-step{gap:10px}.ub-lesson-preview #soundScore svg{max-height:120px}.ub-lesson-preview .preview-rhythm-heading{padding:6px 10px}.ub-lesson-preview .preview-rhythm-heading h2{font-size:19px}.ub-lesson-preview .sound-nav button{min-height:35px}.ub-lesson-preview .sound-dots button{min-height:22px}.ub-lesson-preview .preview-map-item{font-size:14px;min-height:42px}.ub-lesson-preview .preview-map-heading{padding:10px}}
+@media(max-width:1000px){.ub-lesson-preview .preview-layout{grid-template-columns:minmax(0,1fr)}.ub-lesson-preview .preview-map{grid-row:1}.ub-lesson-preview .preview-map-heading{display:none}.ub-lesson-preview #previewMap{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px}.ub-lesson-preview .preview-map-item{font-size:12px;gap:4px;min-height:42px}.ub-lesson-preview .preview-map-item span:last-child{display:none}.ub-lesson-preview .preview-map-note{display:none}}
+@media(max-width:600px){.ub-lesson-preview .sound-step,.ub-lesson-preview .sound-step:has(.sound-illustration:not([hidden])){grid-template-columns:1fr}.ub-lesson-preview .preview-progress{flex-wrap:wrap}.ub-lesson-preview .preview-progress strong{width:100%}.ub-lesson-preview #previewMap{grid-template-columns:repeat(2,minmax(0,1fr))}.ub-lesson-preview .sound-illustration img{height:auto;max-height:280px}}
+
+.ub-lesson-preview .lesson-complete-dialog{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid #cbd5e1;border-radius:24px;background:#fff;color:#14263e;padding:28px;text-align:center;box-shadow:0 18px 60px #10243e40;margin:auto}
+.ub-lesson-preview .lesson-complete-dialog::backdrop{background:#10243e99}
+.ub-lesson-preview .lesson-complete-star{margin:0 auto 8px;display:grid;place-items:center;width:132px;height:112px;background:#fff4d5;border-radius:28px}
+.ub-lesson-preview .lesson-complete-dialog h2{font-size:clamp(29px,5vw,38px);line-height:1.1;margin:12px 0 8px;letter-spacing:-.8px}
+.ub-lesson-preview .lesson-complete-subtitle{font-size:20px;font-weight:750;margin:0 0 10px}
+.ub-lesson-preview #lessonCompleteDescription{font-size:16px;line-height:1.5;color:#53647a;margin:0 0 18px}
+.ub-lesson-preview .lesson-complete-progress{display:flex;align-items:center;justify-content:center;gap:9px;background:#e4f4e9;color:#17623c;border-radius:12px;padding:10px;font-weight:750;margin-bottom:18px}
+.ub-lesson-preview .lesson-complete-progress span{display:grid;place-items:center;width:23px;height:23px;background:#218348;color:white;border-radius:50%}
+.ub-lesson-preview #backToLessons{width:100%;min-height:48px;border-radius:24px;font-size:17px}
+
+.ub-lesson-preview #guideNotation{width:100%;max-width:480px;padding:10px}.ub-lesson-preview #guideNotation svg{width:100%;height:auto;display:block;max-height:230px}.ub-lesson-preview #patternCount{font-weight:700;color:#53647a;margin:3px 0 0}.ub-lesson-preview .sound-illustration img[hidden]{display:none!important}
