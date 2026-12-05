@@ -39,9 +39,19 @@ if(lmsParams.has('ubAssignment')||lmsParams.has('ubPlayer')){
  const box=document.createElement('section');box.className='lesson-return';box.setAttribute('aria-label','Assigned activity');const heading=document.createElement('strong'),progress=document.createElement('p'),task=document.createElement('p'),actions=document.createElement('div'),back=document.createElement('a'),finish=document.createElement('button'),message=document.createElement('p');
  const returnURL='assigned-activity.html?id='+encodeURIComponent(assignment||'')+'&playerId='+encodeURIComponent(alias||'');
  heading.textContent='Loading assigned activity…';progress.className='caption';actions.className='lesson-completion-actions';back.href=returnURL;back.textContent='← Return to lesson';finish.type='button';finish.className='primary lesson-complete-button';finish.textContent='Finish activity ✓';finish.disabled=true;message.setAttribute('role','status');actions.append(back,finish);box.append(heading,task,progress,actions,message);const updateRibbon=compactLesson(box,heading,task,progress,actions,back,message);
- const ctx=UBLessons.read(location.hash),L=UBLessons;let valid=false,saving=false,saved=false,mask=0,observer,completion=null,score=null;const settings=ctx?.lesson.steps[ctx.index]?.practice||{questions:10,goal:70,retry:true},threshold=settings.goal;
+ const ctx=UBLessons.read(location.hash),L=UBLessons;let valid=false,saving=false,saved=false,mask=0,observer,completion=null,score=null,resultsEnabled=false,resultId=null,resultSaved=false,resultWarning='',reporting=false;const settings=ctx?.lesson.steps[ctx.index]?.practice||{questions:10,goal:70,retry:true},threshold=settings.goal;
  async function api(body){const r=await fetch('/api/lms/student',body?{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not save progress.');return d;}
  const result=document.getElementById('result');
+ async function reportResult(){
+  if(!resultsEnabled||!score||resultSaved)return;
+  resultId=resultId||crypto.randomUUID();
+  try{await api({action:'activity-result',alias,assignmentId:assignment,step:ctx.index,attemptId:resultId,score:score.performance?{pitch:score.pitch,rhythm:score.rhythm}:{correct:score.correct,total:score.total}});resultSaved=true;resultWarning='';}
+  catch{resultWarning='Your activity result could not be saved. Lesson completion can still be saved.';}
+ }
+ async function finishScored(retry){
+  if(reporting||completion)return;reporting=true;showCompletion('saving');
+  try{await reportResult();if(retry)showCompletion('retry',resultWarning);else await complete();}finally{reporting=false;}
+ }
  function nextActivity(){const l=ctx.lesson,i=L.nextIncomplete(l,mask,ctx.index);if(i<0)return returnURL;const s=l.steps[i],S=UBStudent,p=S.normalize({...s.p,instrument:ctx.instrument}),a=L.activity(s.a),build=s.a==='rhythm'&&s.mode==='build',path=build?'melody-maker.html':a[2],mode=build?'rhythm':s.mode;return S.link(path,p)+(mode?'&mode='+encodeURIComponent(mode):'')+(s.song?'&song='+encodeURIComponent(s.song)+'&part='+encodeURIComponent(s.part):'')+('&ubStep='+i)+L.hash(l,i,ctx.instrument)+'&ubAssignment='+encodeURIComponent(assignment)+'&ubPlayer='+encodeURIComponent(alias);}
  function continueLesson(){location.assign(nextActivity());}
  function showCompletion(state,error=''){
@@ -65,17 +75,17 @@ if(lmsParams.has('ubAssignment')||lmsParams.has('ubPlayer')){
  }
  async function complete(advance=false){
   if(!valid||saving||saved)return;saving=true;finish.disabled=true;showCompletion('saving');
-  try{const d=await api({action:'activity-step',alias,assignmentId:assignment,step:ctx.index});mask=d.completedMask;updateRibbon(ctx.lesson,ctx.index,mask);saved=true;observer?.disconnect();if(advance){continueLesson();return;}showCompletion('saved');}
+  try{await reportResult();const d=await api({action:'activity-step',alias,assignmentId:assignment,step:ctx.index});mask=d.completedMask;updateRibbon(ctx.lesson,ctx.index,mask);saved=true;observer?.disconnect();if(advance){continueLesson();return;}showCompletion('saved',resultWarning);}
   catch(e){showCompletion('error',e.message||'Could not save progress.');}
   finally{saving=false;finish.disabled=false;}
  }
  finish.onclick=()=>saved?continueLesson():complete();
  async function init(){try{if(!ctx||!assignment||!alias)throw Error('Reopen this activity from your lesson.');const d=await api(),a=d.assignments.find(x=>x.id===assignment&&x.kind==='activity'),l=a&&L.unpack(a.config),s=ctx.lesson.steps[ctx.index],route=location.pathname.split('/').filter(Boolean).pop().replace(/(?:\.html)?$/,'.html'),expected=s.a==='rhythm'&&s.mode==='build'?'melody-maker.html':L.activity(s.a)[2],nested=route==='space-adventure.html'&&['song','compose'].includes(s.a);
  if(!d.activityStepTracking||!a||!l||d.student.alias!==alias||L.pack(l)!==L.pack(ctx.lesson)||(!nested&&route!==expected)||ctx.instrument!==d.student.instrument)throw Error('Reopen this activity from your own lesson.');
- valid=true;mask=a.completedMask||0;heading.textContent=l.title;task.textContent=s.task||'Practice this activity.';updateRibbon(l,ctx.index,mask);
+ valid=true;resultsEnabled=!!d.activityResults;mask=a.completedMask||0;heading.textContent=l.title;task.textContent=s.task||'Practice this activity.';updateRibbon(l,ctx.index,mask);
  if(!nested&&s.mode){if(s.a==='finger'||s.a==='rhythm'&&!window.UBRhythmStarted)document.querySelector('[data-activity="'+s.mode+'"]')?.click();else if(s.a==='listen'&&!window.UBListenStarted)document.querySelector('[data-mode="'+s.mode+'"]')?.click();else if(s.a==='space')document.getElementById(s.mode==='challenge'?'challengeMode':'practiceMode')?.click();}
  const quiz=!!result&&(['note','finger','listen','play'].includes(s.a)||s.a==='rhythm'&&s.mode!=='build');
- if(quiz&&!nested){finish.hidden=true;const check=()=>{if(!completion&&!result.hidden&&getComputedStyle(result).display!=='none'){if(s.a==='play'){const pitch=Number(result.dataset.pitch),rhythm=Number(result.dataset.rhythm);if(!Number.isInteger(pitch)||!Number.isInteger(rhythm)||pitch<0||pitch>100||rhythm<0||rhythm>100)return;score={performance:true,pitch,rhythm};if(settings.retry&&(pitch<threshold||rhythm<threshold)){showCompletion('retry');return;}complete();return;}const correct=Number(result.dataset.correct),total=Number(result.dataset.total);if(Number.isInteger(correct)&&Number.isInteger(total)&&total>0&&correct>=0&&correct<=total){score={correct,total};if(settings.retry&&correct*100<threshold*total){showCompletion('retry');return;}}complete();}};observer=new MutationObserver(check);observer.observe(result,{attributes:true,attributeFilter:['hidden','style','class']});check();}else finish.disabled=false;
+ if(quiz&&!nested){finish.hidden=true;const check=()=>{if(!reporting&&!completion&&!result.hidden&&getComputedStyle(result).display!=='none'){if(s.a==='play'){const pitch=Number(result.dataset.pitch),rhythm=Number(result.dataset.rhythm);if(!Number.isInteger(pitch)||!Number.isInteger(rhythm)||pitch<0||pitch>100||rhythm<0||rhythm>100)return;score={performance:true,pitch,rhythm};finishScored(settings.retry&&(pitch<threshold||rhythm<threshold));return;}const correct=Number(result.dataset.correct),total=Number(result.dataset.total);if(Number.isInteger(correct)&&Number.isInteger(total)&&total>0&&correct>=0&&correct<=total){score={correct,total};finishScored(settings.retry&&correct*100<threshold*total);return;}complete();}};observer=new MutationObserver(check);observer.observe(result,{attributes:true,attributeFilter:['hidden','style','class']});check();}else finish.disabled=false;
  const propagate=e=>{const a=e.target.closest?.('a[href]');if(!a||!['adventure','songBack'].includes(a.id))return;const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;u.hash=location.hash;a.href=u.href;};document.addEventListener('click',propagate,true);
  }catch(e){heading.textContent='Activity unavailable';message.textContent=e.message;}}
  init();return;

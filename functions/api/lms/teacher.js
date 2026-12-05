@@ -40,6 +40,7 @@ async function teacher(db,req){const t=token(req);if(!/^[a-f0-9]{48}$/.test(t))r
 async function owns(db,teacherId,classId){return typeof classId==='string'&&await db.prepare('SELECT id FROM ub_classes WHERE id=? AND teacher_id=?').bind(classId,teacherId).first();}
 const validLabel=s=>typeof s==='string'&&s.trim().length>0&&s.trim().length<=80;
 async function activitiesReady(db){const q=await db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('ub_activity_assignments','ub_activity_progress')").first();return q?.n===2;}
+async function resultsReady(db){const row=await db.prepare("SELECT 1 AS ready FROM sqlite_master WHERE type='table' AND name='ub_activity_results'").first();return !!row;}
 function activityConfig(raw){
  try{
   if(typeof raw!=='string'||raw.length>12000)return null;
@@ -101,6 +102,13 @@ export async function onRequest({request,env}){
    return reply(201,{ok:true,id});
   }
   if(!await owns(db,tid,b.classId))return reply(404,{error:'Classroom not found.'});
+  if(b.action==='student-profile'){
+   const s=await db.prepare('SELECT id,alias,instrument,avatar_id,revoked_at FROM ub_students WHERE id=? AND class_id=?').bind(String(b.studentId||''),b.classId).first();if(!s)return reply(404,{error:'Student not found.'});
+   const enabled=await resultsReady(db);
+   let results=[],count=0;
+   if(enabled){const [rows,n]=await db.batch([db.prepare('SELECT r.assignment_id,a.title,r.step,r.activity,r.mode,r.correct,r.total,r.pitch,r.rhythm,r.goal,r.instrument,r.created_at FROM ub_activity_results r JOIN ub_activity_assignments a ON a.id=r.assignment_id AND a.class_id=r.class_id WHERE r.class_id=? AND r.student_id=? ORDER BY r.created_at DESC,r.rowid DESC LIMIT 100').bind(b.classId,s.id),db.prepare('SELECT COUNT(*) AS n FROM ub_activity_results WHERE class_id=? AND student_id=?').bind(b.classId,s.id)]);results=rows.results;count=n.results[0]?.n||0;}
+   return reply(200,{student:s,resultsEnabled:enabled,results,count});
+  }
   if(b.action==='show-pin'){
    if(!await pinVaultReady(db))return reply(409,{error:'Apply the PIN storage migration first.'});
    const s=await db.prepare('SELECT id,alias,code_hash,pin_ciphertext,revoked_at FROM ub_students WHERE id=? AND class_id=?').bind(String(b.studentId||''),b.classId).first();

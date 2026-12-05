@@ -30,6 +30,16 @@ async function allowAttempt(db,req,secret,alias){
 async function activitiesReady(db){const q=await db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('ub_activity_assignments','ub_activity_progress')").first();return q?.n===2;}
 async function targetReady(db,activity=false){const q=await db.prepare(activity?'PRAGMA table_info(ub_activity_assignments)':'PRAGMA table_info(ub_assignments)').all();return q.results.some(c=>c.name==='target_student_id');}
 async function stepTrackingReady(db){const q=await db.prepare('PRAGMA table_info(ub_activity_progress)').all();return q.results.some(c=>c.name==='completed_mask');}
+async function resultsReady(db){const row=await db.prepare("SELECT 1 AS ready FROM sqlite_master WHERE type='table' AND name='ub_activity_results'").first();return !!row;}
+function validateResult(step,raw){
+ if(!Array.isArray(step)||!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+ const [activity,,mode]=step,settings=step[10]||[10,70,1],goal=settings[1];
+ if(![50,60,70,80,90,100].includes(goal))return null;
+ if(activity==='play'){if(!Number.isInteger(raw.pitch)||!Number.isInteger(raw.rhythm)||raw.pitch<0||raw.pitch>100||raw.rhythm<0||raw.rhythm>100)return null;return {activity,mode,goal,correct:null,total:null,pitch:raw.pitch,rhythm:raw.rhythm};}
+ if(!(['note','finger','listen'].includes(activity)||activity==='rhythm'&&['detect','echo'].includes(mode)))return null;
+ if(!Number.isInteger(raw.correct)||raw.total!==settings[0]||![3,5,10,15,20].includes(raw.total)||raw.correct<0||raw.correct>raw.total)return null;
+ return {activity,mode,goal,correct:raw.correct,total:raw.total,pitch:null,rhythm:null};
+}
 function customProgress(a){const total=JSON.parse(a.config)[3].length,all=(1<<total)-1,completedMask=a.completed_mask==null?(a.mask===3?all:0):a.completed_mask&all;return {id:a.id,title:a.title,config:a.config,kind:'activity',mask:a.mask,total,completedMask};}
 export async function onRequest({request,env}){
  const db=env.DB,secret=env.UB_TEACHER_SECRET;
@@ -64,7 +74,7 @@ export async function onRequest({request,env}){
    const rows=await db.prepare('SELECT a.id,a.lesson_id,COALESCE(p.step_mask,0) AS step_mask FROM ub_assignments a LEFT JOIN ub_progress p ON p.assignment_id=a.id AND p.student_id=? AND p.class_id=a.class_id WHERE a.class_id=?'+(lessonTargets?' AND (a.target_student_id IS NULL OR a.target_student_id=?)':'')+' ORDER BY a.created_at,a.id').bind(...(lessonTargets?[s.id,s.class_id,s.id]:[s.id,s.class_id])).all();
    let custom=[];
    if(await activitiesReady(db)){const ar=await db.prepare('SELECT a.id,a.title,a.config,COALESCE(p.step_mask,0) AS mask'+(stepTracking?',p.completed_mask':',NULL AS completed_mask')+' FROM ub_activity_assignments a LEFT JOIN ub_activity_progress p ON p.assignment_id=a.id AND p.student_id=? AND p.class_id=a.class_id WHERE a.class_id=?'+(activityTargets?' AND (a.target_student_id IS NULL OR a.target_student_id=?)':'')+' ORDER BY a.created_at,a.id').bind(...(activityTargets?[s.id,s.class_id,s.id]:[s.id,s.class_id])).all();custom=ar.results.map(customProgress);}
-   return reply(200,{student:{alias:s.alias,instrument:s.instrument,avatarId:s.avatar_id},activityStepTracking:stepTracking,assignments:[...rows.results.map(a=>({id:a.id,lessonId:a.lesson_id,title:lessons[a.lesson_id],mask:a.step_mask})),...custom]});
+   return reply(200,{student:{alias:s.alias,instrument:s.instrument,avatarId:s.avatar_id},activityStepTracking:stepTracking,activityResults:await resultsReady(db),assignments:[...rows.results.map(a=>({id:a.id,lessonId:a.lesson_id,title:lessons[a.lesson_id],mask:a.step_mask})),...custom]});
   }
   if(b.action==='logout'){
    await db.prepare('DELETE FROM ub_sessions WHERE token_hash=? AND student_id=?').bind(await hash(token(request)),s.id).run();
@@ -77,6 +87,23 @@ export async function onRequest({request,env}){
    return result.meta.changes===1?reply(200,{ok:true}):reply(401,{error:'Student sign-in required.'},cookie('',0));
   }
   if(b.action==='instrument')return reply(409,{error:'Use Edit Profile on your student homepage to change your instrument.'});
+  if(b.action==='activity-result'){
+   if(!await resultsReady(db))return reply(409,{error:'Performance history is not enabled yet.'});
+   if(b.alias!==s.alias||!instruments.includes(s.instrument)||typeof b.assignmentId!=='string'||b.assignmentId.length>80||!Number.isInteger(b.step)||b.step<0||b.step>7||typeof b.attemptId!=='string'||!(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(b.attemptId)))return reply(400,{error:'Invalid activity result.'});
+   const a=await db.prepare('SELECT id,config FROM ub_activity_assignments WHERE id=? AND class_id=?'+(activityTargets?' AND (target_student_id IS NULL OR target_student_id=?)':'')).bind(...(activityTargets?[b.assignmentId,s.class_id,s.id]:[b.assignmentId,s.class_id])).first();
+   if(!a)return reply(404,{error:'Assignment not found.'});
+   const step=JSON.parse(a.config)[3][b.step],v=validateResult(step,b.score);if(!v)return reply(400,{error:'Result does not match this activity.'});
+   const t=await hash(token(request));
+   const row=await db.prepare(`INSERT INTO ub_activity_results(class_id,student_id,assignment_id,step,attempt_id,activity,mode,correct,total,pitch,rhythm,goal,instrument)
+   SELECT a.class_id,s.id,a.id,?,?,?,?,?,?,?,?,?,s.instrument
+   FROM ub_activity_assignments a JOIN ub_students s ON s.class_id=a.class_id JOIN ub_sessions x ON x.student_id=s.id
+   WHERE a.id=? AND a.config=? AND s.id=? AND s.alias=? AND s.revoked_at IS NULL AND s.instrument=? AND x.token_hash=? AND x.expires_at>?
+   ${activityTargets?'AND (a.target_student_id IS NULL OR a.target_student_id=s.id)':''}
+   ON CONFLICT(student_id,assignment_id,step,attempt_id) DO NOTHING RETURNING attempt_id`).bind(b.step,b.attemptId,v.activity,v.mode,v.correct,v.total,v.pitch,v.rhythm,v.goal,a.id,a.config,s.id,s.alias,s.instrument,t,now()).first();
+   if(row)return reply(201,{ok:true});
+   const existing=await db.prepare('SELECT r.attempt_id FROM ub_activity_results r JOIN ub_students s ON s.id=r.student_id JOIN ub_sessions x ON x.student_id=s.id WHERE r.student_id=? AND r.assignment_id=? AND r.step=? AND r.attempt_id=? AND s.revoked_at IS NULL AND x.token_hash=? AND x.expires_at>?').bind(s.id,a.id,b.step,b.attemptId,t,now()).first();
+   return existing?reply(200,{ok:true}):reply(409,{error:'Performance result could not be saved.'});
+  }
   if(b.action==='activity-step'){
    if(!stepTracking)return reply(409,{error:'Your teacher needs to enable individual activity progress in the database.'});
    if(b.alias!==s.alias||typeof b.assignmentId!=='string'||b.assignmentId.length>80||!Number.isInteger(b.step)||b.step<0||b.step>7)return reply(400,{error:'Invalid activity request.'});
