@@ -77,6 +77,48 @@ function drawRhythmAnalysis(section,rows){
  }
  draw();
 }
+function drawTrends(section,rows){
+ const T=window.UBPerformanceTrends;section.append(el('h3','Performance over time'),node('p','caption','Compare repeated runs within the same activity, instrument and task settings. The most recent 100 recorded runs are available; earlier data is not deleted.'));
+ if(!rows.length){section.append(node('p','empty','Complete scored activities to begin a performance history.'));return;}
+ const keys=[...new Set(rows.map(T.key))],filters=node('div','teacher-trend-filters'),panel=node('div','teacher-trend-panel'),controls={};
+ let activity=keys[0],metric='run',task='',condition='',days=0;
+ function field(id,label,change){const l=node('label','field'),s=el('select');s.setAttribute('aria-label',label);s.onchange=()=>change(s.value);l.append(el('span',label),s);filters.append(l);controls[id]=s;return s;}
+ function options(id,list,value){const s=controls[id];s.replaceChildren();for(const [v,t] of list){const o=el('option',t);o.value=v;s.append(o);}s.value=value;}
+ field('activity','Activity and instrument',v=>{activity=v;metric='';task='';condition='';draw();});
+ field('metric','Skill or measure',v=>{metric=v;task='';condition='';draw();});
+ field('task','Task settings',v=>{task=v;condition='';draw();});
+ field('condition','Support conditions',v=>{condition=v;draw();});
+ field('days','Date range',v=>{days=Number(v);draw();});
+ section.append(filters,panel);
+ const fmt=v=>v===null?'—':Math.round(v)+'%',date=stamp=>new Date(stamp).toISOString().slice(0,10),short=stamp=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(stamp);
+ function svgChart(points){
+  const outer=node('div','teacher-trend-chart'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 720 275');svg.setAttribute('role','img');svg.setAttribute('aria-label','Accuracy across '+points.length+' recorded runs, earliest to latest. Exact values are in the table below.');
+  const make=(tag,attrs,text)=>{const x=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v));if(text!==undefined)x.textContent=text;return x;},left=48,right=690,top=18,bottom=224,x=i=>points.length===1?(left+right)/2:left+i*(right-left)/(points.length-1),y=v=>bottom-v*(bottom-top)/100;
+  for(const v of [0,25,50,75,100]){svg.append(make('line',{x1:left,y1:y(v),x2:right,y2:y(v),stroke:'#dce5ef','stroke-width':1}),make('text',{x:left-9,y:y(v)+4,'text-anchor':'end',fill:'#52677c','font-size':12},v+'%'));}
+  const goals=points.map((p,i)=>Number.isFinite(p.goal)?[x(i),y(p.goal)]:null);if(goals.every(Boolean)){if(goals.length>1)svg.append(make('polyline',{points:goals.map(a=>a.join(',')).join(' '),fill:'none',stroke:'#b96b12','stroke-width':2,'stroke-dasharray':'6 5'}));for(const [gx,gy] of goals)svg.append(make('rect',{x:gx-3,y:gy-3,width:6,height:6,fill:'#b96b12'}));}
+  if(points.length>1)svg.append(make('polyline',{points:points.map((p,i)=>x(i)+','+y(p.percent)).join(' '),fill:'none',stroke:'#2459c4','stroke-width':3,'stroke-linejoin':'round'}));
+  for(const [i,p] of points.entries()){const circle=make('circle',{cx:x(i),cy:y(p.percent),r:points.length>35?3:5,fill:'#2459c4',stroke:'white','stroke-width':1.5});circle.append(make('title',{},date(p.stamp)+' · '+fmt(p.percent)+' · '+p.title));svg.append(circle);}
+  const tickIds=[...new Set(Array.from({length:Math.min(5,points.length)},(_,i)=>Math.round(i*(points.length-1)/Math.max(1,Math.min(5,points.length)-1))))];for(const i of tickIds){svg.append(make('text',{x:x(i),y:bottom+19,'text-anchor':i===0&&points.length>1?'start':i===points.length-1&&points.length>1?'end':'middle',fill:'#52677c','font-size':11},short(points[i].stamp)));}
+  svg.append(make('text',{x:(left+right)/2,y:266,'text-anchor':'middle',fill:'#52677c','font-size':11},'Recorded runs in order (UTC dates)'));outer.append(svg);return outer;
+ }
+ function draw(){
+  const eligible=rows.filter(r=>T.key(r)===activity),metrics=T.metrics(eligible[0]);if(!metrics.some(([v])=>v===metric))metric=metrics[0][0];
+  const tasks=[...new Set(eligible.map(T.task))];if(!tasks.includes(task))task=tasks[0];
+  const taskRows=eligible.filter(r=>T.task(r)===task),conditions=[...new Set(taskRows.flatMap(r=>T.observations(r,metric).map(o=>o.condition)))];if(!conditions.includes(condition))condition=conditions[0]||'';
+  options('activity',keys.map(k=>{const r=rows.find(x=>T.key(x)===k);return [k,resultLabel(r)+' · '+(r.instrument||'Unknown instrument')];}),activity);options('metric',metrics,metric);options('task',tasks.map(t=>[t,t]),task);options('condition',conditions.length?conditions.map(c=>[c,c]):[['','No evidence for this skill']],condition);options('days',[['0','All available runs'],['7','Last 7 days'],['30','Last 30 days'],['90','Last 90 days']],String(days));
+  const points=T.series(eligible,metric,task,condition,days),comparable=!!condition&&!condition.includes('may vary')&&!condition.includes('not recorded')&&task!=='Settings unavailable',summary=T.summary(points,comparable);panel.replaceChildren();
+  if(!points.length){panel.append(node('p','empty','No recorded evidence for this selection and date range.'));return;}
+  const metricsRow=node('div','metrics teacher-trend-metrics');for(const [v,label] of [[fmt(summary.latest),'Latest recorded result'],[fmt(summary.average),'Weighted accuracy'],[String(points.length),'Recorded runs'],[summary.goals?summary.met+' / '+summary.goals:'—','Runs meeting goal']]){const m=node('div','metric');m.append(el('strong',v),el('span',label));metricsRow.append(m);}panel.append(metricsRow);
+  if(!comparable)panel.append(node('p','caption','Support usage is mixed or unrecorded for this measure. Select a specific skill and support condition for a more comparable view.'));
+  const legend=node('div','teacher-trend-legend');legend.append(node('span','teacher-trend-actual','● Recorded accuracy'));if(summary.goals)legend.append(node('span','teacher-trend-goal','▪ Teacher-defined goal'));panel.append(legend,svgChart(points));
+  if(points.length===1)panel.append(node('p','caption','One recorded run so far. Additional runs are needed to examine changes over time.'));
+  if(summary.earlier!==null){const delta=summary.recent-summary.earlier,box=node('div','teacher-trend-comparison');box.append(el('strong','Earlier three vs. latest three runs'),node('span','',fmt(summary.earlier)+' → '+fmt(summary.recent)+' ('+(delta>0?'+':'')+Math.round(delta)+' percentage points)'),node('small','caption','Weighted by questions or symbols assessed. Descriptive comparison, not a mastery determination.'));panel.append(box);}
+  else if(comparable)panel.append(node('p','caption','Six comparable runs are needed for an earlier-three versus latest-three comparison.'));
+  if(!summary.goals)panel.append(node('p','caption','Activity-wide goals are not applied to individual pitch, rhythm or support-filtered results.'));
+  const details=el('details');details.append(el('summary','View exact recorded results'));const {wrap,body}=table(['Recorded date (UTC)','Assignment','Result','Accuracy','Goal']);for(const p of [...points].reverse()){const tr=el('tr');cell(tr,document.createTextNode(date(p.stamp)));cell(tr,document.createTextNode(p.title+' · Activity '+(p.step+1)));cell(tr,document.createTextNode(metric==='melody'||metric==='rhythm'?fmt(p.percent):p.n+' / '+p.d));cell(tr,document.createTextNode(fmt(p.percent)));cell(tr,document.createTextNode(Number.isFinite(p.goal)?p.goal+'%':'—'));body.append(tr);}details.append(wrap);panel.append(details);
+ }
+ draw();
+}
 function renderProfile(section,c,assignments){
  const s=profile.student,rows=profile.results,assigned=assignments.filter(a=>applies(a,s)),complete=assigned.filter(a=>mask(a,s)===3).length;
  const top=node('div','teacher-profile-heading'),copy=node('div','teacher-profile-copy'),identity=node('div','teacher-profile-icon',({'Trumpet':'🎺','Alto saxophone':'🎷','Flute':'♪','Violin':'🎻'})[s.instrument]||'♫');
@@ -84,12 +126,13 @@ function renderProfile(section,c,assignments){
  const metrics=node('div','metrics teacher-profile-metrics');for(const [n,label] of [[complete+' / '+assigned.length,'Assignments completed'],[profile.count,'Recorded activity runs'],[rows.length?rows.filter(r=>r.activity==='play'?r.pitch>=r.goal&&r.rhythm>=r.goal:r.correct*100>=r.goal*r.total).length+' / '+rows.length:'—','Recent runs meeting goal']]){const m=node('div','metric');m.append(el('strong',String(n)),el('span',label));metrics.append(m);}section.append(metrics);
  if(!s.revoked_at){const link=anchor('+ Create targeted activity','teacher-studio.html?classId='+encodeURIComponent(c.id)+'&studentId='+encodeURIComponent(s.id),'teacher-action primary');section.append(link);}
  if(!profile.resultsEnabled){section.append(node('p','notice','Performance history is not enabled. Apply database migration 0007 to start recording results. Existing completion tracking still works.'));return;}
- if(!rows.length){section.append(node('p','empty','No scored activity results yet. Complete an assigned quiz or Melody Challenge to see performance here.'));drawPitchAnalysis(section,rows);drawRhythmAnalysis(section,rows);return;}
+ if(!rows.length){section.append(node('p','empty','No scored activity results yet. Complete an assigned quiz or Melody Challenge to see performance here.'));drawTrends(section,rows);drawPitchAnalysis(section,rows);drawRhythmAnalysis(section,rows);return;}
  section.append(el('h3','Activity performance'),node('p','caption','Most recent 100 completed runs, including retries. These are virtual activity results, not a grade or a measure of physical instrument proficiency.'));
  const skills=node('div','teacher-skill-list'),groups=new Map();
  function add(label,n,d){const v=groups.get(label)||{n:0,d:0,runs:0};v.n+=n;v.d+=d;v.runs++;groups.set(label,v);}
  for(const r of rows){if(r.activity==='play'){add('Melody Challenge · melody',r.pitch,100);add('Melody Challenge · rhythm',r.rhythm,100);}else add(resultLabel(r),r.correct,r.total);}
  for(const [label,v] of groups){const pct=Math.round(v.n/v.d*100),row=node('div','teacher-skill-row'),head=node('div','teacher-skill-heading'),meter=el('progress');head.append(el('strong',label),node('span','',pct+'%'));meter.max=100;meter.value=pct;meter.setAttribute('aria-label',label+' accuracy');row.append(head,meter,node('small','caption',v.runs+' recorded '+(v.runs===1?'run':'runs')+(label.startsWith('Melody Challenge')?' · mean accuracy':' · first-attempt accuracy')));skills.append(row);}section.append(skills);
+ drawTrends(section,rows);
  drawPitchAnalysis(section,rows);
  drawRhythmAnalysis(section,rows);
  section.append(el('h3','Recent activity'));
