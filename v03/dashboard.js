@@ -20,7 +20,7 @@ if(classroom){
  S.setDisplayName(player);if(avatar)P.save(avatar,store);else try{store?.removeItem('ub-avatar-v1');}catch{}
  $('stepName').hidden=true;$('profilePrivacy').textContent='Your classroom ID, instrument and avatar are saved with your class.';$('profileIntro').textContent='Choose your instrument and avatar.';
  $('lessonsLink').href='#assignments';$('allLessons').href='#assignments';$('allLessons').textContent='See my assignments →';$('classroomEntry').hidden=true;$('classroomLogout').hidden=false;$('assignments').hidden=true;
- $('dashboardPrivacy').textContent='Your teacher can see your assigned lesson progress. Free Practice settings stay on this browser.';
+ $('dashboardPrivacy').textContent='Your teacher can see your assigned lesson progress'+(classroom.activityResults?' and scored activity results':'')+'. Free Practice settings stay on this browser.';
  for(const a of document.querySelectorAll('.ub-nav footer a'))if(a.id!=='classroomEntry')a.hidden=true;
  $('classroomLogout').onclick=async()=>{try{await classroomApi({action:'logout'});exitClassroom();}catch(e){if(e.status===401)exitClassroom();else $('assignmentStatus').textContent='Could not sign out. Try again.';}};
 }
