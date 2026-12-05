@@ -49,6 +49,34 @@ function drawPitchAnalysis(section,rows){
  }
  draw();
 }
+function drawRhythmAnalysis(section,rows){
+ section.append(el('h3','Rhythm-level analysis'),node('p','caption','First responses to four-beat patterns. Rhythm reading and rhythm reproduction are reported separately.'));
+ if(!profile.rhythmDetailsEnabled){section.append(node('p','notice','Apply migration 0009 to enable detailed rhythm analysis. Existing results remain available.'));return;}
+ const data=[],names=['Ta','Ta-di','Quarter rest','Ta-a','Half rest'],symbols=['♩','♫','𝄽','𝅗𝅥','𝄼'];
+ for(const r of rows){if(r.activity!=='rhythm'||!r.rhythm_evidence)continue;try{for(const [target,answer,extra,flags,tempo] of JSON.parse(r.rhythm_evidence))data.push({mode:r.mode,target,answer,extra,flags,tempo});}catch{}}
+ if(!data.length){section.append(node('p','empty','No detailed rhythm evidence yet. Complete a new assigned Rhythm Detective or Rhythm Echo run.'));return;}
+ const filters=node('div','teacher-pitch-filters'),content=node('div','teacher-pitch-content'),modes=[...new Set(data.map(x=>x.mode))];let mode=modes[0],condition='all';
+ const modeLabel=m=>m==='echo'?'Rhythm Echo':'Rhythm Detective',describe=(f,t)=>mode==='echo'?t+' BPM · '+((f&4)?'Audible beat guide on':'Audible beat guide off')+' · Visual cues shown':[(f&1)?'Syllables shown':'No syllable labels',(f&2)?'Playback requested · '+t+' BPM'+((f&4)?' · audible beat guide':''):'No playback requested'].join(' · ');
+ const key=x=>x.flags+'|'+((x.mode==='echo'||x.flags&2)?x.tempo:0);
+ const taskLabel=node('label','field'),supportLabel=node('label','field'),choice=el('select');choice.setAttribute('aria-label','Rhythm support and tempo condition');choice.onchange=()=>{condition=choice.value;draw();};
+ taskLabel.append(el('span','Activity'),select('Rhythm activity',modes.map(m=>[m,modeLabel(m)]),mode,v=>{mode=v;condition='all';draw();}));supportLabel.append(el('span','Supports and tempo'),choice);filters.append(taskLabel,supportLabel);section.append(filters,content);
+ function maskFor(pattern){let mask=0;for(let i=0;i<4;i++){const t=+pattern[i];if(t===0||t===3)mask|=1<<(2*i);if(t===1)mask|=3<<(2*i);}return mask;}
+ const complete=x=>x.mode==='detect'?x.target===x.answer:x.answer===maskFor(x.target)&&x.extra===0;
+ const tokenWidth=t=>t===3||t===4?2:1;
+ function tokenCorrect(x,i,t){const width=tokenWidth(t);if(x.mode==='detect')return x.target.slice(i,i+width)===x.answer.slice(i,i+width);const slotMask=((1<<(width*2))-1)<<(i*2),beatMask=((1<<width)-1)<<i;return (x.answer&slotMask)===(maskFor(x.target)&slotMask)&&!(x.extra&beatMask);}
+ function draw(){
+  const eligible=data.filter(x=>x.mode===mode),conditions=[...new Set(eligible.map(key))];choice.replaceChildren();
+  for(const [v,label] of [['all','All conditions (mixed)'],...conditions.map(k=>{const [f,t]=k.split('|').map(Number);return [k,describe(f,t)];})]){const o=el('option',label);o.value=v;choice.append(o);}choice.value=condition;
+  const items=eligible.filter(x=>condition==='all'||key(x)===condition),grid=node('div','teacher-pitch-grid'),total=items.length,correct=items.filter(complete).length;
+  content.replaceChildren(node('p','caption',correct+' / '+total+' full patterns correct on first response'+(condition==='all'&&conditions.length>1?' · mixed support/tempo conditions':'')));
+  const counts=names.map(()=>({correct:0,total:0,wrong:new Map()}));
+  for(const x of items)for(let i=0;i<4;i++){const t=+x.target[i];if(t===5)continue;const v=counts[t];v.total++;if(tokenCorrect(x,i,t))v.correct++;else if(mode==='detect'){const answer=+x.answer[i];const label=answer===5?'Continuation of previous symbol':names[answer];v.wrong.set(label,(v.wrong.get(label)||0)+1);}}
+  counts.forEach((v,i)=>{const card=node('div','teacher-pitch-card teacher-rhythm-card'),tag=node('div','teacher-rhythm-symbol');tag.append(node('span','teacher-rhythm-glyph',symbols[i]),el('strong',names[i]));card.append(tag,node('strong','teacher-pitch-value',v.total?Math.round(v.correct/v.total*100)+'%':'—'),node('span','caption',v.total?v.correct+' / '+v.total+' '+(mode==='echo'?'tap patterns matched':'matched'):'Not assessed'));if(v.total){const meter=el('progress');meter.max=v.total;meter.value=v.correct;meter.setAttribute('aria-label',names[i]+' match rate');card.append(meter);if(v.wrong.size)card.append(node('small','caption','At this position: '+[...v.wrong].sort((a,b)=>b[1]-a[1]).map(([a,n])=>a+' ('+n+')').join(', ')));}grid.append(card);});
+  content.append(grid,node('p','caption',mode==='detect'?'Each target symbol is compared with the selected pattern at the same beat position, including both beats of a half note/rest. This is position-level evidence from a pattern choice, not an isolated symbol test.':'Each symbol is matched against its expected tap onsets using the activity’s ±0.20-beat tolerance and extra taps in its beat window. Ta-a duration cannot be measured by tapping; rests measure absence of taps. Extra taps are assigned by beat position, not inferred intent.'));
+  const breakdown=node('div','teacher-pitch-breakdown');breakdown.append(el('h4','Support and tempo conditions'));for(const k of conditions){const [f,t]=k.split('|').map(Number),list=eligible.filter(x=>key(x)===k),n=list.filter(complete).length,row=node('div','teacher-pitch-condition');row.append(node('span','',describe(f,t)),node('strong','',n+' / '+list.length+' patterns · '+Math.round(n/list.length*100)+'%'));breakdown.append(row);}content.append(breakdown);
+ }
+ draw();
+}
 function renderProfile(section,c,assignments){
  const s=profile.student,rows=profile.results,assigned=assignments.filter(a=>applies(a,s)),complete=assigned.filter(a=>mask(a,s)===3).length;
  const top=node('div','teacher-profile-heading'),copy=node('div','teacher-profile-copy'),identity=node('div','teacher-profile-icon',({'Trumpet':'🎺','Alto saxophone':'🎷','Flute':'♪','Violin':'🎻'})[s.instrument]||'♫');
@@ -56,13 +84,14 @@ function renderProfile(section,c,assignments){
  const metrics=node('div','metrics teacher-profile-metrics');for(const [n,label] of [[complete+' / '+assigned.length,'Assignments completed'],[profile.count,'Recorded activity runs'],[rows.length?rows.filter(r=>r.activity==='play'?r.pitch>=r.goal&&r.rhythm>=r.goal:r.correct*100>=r.goal*r.total).length+' / '+rows.length:'—','Recent runs meeting goal']]){const m=node('div','metric');m.append(el('strong',String(n)),el('span',label));metrics.append(m);}section.append(metrics);
  if(!s.revoked_at){const link=anchor('+ Create targeted activity','teacher-studio.html?classId='+encodeURIComponent(c.id)+'&studentId='+encodeURIComponent(s.id),'teacher-action primary');section.append(link);}
  if(!profile.resultsEnabled){section.append(node('p','notice','Performance history is not enabled. Apply database migration 0007 to start recording results. Existing completion tracking still works.'));return;}
- if(!rows.length){section.append(node('p','empty','No scored activity results yet. Complete an assigned quiz or Melody Challenge to see performance here.'));drawPitchAnalysis(section,rows);return;}
+ if(!rows.length){section.append(node('p','empty','No scored activity results yet. Complete an assigned quiz or Melody Challenge to see performance here.'));drawPitchAnalysis(section,rows);drawRhythmAnalysis(section,rows);return;}
  section.append(el('h3','Activity performance'),node('p','caption','Most recent 100 completed runs, including retries. These are virtual activity results, not a grade or a measure of physical instrument proficiency.'));
  const skills=node('div','teacher-skill-list'),groups=new Map();
  function add(label,n,d){const v=groups.get(label)||{n:0,d:0,runs:0};v.n+=n;v.d+=d;v.runs++;groups.set(label,v);}
  for(const r of rows){if(r.activity==='play'){add('Melody Challenge · melody',r.pitch,100);add('Melody Challenge · rhythm',r.rhythm,100);}else add(resultLabel(r),r.correct,r.total);}
  for(const [label,v] of groups){const pct=Math.round(v.n/v.d*100),row=node('div','teacher-skill-row'),head=node('div','teacher-skill-heading'),meter=el('progress');head.append(el('strong',label),node('span','',pct+'%'));meter.max=100;meter.value=pct;meter.setAttribute('aria-label',label+' accuracy');row.append(head,meter,node('small','caption',v.runs+' recorded '+(v.runs===1?'run':'runs')+(label.startsWith('Melody Challenge')?' · mean accuracy':' · first-attempt accuracy')));skills.append(row);}section.append(skills);
  drawPitchAnalysis(section,rows);
+ drawRhythmAnalysis(section,rows);
  section.append(el('h3','Recent activity'));
  const {wrap,body}=table(['Activity','Assignment','Result','Goal','Recorded (UTC)']);for(const r of rows){const tr=el('tr'),passed=r.activity==='play'?r.pitch>=r.goal&&r.rhythm>=r.goal:r.correct*100>=r.goal*r.total;cell(tr,el('strong',resultLabel(r)));cell(tr,document.createTextNode(r.title+' · Activity '+(r.step+1)));cell(tr,document.createTextNode(r.activity==='play'?'Melody '+r.pitch+'% · Rhythm '+r.rhythm+'%':r.correct+' / '+r.total+' ('+Math.round(r.correct/r.total*100)+'%)'));cell(tr,node('span','state '+(passed?'state-3':'state-1'),r.goal+'% · '+(passed?'Met':'Practice')));cell(tr,document.createTextNode(r.created_at));body.append(tr);}section.append(wrap);
 }

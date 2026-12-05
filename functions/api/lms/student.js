@@ -42,6 +42,19 @@ function validatePitchEvidence(step,score){
  return count===score.total&&correct===score.correct?JSON.stringify(raw):false;
 }
 async function pitchEvidenceReady(db){const q=await db.prepare('PRAGMA table_info(ub_activity_results)').all();return q.results.some(c=>c.name==='pitch_evidence');}
+function validateRhythmEvidence(step,score){
+ const raw=score.rhythmEvidence;if(raw===undefined)return null;
+ const mode=step[2];if(step[0]!=='rhythm'||!['detect','echo'].includes(mode)||!Array.isArray(raw)||raw.length!==score.total)return false;
+ const types=['ta','tadi','rest','half','halfrest','hold'],allowed=String(step[6]).split(',');
+ function pattern(p){if(typeof p!=='string'||!(/^[0-5]{4}$/).test(p))return null;let mask=0;for(let i=0;i<4;i++){const t=+p[i];if(t===5){if(i===0||!['3','4'].includes(p[i-1]))return null;continue;}if(!allowed.includes(types[t])||((t===3||t===4)&&p[i+1]!=='5'))return null;if(t===0||t===3)mask|=1<<(i*2);if(t===1)mask|=3<<(i*2);}return mask||null;}
+ let correct=0;
+ for(const row of raw){if(!Array.isArray(row)||row.length!==5)return false;const [target,answer,extra,flags,tempo]=row,expected=pattern(target);if(expected===null||!Number.isInteger(flags)||!Number.isInteger(tempo)||tempo!==step[7]||tempo<50||tempo>120||tempo%5!==0)return false;
+ if(mode==='detect'){if(flags<0||flags>7||((flags&4)&&!(flags&2))||extra!==0||pattern(answer)===null)return false;if(target===answer)correct++;}
+ else{if(![8,12].includes(flags)||!Number.isInteger(answer)||answer<0||answer>255||(answer&~expected)!==0||!Number.isInteger(extra)||extra<0||extra>15)return false;if(answer===expected&&extra===0)correct++;}
+ }
+ return correct===score.correct?JSON.stringify(raw):false;
+}
+async function rhythmEvidenceReady(db){const q=await db.prepare('PRAGMA table_info(ub_activity_results)').all();return q.results.some(c=>c.name==='rhythm_evidence');}
 function validateResult(step,raw){
  if(!Array.isArray(step)||!raw||typeof raw!=='object'||Array.isArray(raw))return null;
  const [activity,,mode]=step,settings=step[10]||[10,70,1],goal=settings[1];
@@ -104,14 +117,14 @@ export async function onRequest({request,env}){
    const a=await db.prepare('SELECT id,config FROM ub_activity_assignments WHERE id=? AND class_id=?'+(activityTargets?' AND (target_student_id IS NULL OR target_student_id=?)':'')).bind(...(activityTargets?[b.assignmentId,s.class_id,s.id]:[b.assignmentId,s.class_id])).first();
    if(!a)return reply(404,{error:'Assignment not found.'});
    const step=JSON.parse(a.config)[3][b.step],v=validateResult(step,b.score);if(!v)return reply(400,{error:'Result does not match this activity.'});
-   const detail=validatePitchEvidence(step,b.score);if(detail===false)return reply(400,{error:'Pitch evidence does not match this activity result.'});const detailed=await pitchEvidenceReady(db);
+   const detail=validatePitchEvidence(step,b.score);if(detail===false)return reply(400,{error:'Pitch evidence does not match this activity result.'});const detailed=await pitchEvidenceReady(db),rhythmDetail=validateRhythmEvidence(step,b.score);if(rhythmDetail===false)return reply(400,{error:'Rhythm evidence does not match this activity result.'});const rhythmDetailed=await rhythmEvidenceReady(db);
    const t=await hash(token(request));
-   const row=await db.prepare(`INSERT INTO ub_activity_results(class_id,student_id,assignment_id,step,attempt_id,activity,mode,correct,total,pitch,rhythm,goal,instrument${detailed?',pitch_evidence':''})
-   SELECT a.class_id,s.id,a.id,?,?,?,?,?,?,?,?,?,s.instrument${detailed?',?':''}
+   const row=await db.prepare(`INSERT INTO ub_activity_results(class_id,student_id,assignment_id,step,attempt_id,activity,mode,correct,total,pitch,rhythm,goal,instrument${detailed?',pitch_evidence':''}${rhythmDetailed?',rhythm_evidence':''})
+   SELECT a.class_id,s.id,a.id,?,?,?,?,?,?,?,?,?,s.instrument${detailed?',?':''}${rhythmDetailed?',?':''}
    FROM ub_activity_assignments a JOIN ub_students s ON s.class_id=a.class_id JOIN ub_sessions x ON x.student_id=s.id
    WHERE a.id=? AND a.config=? AND s.id=? AND s.alias=? AND s.revoked_at IS NULL AND s.instrument=? AND x.token_hash=? AND x.expires_at>?
    ${activityTargets?'AND (a.target_student_id IS NULL OR a.target_student_id=s.id)':''}
-   ON CONFLICT(student_id,assignment_id,step,attempt_id) DO NOTHING RETURNING attempt_id`).bind(b.step,b.attemptId,v.activity,v.mode,v.correct,v.total,v.pitch,v.rhythm,v.goal,...(detailed?[detail]:[]),a.id,a.config,s.id,s.alias,s.instrument,t,now()).first();
+   ON CONFLICT(student_id,assignment_id,step,attempt_id) DO NOTHING RETURNING attempt_id`).bind(b.step,b.attemptId,v.activity,v.mode,v.correct,v.total,v.pitch,v.rhythm,v.goal,...(detailed?[detail]:[]),...(rhythmDetailed?[rhythmDetail]:[]),a.id,a.config,s.id,s.alias,s.instrument,t,now()).first();
    if(row)return reply(201,{ok:true});
    const existing=await db.prepare('SELECT r.attempt_id FROM ub_activity_results r JOIN ub_students s ON s.id=r.student_id JOIN ub_sessions x ON x.student_id=s.id WHERE r.student_id=? AND r.assignment_id=? AND r.step=? AND r.attempt_id=? AND s.revoked_at IS NULL AND x.token_hash=? AND x.expires_at>?').bind(s.id,a.id,b.step,b.attemptId,t,now()).first();
    return existing?reply(200,{ok:true}):reply(409,{error:'Performance result could not be saved.'});
