@@ -1,13 +1,13 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
-let busy=false,data=null,activeClass=new URLSearchParams(location.search).get('classId'),view='assignments',recipient='',resourceSource='curriculum',selectedResource='',profile=null;
+let busy=false,data=null,activeClass=new URLSearchParams(location.search).get('classId'),view='assignments',recipient='',resourceSource='curriculum',selectedResource='',profile=null,classSkills=null,profileReturn='students';
 async function api(body){const options=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{};const r=await fetch('/api/lms/teacher'+(body?'':'?refresh='+Date.now()),{...options,credentials:'same-origin',cache:'no-store'});let data;try{data=await r.json();}catch{throw Error('LMS API unavailable. Check the deployment.');}if(!r.ok){const e=Error(data.error||'Request failed.');e.status=r.status;throw e;}return data;}
 function status(s){$('status').textContent=s;}
-function signIn(){ $('login').hidden=false;$('workspace').hidden=true;$('logout').hidden=true; }
+function signIn(){ classSkills=null;profile=null;view='assignments'; $('login').hidden=false;$('workspace').hidden=true;$('logout').hidden=true; }
 function showCode(data){$('codeAlias').textContent='Student ID: '+data.alias;$('studentCode').textContent='PIN: '+data.code;$('copyStatus').textContent='';$('codeDialog').showModal();}
 function button(label,fn,primary=false){const b=el('button',label);b.type='button';if(primary)b.className='primary';b.onclick=()=>act(fn);return b;}
 async function act(fn){if(busy)return;busy=true;status('Working…');try{await fn();status('');}catch(e){if(e.status===401)signIn();status(e.message);}finally{busy=false;}}
-async function refresh(){try{data=await api();}catch(e){signIn();data=null;if(e.status!==401)throw e;return;}render();}
+async function refresh(){try{data=await api();}catch(e){signIn();data=null;if(e.status!==401)throw e;return;}if(view==='skills'){if(!data.classes.some(c=>c.id===activeClass))activeClass=data.classes[0]?.id||null;classSkills=activeClass?await api({action:'class-skills',classId:activeClass}):null;}render();}
 function node(tag,cls,text){const n=el(tag,text);if(cls)n.className=cls;return n;}
 function title(a){return a.kind==='activity'?a.title:data.lessons[a.lesson_id]||'Lesson';}
 function applies(a,s){return !a.target_student_id||a.target_student_id===s.id;}
@@ -19,7 +19,7 @@ function select(label,choices,value,change){const p=el('select');p.setAttribute(
 function cell(tr,content,header=false){const td=el(header?'th':'td');if(header)td.scope='col';td.append(content);tr.append(td);return td;}
 function table(headers){const wrap=node('div','scroll'),table=el('table'),head=el('thead'),row=el('tr'),body=el('tbody');headers.forEach(h=>cell(row,document.createTextNode(h),true));head.append(row);table.append(head,body);wrap.append(table);return {wrap,body};}
 function profileButton(s,c){
- const b=button(s.alias+(s.revoked_at?' (revoked)':''),async()=>{profile=await api({action:'student-profile',classId:c.id,studentId:s.id});view='profile';render();});b.className='teacher-student-link';b.setAttribute('aria-label','View learning profile for '+s.alias);return b;
+ const b=button(s.alias+(s.revoked_at?' (revoked)':''),async()=>{profileReturn=view==='skills'?'skills':'students';profile=await api({action:'student-profile',classId:c.id,studentId:s.id});view='profile';render();});b.className='teacher-student-link';b.setAttribute('aria-label','View learning profile for '+s.alias);return b;
 }
 function resultLabel(r){return ({note:'Note Detective',finger:({note:'Note to Fingering',finger:'Fingering to Note',build:'Build the Fingering'})[r.mode],rhythm:r.mode==='echo'?'Rhythm Echo':'Rhythm Detective',listen:({detect:'Pitch Detective',echo:'Pitch Echo',puzzle:'Melody Puzzle'})[r.mode],play:'Melody Challenge'})[r.activity]||r.activity;}
 function drawPitchAnalysis(section,rows){
@@ -122,7 +122,7 @@ function drawTrends(section,rows){
 function renderProfile(section,c,assignments){
  const s=profile.student,rows=profile.results,assigned=assignments.filter(a=>applies(a,s)),complete=assigned.filter(a=>mask(a,s)===3).length;
  const top=node('div','teacher-profile-heading'),copy=node('div','teacher-profile-copy'),identity=node('div','teacher-profile-icon',({'Trumpet':'🎺','Alto saxophone':'🎷','Flute':'♪','Violin':'🎻'})[s.instrument]||'♫');
- identity.setAttribute('aria-hidden','true');copy.append(node('div','eyebrow','STUDENT LEARNING PROFILE'),el('h2','Student '+s.alias),node('p','caption',(s.instrument||'Instrument not selected')+' · '+c.label+(s.revoked_at?' · Access revoked':'')));top.append(identity,copy,button('← Student roster',async()=>{view='students';profile=null;render();}));section.append(top);
+ identity.setAttribute('aria-hidden','true');copy.append(node('div','eyebrow','STUDENT LEARNING PROFILE'),el('h2','Student '+s.alias),node('p','caption',(s.instrument||'Instrument not selected')+' · '+c.label+(s.revoked_at?' · Access revoked':'')));top.append(identity,copy,button(profileReturn==='skills'?'← Classroom skills':'← Student roster',async()=>{if(profileReturn==='skills')classSkills=await api({action:'class-skills',classId:c.id});view=profileReturn;profile=null;render();}));section.append(top);
  const metrics=node('div','metrics teacher-profile-metrics');for(const [n,label] of [[complete+' / '+assigned.length,'Assignments completed'],[profile.count,'Recorded activity runs'],[rows.length?rows.filter(r=>r.activity==='play'?r.pitch>=r.goal&&r.rhythm>=r.goal:r.correct*100>=r.goal*r.total).length+' / '+rows.length:'—','Recent runs meeting goal']]){const m=node('div','metric');m.append(el('strong',String(n)),el('span',label));metrics.append(m);}section.append(metrics);
  if(!s.revoked_at){const link=anchor('+ Create targeted activity','teacher-studio.html?classId='+encodeURIComponent(c.id)+'&studentId='+encodeURIComponent(s.id),'teacher-action primary');section.append(link);}
  if(!profile.resultsEnabled){section.append(node('p','notice','Performance history is not enabled. Apply database migration 0007 to start recording results. Existing completion tracking still works.'));return;}
@@ -138,19 +138,67 @@ function renderProfile(section,c,assignments){
  section.append(el('h3','Recent activity'));
  const {wrap,body}=table(['Activity','Assignment','Result','Goal','Recorded (UTC)']);for(const r of rows){const tr=el('tr'),passed=r.activity==='play'?r.pitch>=r.goal&&r.rhythm>=r.goal:r.correct*100>=r.goal*r.total;cell(tr,el('strong',resultLabel(r)));cell(tr,document.createTextNode(r.title+' · Activity '+(r.step+1)));cell(tr,document.createTextNode(r.activity==='play'?'Melody '+r.pitch+'% · Rhythm '+r.rhythm+'%':r.correct+' / '+r.total+' ('+Math.round(r.correct/r.total*100)+'%)'));cell(tr,node('span','state '+(passed?'state-3':'state-1'),r.goal+'% · '+(passed?'Met':'Practice')));cell(tr,document.createTextNode(r.created_at));body.append(tr);}section.append(wrap);
 }
+function drawClassSkills(section,c,active){
+ const T=window.UBPerformanceTrends,K=window.UBClassSkills;
+ section.append(el('h2','Classroom skills'),node('p','caption','Formative practice evidence from active demo students. Compare similar tasks and supports; an unassessed skill is not a low score.'));
+ if(!classSkills||classSkills.classId!==c.id){section.append(node('p','notice','Refresh the classroom to load the skills report.'));return;}
+ if(!classSkills.resultsEnabled){section.append(node('p','notice','Performance history is not enabled. Apply migration 0007.'));return;}
+ const all=classSkills.results.filter(r=>active.some(s=>s.id===r.student_id));
+ section.append(node('p','caption','Up to the latest '+classSkills.limitPerStudent+' runs per active student · '+all.length+' of '+classSkills.totalRuns+' recorded runs included. Revoked accounts excluded.'));
+ if(!all.length){section.append(node('p','empty','No scored activity results yet. Assign a scored activity and have students complete a run.'));return;}
+ const keys=[...new Set(all.map(K.activityKey))],filters=node('div','teacher-trend-filters'),host=node('div','teacher-class-skill-report'),controls={};
+ let activity=keys[0],instrument='',task='',detail='',condition='',days=0,threshold=70;
+ function field(id,label,change){const l=node('label','field'),s=el('select');s.setAttribute('aria-label',label);s.onchange=()=>{change(s.value);draw();};l.append(el('span',label),s);filters.append(l);controls[id]=s;}
+ function options(id,list,value){const s=controls[id];s.replaceChildren();for(const [v,t] of list){const o=el('option',t);o.value=v;s.append(o);}s.value=value;}
+ field('activity','Activity',v=>{activity=v;instrument='';task='';detail='';condition='';});
+ field('instrument','Instrument',v=>{instrument=v;task='';condition='';});
+ field('task','Task settings',v=>{task=v;condition='';});
+ field('detail','Measure',v=>{detail=v;condition='';});
+ field('condition','Support condition',v=>{condition=v;});
+ field('days','Date range',v=>{days=Number(v);});
+ field('threshold','Review threshold',v=>{threshold=Number(v);});
+ section.append(filters,host);
+ function draw(){
+  const activityRows=all.filter(r=>K.activityKey(r)===activity),example=activityRows[0],fingering=example.activity==='finger';
+  const insts=[...new Set([...active.map(s=>s.instrument),...activityRows.map(r=>r.instrument)].filter(Boolean))].sort(),instOptions=[...(!fingering?[['all','All instruments']]:[]),...insts.map(i=>[i,i])];
+  if(!instOptions.some(([v])=>v===instrument))instrument=fingering?(activityRows[0].instrument||insts[0]):'all';
+  const roster=active.filter(s=>instrument==='all'||s.instrument===instrument),eligible=activityRows.filter(r=>(instrument==='all'||r.instrument===instrument)&&roster.some(s=>s.id===r.student_id)),tasks=[...new Set(eligible.map(T.task))];if(!tasks.includes(task))task=tasks[0]||'';
+  const taskRows=eligible.filter(r=>T.task(r)===task),supports=K.conditions(taskRows,'detail'),details=K.columns(example,true),modeOptions=[['overall','Activity-wide accuracy'],...(details.length?[['detail','Individual skills · by support']]:[])];
+  if(!modeOptions.some(([v])=>v===detail))detail=supports.length?'detail':'overall';
+  const cols=K.columns(example,detail==='detail'),conditions=K.conditions(taskRows,cols[0]?.[0]);if(!conditions.includes(condition))condition=conditions[0]||'';
+  options('activity',keys.map(k=>[k,resultLabel(all.find(r=>K.activityKey(r)===k))]),activity);options('instrument',instOptions,instrument);options('task',tasks.length?tasks.map(t=>[t,t]):[['','No recorded task settings']],task);options('detail',modeOptions,detail);options('condition',conditions.length?conditions.map(v=>[v,v]):[['','No evidence for this condition']],condition);options('days',[['0','All available runs'],['7','Last 7 days'],['30','Last 30 days'],['90','Last 90 days']],String(days));options('threshold',[50,60,70,80,90,100].map(v=>[String(v),v+'%']),String(threshold));
+  const filtered=K.dateFilter(taskRows,days),report=K.report(roster,filtered,cols,condition,threshold),has=report.learners.filter(s=>s.cells.some(Boolean)).length;host.replaceChildren();
+  const fmt=v=>v==null?'—':Math.round(v)+'%',summary=node('div','metrics teacher-trend-metrics');
+  for(const [v,label] of [[has+' / '+roster.length,'Students with evidence'],[String(filtered.filter(r=>T.observations(r,cols[0]?.[0]).some(o=>o.condition===condition)).length),'Matching activity runs'],[String(report.groups.filter(g=>g.below>0).length),'Measures with results below threshold'],[threshold+'%','Review threshold']]){const m=node('div','metric');m.append(el('strong',v),el('span',label));summary.append(m);}host.append(summary);
+  host.append(node('p','caption','Class averages weight each assessed student equally; each student’s score is weighted by assessed questions or symbols. The review threshold is a descriptive filter, not a proficiency standard or the assigned goal.'));
+  if(detail!=='detail')host.append(node('p','caption','Overall activity scores may mix support conditions. Choose individual skills for condition-specific comparisons where evidence is available.'));
+  if(instrument!=='all')host.append(node('p','caption','Instrument-specific reports include active students currently assigned to this instrument and only runs recorded on that instrument.'));
+  const grid=node('div','teacher-class-skill-grid');
+  for(const g of report.groups){const card=node('div','teacher-pitch-card teacher-class-skill-card');card.append(node('strong','teacher-class-skill-name',g.label),node('strong','teacher-pitch-value',fmt(g.mean)),node('span','caption',g.assessed+' / '+g.total+' students assessed'));if(g.mean!==null){const meter=el('progress');meter.max=100;meter.value=g.mean;meter.setAttribute('aria-label',g.label+' equal-student average');card.append(meter,node('small','caption',g.below+' below '+threshold+'%'));}else card.append(node('small','caption','No recorded evidence'));grid.append(card);}
+  host.append(grid);
+  if(!has)host.append(node('p','empty','No assessment evidence for the selected task, support condition and date range. Change filters or assign a matching activity.'));
+  const heading=node('div','section-heading');heading.append(el('h3','Student skill matrix'),anchor('+ Create classroom activity','teacher-studio.html?classId='+encodeURIComponent(c.id),'teacher-action primary'));host.append(heading);
+  const legend=node('div','teacher-skill-legend');for(const [cls,label] of [['good','At or above threshold'],['review','Below threshold'],['none','No evidence']])legend.append(node('span','teacher-skill-cell '+cls,label));host.append(legend);
+  const {wrap,body}=table(['Student ID','Current instrument',...cols.map(([,label])=>label)]);wrap.classList.add('teacher-skill-matrix');
+  for(const learner of report.learners){const tr=el('tr'),s=learner.student;cell(tr,profileButton(s,c));cell(tr,document.createTextNode(s.instrument||'Not selected'));for(const v of learner.cells){const card=node('div','teacher-skill-cell '+(!v?'none':v.percent>=threshold?'good':'review'));card.append(el('strong',v?fmt(v.percent):'—'),node('small','',v?(example.activity==='play'?v.runs+' runs':v.n+' / '+v.d+' matched'):'No evidence'));if(v?.goals)card.append(node('small','',v.met+' / '+v.goals+' assigned goals met'));cell(tr,card);}body.append(tr);}host.append(wrap,node('p','caption','Select a student ID to inspect individual history and create targeted work. Small samples and repeated attempts can affect these descriptive results.'));
+  if(detail==='detail'&&example.activity==='rhythm'&&example.mode==='echo')host.append(node('p','caption','Rhythm Echo measures tap onset matching and extra taps, not sustained note length.'));
+ }
+ draw();
+}
 function render(){
  $('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;
  const nav=$('classList'),panel=$('classes');nav.replaceChildren();panel.replaceChildren();
  if(!data.classes.some(c=>c.id===activeClass)){activeClass=data.classes[0]?.id||null;recipient='';}
- for(const c of data.classes){const b=el('button',c.label);b.className='class-link';b.setAttribute('aria-pressed',String(c.id===activeClass));b.onclick=()=>{if(busy)return;activeClass=c.id;recipient='';profile=null;if(view==='profile')view='students';render();};nav.append(b);}
+ for(const c of data.classes){const b=el('button',c.label);b.className='class-link';b.setAttribute('aria-pressed',String(c.id===activeClass));b.onclick=()=>{if(busy)return;act(async()=>{if(view==='skills')classSkills=await api({action:'class-skills',classId:c.id});else classSkills=null;activeClass=c.id;recipient='';profile=null;if(view==='profile')view='students';render();});};nav.append(b);}
  if(!activeClass){panel.append(node('section','empty','Create your first classroom using the form on the left.'));return;}
  const c=data.classes.find(x=>x.id===activeClass),students=data.students.filter(s=>s.class_id===c.id),active=students.filter(s=>!s.revoked_at),assignments=data.assignments.filter(a=>a.class_id===c.id);
  const pairs=assignments.flatMap(a=>active.filter(s=>applies(a,s)).map(s=>mask(a,s))),complete=pairs.filter(m=>m===3).length;
  const top=node('div','class-heading');top.append(node('div','eyebrow','CLASSROOM'),el('h1',c.label));panel.append(top);
  const stats=node('div','metrics');for(const [n,label] of [[active.length,'Active students'],[assignments.length,'Assignments'],[pairs.length?Math.round(100*complete/pairs.length)+'%':'—','Completion']]){const metric=node('div','metric');metric.append(el('strong',String(n)),el('span',label));stats.append(metric);}panel.append(stats);
- const tabs=node('div','tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Classroom view');for(const v of ['assignments','students','progress']){const b=el('button',v[0].toUpperCase()+v.slice(1));b.setAttribute('aria-pressed',String(v===view||v==='students'&&view==='profile'));b.onclick=()=>{if(busy)return;view=v;profile=null;render();};tabs.append(b);}panel.append(tabs);
+ const tabs=node('div','tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Classroom view');for(const v of ['assignments','students','progress','skills']){const b=el('button',v[0].toUpperCase()+v.slice(1));b.setAttribute('aria-pressed',String(v===view||v===profileReturn&&view==='profile'));b.onclick=()=>{if(busy)return;act(async()=>{if(v==='skills')classSkills=await api({action:'class-skills',classId:c.id});else classSkills=null;view=v;profile=null;render();});};tabs.append(b);}panel.append(tabs);
  const section=el('section');panel.append(section);
  if(view==='profile'&&profile){renderProfile(section,c,assignments);return;}
+ if(view==='skills'){drawClassSkills(section,c,active);return;}
  if(view==='assignments'){
   section.append(el('h2','Create assignment'));
   const form=node('div','assignment-controls');
@@ -211,7 +259,7 @@ function render(){
  $('loginForm').onsubmit=e=>{e.preventDefault();const secret=$('secret').value;$('secret').value='';act(async()=>{await api({action:'login',secret});await refresh();});};
  $('classForm').onsubmit=e=>{e.preventDefault();act(async()=>{const d=await api({action:'create-class',label:$('label').value});$('label').value='';activeClass=d.id;recipient='';view='assignments';await refresh();});};
  $('refreshProgress').onclick=()=>act(async()=>{if(view==='profile'&&profile){const studentId=profile.student.id;await refresh();if(view==='profile'&&profile){profile=await api({action:'student-profile',classId:activeClass,studentId});render();}}else await refresh();});
- $('logout').onclick=()=>act(async()=>{await api({action:'logout'});$('classes').replaceChildren();$('classList').replaceChildren();data=null;profile=null;view='assignments';signIn();});
+ $('logout').onclick=()=>act(async()=>{await api({action:'logout'});$('classes').replaceChildren();$('classList').replaceChildren();data=null;profile=null;classSkills=null;view='assignments';signIn();});
  $('closeCode').onclick=()=>$('codeDialog').close();$('codeDialog').addEventListener('close',()=>{$('studentCode').textContent='';$('codeAlias').textContent='';$('copyStatus').textContent='';});
  $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText($('codeAlias').textContent+'\n'+$('studentCode').textContent);$('copyStatus').textContent='Copied.';}catch{$('copyStatus').textContent='Select and copy the ID and PIN manually.';}};
  window.addEventListener('storage',e=>{if(e.key==='ub-teaching-library-v1'&&data&&!busy&&view==='assignments'&&resourceSource==='library')render();});

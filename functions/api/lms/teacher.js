@@ -104,6 +104,17 @@ export async function onRequest({request,env}){
    return reply(201,{ok:true,id});
   }
   if(!await owns(db,tid,b.classId))return reply(404,{error:'Classroom not found.'});
+  if(b.action==='class-skills'){
+   const enabled=await resultsReady(db),pitchDetailsEnabled=enabled&&await pitchEvidenceReady(db),rhythmDetailsEnabled=enabled&&await rhythmEvidenceReady(db);
+   if(!enabled)return reply(200,{classId:b.classId,resultsEnabled:false,results:[],limitPerStudent:30,totalRuns:0});
+   // Bounded, equal per-student history window. Only active students in the owned classroom.
+   const [result,count]=await db.batch([
+    db.prepare('WITH recent AS (SELECT r.*,ROW_NUMBER() OVER(PARTITION BY r.student_id ORDER BY r.created_at DESC,r.rowid DESC) AS rn FROM ub_activity_results r JOIN ub_students s ON s.id=r.student_id AND s.class_id=r.class_id WHERE r.class_id=? AND s.revoked_at IS NULL) SELECT r.student_id,r.assignment_id,a.title,r.step,r.activity,r.mode,r.correct,r.total,r.pitch,r.rhythm,r.goal,r.instrument,r.created_at,a.config'+(pitchDetailsEnabled?',r.pitch_evidence':'')+(rhythmDetailsEnabled?',r.rhythm_evidence':'')+' FROM recent r JOIN ub_activity_assignments a ON a.id=r.assignment_id AND a.class_id=r.class_id WHERE r.rn<=30 ORDER BY r.student_id,r.rn').bind(b.classId),
+    db.prepare('SELECT COUNT(*) AS n FROM ub_activity_results r JOIN ub_students s ON s.id=r.student_id AND s.class_id=r.class_id WHERE r.class_id=? AND s.revoked_at IS NULL').bind(b.classId)
+   ]);
+   const results=result.results.map(({config,...r})=>{let task_settings=null;try{const step=JSON.parse(config)[3][r.step];if(step)task_settings=[step[5],step[6],step[7]];}catch{}return {...r,task_settings};});
+   return reply(200,{classId:b.classId,resultsEnabled:true,pitchDetailsEnabled,rhythmDetailsEnabled,results,limitPerStudent:30,totalRuns:count.results[0]?.n||0});
+  }
   if(b.action==='student-profile'){
    const s=await db.prepare('SELECT id,alias,instrument,avatar_id,revoked_at FROM ub_students WHERE id=? AND class_id=?').bind(String(b.studentId||''),b.classId).first();if(!s)return reply(404,{error:'Student not found.'});
    const enabled=await resultsReady(db);
