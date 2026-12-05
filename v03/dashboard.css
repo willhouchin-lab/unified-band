@@ -99,3 +99,11 @@
 
 /* Programmatically focused onboarding heading is not an interactive control. */
 .ub-profile-setup #setupTitle:focus{outline:none;}
+
+/* One destination at a time: Home is the next-lesson hero, not a long dashboard. */
+body.ub-dashboard .ub-assignment-status:empty{display:none}
+body.ub-dashboard .ub-assignment-status:not(:empty){color:#9a3900;background:#fff4df;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+body.ub-dashboard[data-student-view=trophies] .ub-bottom,body.ub-dashboard[data-student-view=myProgress] .ub-bottom{grid-template-columns:minmax(0,1fr)}
+body.ub-dashboard[data-student-view=practice] #practice .ub-section-title,body.ub-dashboard[data-student-view=assignments] #assignments .ub-section-title{margin-top:0}
+body.ub-dashboard[data-student-view=home] #nextLessonHero{margin-top:0}
+body.ub-dashboard #greeting:focus{outline:none}

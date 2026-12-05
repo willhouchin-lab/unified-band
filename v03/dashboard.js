@@ -19,7 +19,7 @@ if(classroom){
  player=classroom.student.alias;avatar=P.find(classroom.student.avatarId)?.id||'';p=S.normalize({...p,instrument:classroom.student.instrument||S.defaults.instrument});entered=!!avatar&&!!classroom.student.instrument;
  S.setDisplayName(player);if(avatar)P.save(avatar,store);else try{store?.removeItem('ub-avatar-v1');}catch{}
  $('stepName').hidden=true;$('profilePrivacy').textContent='Your classroom ID, instrument and avatar are saved with your class.';$('profileIntro').textContent='Choose your instrument and avatar.';
- $('lessonsLink').href='#assignments';$('allLessons').href='#assignments';$('allLessons').textContent='See my assignments →';$('classroomEntry').hidden=true;$('classroomLogout').hidden=false;$('assignments').hidden=false;
+ $('lessonsLink').href='#assignments';$('allLessons').href='#assignments';$('allLessons').textContent='See my assignments →';$('classroomEntry').hidden=true;$('classroomLogout').hidden=false;$('assignments').hidden=true;
  $('dashboardPrivacy').textContent='Your teacher can see your assigned lesson progress. Free Practice settings stay on this browser.';
  for(const a of document.querySelectorAll('.ub-nav footer a'))if(a.id!=='classroomEntry')a.hidden=true;
  $('classroomLogout').onclick=async()=>{try{await classroomApi({action:'logout'});exitClassroom();}catch(e){if(e.status===401)exitClassroom();else $('assignmentStatus').textContent='Could not sign out. Try again.';}};
@@ -50,10 +50,10 @@ function drawLesson(){if(classroom){drawAssigned();return;}const lessons=L.begin
 function drawAssigned(){
  const progress=classroom.assignments.map(a=>{const lesson=a.kind==='activity'?L.unpack(a.config):L.templateLesson(a.lessonId);if(!lesson)return null;const m=a.kind==='activity'?(a.completedMask??(a.mask===3?L.allMask(lesson):0)):a.mask;return {...a,lesson,n:L.count(lesson,m)};}).filter(Boolean);
  const next=progress.find(a=>a.n<a.lesson.steps.length),done=progress.reduce((n,a)=>n+a.n,0),total=progress.reduce((n,a)=>n+a.lesson.steps.length,0);
- $('heroTitle').textContent=next?next.title:progress.length?'You finished your assignments!':'No assignments yet';
- $('heroDescription').textContent=next?next.lesson.objective:progress.length?'Practice a lesson again or explore Free Practice.':'Check with your teacher or explore Free Practice.';
+ $('heroTitle').textContent=next?next.title:progress.length?'You finished your assignments!':'No assignments yet';$('homeLessonProgress').hidden=!next&&!progress.length;
+ $('heroDescription').textContent=next?next.lesson.objective:progress.length?'All caught up! Your teacher will assign your next lesson.':'Your next lesson will appear here when your teacher assigns it.';
  $('lessonProgress').max=next?next.lesson.steps.length:Math.max(1,total);$('lessonProgress').value=next?next.n:done;$('lessonProgressText').textContent=(next?next.n:done)+' of '+(next?next.lesson.steps.length:total)+' '+(next?.kind==='activity'?'activities completed':'steps completed');
- $('continueLesson').textContent=next?(next.n?'▶ Continue lesson →':'▶ Start lesson →'):progress.length?'Review assignments →':'Explore Free Practice →';$('continueLesson').href=next?assignedURL(next):progress.length?'#assignments':'#practice';
+ $('continueLesson').textContent=next?(next.n?'▶ Continue lesson →':'▶ Start lesson →'):'Review assignments →';$('continueLesson').href=next?assignedURL(next):'#assignments';$('continueLesson').hidden=!next&&!progress.length;
  $('overallProgress').textContent=done+' of '+total+' assigned learning steps completed.';$('progressRows').replaceChildren();$('assignmentRows').replaceChildren();
  if(!progress.length)$('assignmentRows').append(el('p','','No assignments yet.'));
  for(const a of progress){const row=el('div','ub-progress-row'),copy=el('div');copy.append(el('strong','',a.title),el('small','',a.n===a.lesson.steps.length?'✓ Complete':a.n?'In progress':'Not started'));const link=el('a','',a.n===a.lesson.steps.length?'Practice again →':a.n?'Continue →':'Start lesson →');link.href=assignedURL(a);row.append(copy,link);$('assignmentRows').append(row);const pr=el('div','ub-progress-row');pr.append(el('span','',a.title),el('span','',a.n+' / '+a.lesson.steps.length));$('progressRows').append(pr);}
@@ -78,7 +78,26 @@ function drawActivities(){
 function settingsUI(){S.apply(p,Object.fromEntries(settings.map(k=>[k,k])));$('chips').replaceChildren();for(let d=0;d<5;d++){const n=UB.pitch(d,p.instrument),on=S.pitches(p.pitches).includes(d),b=button((on?'✓ ':'')+n.solfege,()=>{const next=S.toggle(p,d);if(next===p){$('pitchHelp').textContent='Keep at least one note selected.';return;}p=next;saveSettings();$('chips').children[d].focus();});b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',n.solfege);b.style.background=on?n.color:'white';b.style.color=on&&d===4?'white':'#111';$('chips').append(b);}$('rhythmButtons').replaceChildren();for(const t of S.rhythmTypes){const on=S.rhythms(p.rhythms).includes(t),b=button('',()=>{const next=S.toggleRhythm(p,t);if(next===p){$('pitchHelp').textContent='Keep at least one sounding rhythm selected.';return;}p=next;saveSettings();$('rhythmButtons').children[S.rhythmTypes.indexOf(t)].focus();});b.innerHTML='<span class="rhythm-setting-symbol" aria-hidden="true">'+({ta:'♩',tadi:'♫',rest:'&#58597;',half:'&#xE1D3;',halfrest:'&#58596;'})[t]+'</span> '+S.rhythmNames[t]+(on?' ✓':'');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',S.rhythmNames[t]);$('rhythmButtons').append(b);}$('tempoValue').textContent=p.tempo;$('tempoDown').disabled=+p.tempo===50;$('tempoUp').disabled=+p.tempo===120;}
 function saveSettings(){settingsUI();drawActivities();$('saved').textContent=S.save(store,p)?'Practice settings saved on this device.':'Settings travel with activity links.';}
 $('tempoDown').onclick=()=>{p=S.normalize({...p,tempo:String(Math.max(50,+p.tempo-5))});saveSettings();};$('tempoUp').onclick=()=>{p=S.normalize({...p,tempo:String(Math.min(120,+p.tempo+5))});saveSettings();};for(const k of settings)$(k).addEventListener('change',()=>{p=S.normalize({...p,[k]:$(k).checked});saveSettings();});$('reset').onclick=()=>{p={...S.defaults,instrument:p.instrument};saveSettings();};
-function route(focus=false){const hash=location.hash||'',match=hash.match(/^#practice-(read|listen|play|create)$/);category=match?match[1]:null;drawActivities();const target=match?'practice':hash==='#supports'||hash==='#settings'||hash==='#vocabulary'?'settings':hash==='#practice'?'practice':hash==='#trophies'?'trophies':hash==='#myProgress'?'myProgress':hash==='#assignments'?'assignments':'home';for(const a of document.querySelectorAll('.ub-nav > a')){const h=a.getAttribute('href'),active=target==='home'?h==='student.html':target==='settings'?h==='#settings'||h==='#supports':h==='#'+target;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}if(target==='settings'){$('supports').open=true;$('vocabulary').open=true;}if(target!=='home'){const dest=match?$('practice-'+match[1]):$(target);dest?.scrollIntoView?.({block:'start'});if(match&&focus)dest?.querySelector('h3')?.focus({preventScroll:true});}}
+function route(focus=false){
+ const hash=location.hash||'',match=hash.match(/^#practice-(read|listen|play|create)$/);category=match?match[1]:null;
+ const target=match?'practice':hash==='#supports'||hash==='#settings'||hash==='#vocabulary'?'settings':hash==='#practice'?'practice':hash==='#trophies'?'trophies':hash==='#myProgress'?'myProgress':hash==='#assignments'&&classroom?'assignments':'home';
+ const hero=$('nextLessonHero'),bottom=$('studentProgressViews');
+ hero.hidden=target!=='home';
+ $('assignments').hidden=target!=='assignments';
+ $('practice').hidden=target!=='practice';
+ bottom.hidden=target!=='trophies'&&target!=='myProgress';
+ $('trophies').hidden=target!=='trophies';
+ $('myProgress').hidden=target!=='myProgress';
+ $('settings').hidden=target!=='settings';
+ $('dashboardPrivacy').hidden=target!=='settings';
+ document.body.dataset.studentView=target;
+ const headings={home:'Welcome, '+player+'!',assignments:'My Assignments',practice:'Free Practice',trophies:'Trophy Case',myProgress:'My Progress',settings:'Settings'};
+ $('greeting').textContent=headings[target];
+ for(const a of document.querySelectorAll('.ub-nav > a')){const h=a.getAttribute('href'),active=target==='home'?h==='student.html':target==='settings'?h==='#settings'||h==='#supports':h==='#'+target;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+ if(target==='practice')drawActivities();
+ if(target==='settings'){$('supports').open=true;$('vocabulary').open=true;}
+ if(focus){if(match){const dest=$('practice-'+match[1]);dest?.scrollIntoView?.({block:'start'});dest?.querySelector('h3')?.focus({preventScroll:true});}else{window.scrollTo({top:0,behavior:'instant'});$('greeting').focus({preventScroll:true});}}
+}
 function show(){$('welcome').hidden=true;$('dashboard').hidden=false;$('greeting').textContent='Welcome, '+player+'!';$('profileName').textContent=player;$('instrumentGreeting').textContent=icons[p.instrument]+' '+p.instrument;P.image($('currentAvatar'),avatar);drawLesson();saveSettings();try{history.replaceState(null,'','student.html'+(classroom?'?classroom=1':'')+(location.hash||''));}catch{}route();}
 $('settingsNav').onclick=()=>{$('supports').open=true;$('vocabulary').open=true;};window.addEventListener('hashchange',()=>{if(entered&&!$('dashboard').hidden)route(true);});
 window.addEventListener('pageshow',()=>{if(entered&&!$('dashboard').hidden){if(classroom)refreshClassroom();else drawLesson();route();}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&classroom&&entered&&!$('dashboard').hidden)refreshClassroom();});if(entered)show();else openSetup();
