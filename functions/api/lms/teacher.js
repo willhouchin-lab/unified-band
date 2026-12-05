@@ -85,7 +85,7 @@ export async function onRequest({request,env}){
    const lessonTargets=await targetReady(db),activityTargets=await targetReady(db,true);
    const [classes,students,assignments,progress]=await db.batch([
     db.prepare('SELECT id,label FROM ub_classes WHERE teacher_id=? ORDER BY created_at,id').bind(tid),
-    db.prepare('SELECT s.id,s.class_id,s.alias,s.instrument,s.revoked_at FROM ub_students s JOIN ub_classes c ON c.id=s.class_id WHERE c.teacher_id=? ORDER BY s.created_at,s.id').bind(tid),
+    db.prepare('SELECT s.id,s.class_id,s.alias,s.instrument,s.avatar_id,s.revoked_at FROM ub_students s JOIN ub_classes c ON c.id=s.class_id WHERE c.teacher_id=? ORDER BY s.created_at,s.id').bind(tid),
     db.prepare('SELECT a.id,a.class_id,a.lesson_id'+(lessonTargets?',a.target_student_id':',NULL AS target_student_id')+' FROM ub_assignments a JOIN ub_classes c ON c.id=a.class_id WHERE c.teacher_id=? ORDER BY a.created_at,a.id').bind(tid),
     db.prepare('SELECT p.student_id,p.assignment_id,p.step_mask FROM ub_progress p JOIN ub_classes c ON c.id=p.class_id WHERE c.teacher_id=?').bind(tid)
    ]);
