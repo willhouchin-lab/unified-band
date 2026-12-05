@@ -31,6 +31,17 @@ async function activitiesReady(db){const q=await db.prepare("SELECT COUNT(*) AS 
 async function targetReady(db,activity=false){const q=await db.prepare(activity?'PRAGMA table_info(ub_activity_assignments)':'PRAGMA table_info(ub_assignments)').all();return q.results.some(c=>c.name==='target_student_id');}
 async function stepTrackingReady(db){const q=await db.prepare('PRAGMA table_info(ub_activity_progress)').all();return q.results.some(c=>c.name==='completed_mask');}
 async function resultsReady(db){const row=await db.prepare("SELECT 1 AS ready FROM sqlite_master WHERE type='table' AND name='ub_activity_results'").first();return !!row;}
+function validatePitchEvidence(step,score){
+ const raw=score.pitchEvidence;if(raw===undefined)return null;
+ if(!['note','finger'].includes(step[0])||!Array.isArray(raw)||!raw.length||raw.length>score.total)return false;
+ const allowed=String(step[5]).split(',').map(Number),build=step[0]==='finger'&&step[2]==='build',reverse=step[0]==='finger'&&step[2]==='finger',seen=new Set();let count=0,correct=0;
+ for(const row of raw){if(!Array.isArray(row)||row.length!==4||!row.every(Number.isInteger))return false;const [degree,flags,answer,n]=row,key=[degree,flags,answer].join(',');
+ if(!allowed.includes(degree)||flags<0||flags>15||(flags&4)&&!(flags&8)||step[0]==='note'&&(flags&2)||reverse&&(flags&12)||n<1||n>score.total||seen.has(key))return false;
+ if(build?answer!==degree&&answer!==-1:!allowed.includes(answer))return false;
+ seen.add(key);count+=n;if(answer===degree)correct+=n;}
+ return count===score.total&&correct===score.correct?JSON.stringify(raw):false;
+}
+async function pitchEvidenceReady(db){const q=await db.prepare('PRAGMA table_info(ub_activity_results)').all();return q.results.some(c=>c.name==='pitch_evidence');}
 function validateResult(step,raw){
  if(!Array.isArray(step)||!raw||typeof raw!=='object'||Array.isArray(raw))return null;
  const [activity,,mode]=step,settings=step[10]||[10,70,1],goal=settings[1];
@@ -93,13 +104,14 @@ export async function onRequest({request,env}){
    const a=await db.prepare('SELECT id,config FROM ub_activity_assignments WHERE id=? AND class_id=?'+(activityTargets?' AND (target_student_id IS NULL OR target_student_id=?)':'')).bind(...(activityTargets?[b.assignmentId,s.class_id,s.id]:[b.assignmentId,s.class_id])).first();
    if(!a)return reply(404,{error:'Assignment not found.'});
    const step=JSON.parse(a.config)[3][b.step],v=validateResult(step,b.score);if(!v)return reply(400,{error:'Result does not match this activity.'});
+   const detail=validatePitchEvidence(step,b.score);if(detail===false)return reply(400,{error:'Pitch evidence does not match this activity result.'});const detailed=await pitchEvidenceReady(db);
    const t=await hash(token(request));
-   const row=await db.prepare(`INSERT INTO ub_activity_results(class_id,student_id,assignment_id,step,attempt_id,activity,mode,correct,total,pitch,rhythm,goal,instrument)
-   SELECT a.class_id,s.id,a.id,?,?,?,?,?,?,?,?,?,s.instrument
+   const row=await db.prepare(`INSERT INTO ub_activity_results(class_id,student_id,assignment_id,step,attempt_id,activity,mode,correct,total,pitch,rhythm,goal,instrument${detailed?',pitch_evidence':''})
+   SELECT a.class_id,s.id,a.id,?,?,?,?,?,?,?,?,?,s.instrument${detailed?',?':''}
    FROM ub_activity_assignments a JOIN ub_students s ON s.class_id=a.class_id JOIN ub_sessions x ON x.student_id=s.id
    WHERE a.id=? AND a.config=? AND s.id=? AND s.alias=? AND s.revoked_at IS NULL AND s.instrument=? AND x.token_hash=? AND x.expires_at>?
    ${activityTargets?'AND (a.target_student_id IS NULL OR a.target_student_id=s.id)':''}
-   ON CONFLICT(student_id,assignment_id,step,attempt_id) DO NOTHING RETURNING attempt_id`).bind(b.step,b.attemptId,v.activity,v.mode,v.correct,v.total,v.pitch,v.rhythm,v.goal,a.id,a.config,s.id,s.alias,s.instrument,t,now()).first();
+   ON CONFLICT(student_id,assignment_id,step,attempt_id) DO NOTHING RETURNING attempt_id`).bind(b.step,b.attemptId,v.activity,v.mode,v.correct,v.total,v.pitch,v.rhythm,v.goal,...(detailed?[detail]:[]),a.id,a.config,s.id,s.alias,s.instrument,t,now()).first();
    if(row)return reply(201,{ok:true});
    const existing=await db.prepare('SELECT r.attempt_id FROM ub_activity_results r JOIN ub_students s ON s.id=r.student_id JOIN ub_sessions x ON x.student_id=s.id WHERE r.student_id=? AND r.assignment_id=? AND r.step=? AND r.attempt_id=? AND s.revoked_at IS NULL AND x.token_hash=? AND x.expires_at>?').bind(s.id,a.id,b.step,b.attemptId,t,now()).first();
    return existing?reply(200,{ok:true}):reply(409,{error:'Performance result could not be saved.'});
