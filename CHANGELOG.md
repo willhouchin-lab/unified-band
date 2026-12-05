@@ -139,3 +139,9 @@
 - Added reduced/full/treble staff modes, selectable scaffolds, four-measure generation, synthesized playback with count-in and highlighting, fingering reference and source notes.
 - Added randomized invariant tests and initial project specifications.
 - No student-facing games or hosting yet.
+
+
+## Arcade / Pitch Runner review prototype
+- Separate Crystal Moon arcade page and hub, linked from student dashboard on review branch; original Platform Adventure unchanged.
+- Canvas-rendered original procedural pixel-art prototype, fixed 24-step Do/Re/Mi pitch course, S/D/F keyboard and touch controls, four falls, score/combo/crystals, adjustable response window and untimed practice. Uses approved instrument pitch mappings and existing sample banks; no persistent scores or student data.
+- Model checks passed in development isolate; Node regression file added. Actual browser, Chromebook, sound and visual review outstanding. Prototype is pitch-triggered discrete platform jumping, not continuous auto-run or rhythm scoring. No soundtrack or external game library in this first pass. Review before deployment.
