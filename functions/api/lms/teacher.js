@@ -168,6 +168,18 @@ export async function onRequest({request,env}){
    const result=await db.prepare('DELETE FROM '+table+' WHERE id=? AND class_id=? AND EXISTS (SELECT 1 FROM ub_classes WHERE id=? AND teacher_id=?) RETURNING id').bind(b.assignmentId,b.classId,b.classId,tid).first();
    return result?reply(200,{ok:true,id:result.id}):reply(404,{error:'Assignment not found.'});
   }
+  if(b.action==='assign-activity-group'){
+   if(!await activitiesReady(db)||!await targetReady(db,true))return reply(409,{error:'Individual activity assignments are not enabled.'});
+   const ids=b.studentIds;if(!Array.isArray(ids)||ids.length<1||ids.length>30||ids.some(id=>typeof id!=='string'||!id||id.length>80)||new Set(ids).size!==ids.length)return reply(400,{error:'Choose 1–30 distinct active students.'});
+   const a=activityConfig(b.config);if(!a)return reply(400,{error:'Choose 1–8 supported activities without imported music.'});
+   const items=JSON.stringify(ids.map(student=>({student,id:crypto.randomUUID()})));
+   // One statement: insert all individual assignments or none if any selected student is no longer eligible.
+   const q=await db.prepare(`WITH wanted AS (SELECT json_extract(value,'$.student') AS student,json_extract(value,'$.id') AS id FROM json_each(?)),
+    eligible AS (SELECT w.student,w.id FROM wanted w JOIN ub_students s ON s.id=w.student WHERE s.class_id=? AND s.revoked_at IS NULL)
+    INSERT INTO ub_activity_assignments(id,class_id,title,config,target_student_id)
+    SELECT id,?,?,?,student FROM eligible WHERE (SELECT COUNT(*) FROM eligible)=? RETURNING id`).bind(items,b.classId,b.classId,a.title,a.config,ids.length).all();
+   return q.results.length===ids.length?reply(201,{ok:true,count:q.results.length}):reply(409,{error:'One or more selected students are no longer active in this classroom. No assignments were created. Refresh the roster.'});
+  }
   if(b.action==='assign-activity'||b.action==='assign'){
    const isActivity=b.action==='assign-activity',target=b.studentId==null?null:b.studentId;
    if(target!==null&&(typeof target!=='string'||!await db.prepare('SELECT id FROM ub_students WHERE id=? AND class_id=? AND revoked_at IS NULL').bind(target,b.classId).first()))return reply(400,{error:'Select an active student in this classroom.'});
