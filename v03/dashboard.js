@@ -46,20 +46,68 @@ function drawSetup(){
 $('welcomeForm').onsubmit=async e=>{e.preventDefault();if($('setupNext').disabled)return;draft.name=classroom?player:$('displayName').value.trim().slice(0,40);if(!draft.name){$('setupStatus').textContent='Enter a name or nickname.';$('displayName').focus();return;}if(!S.values.instrument.includes(draft.instrument)){$('setupStatus').textContent='Choose your instrument first.';$('instrumentButtons').children[0]?.focus();return;}if(!P.find(draft.avatar)){$('setupStatus').textContent='Choose an avatar first.';$('avatarButtons').children[0]?.focus();return;}const next=S.normalize({...p,instrument:draft.instrument});if(classroom){$('setupNext').disabled=true;$('setupStatus').textContent='Saving your profile…';try{await classroomApi({action:'profile',alias:player,instrument:draft.instrument,avatarId:draft.avatar});classroom.student.instrument=draft.instrument;classroom.student.avatarId=draft.avatar;}catch(e){$('setupStatus').textContent=e.message;return;}finally{$('setupNext').disabled=false;}}if(!S.save(store,next)||!P.save(draft.avatar,store)||!S.setDisplayName(draft.name)){$('setupStatus').textContent='Browser storage is unavailable. Enable local and session storage to save your profile.';return;}p=next;avatar=draft.avatar;player=draft.name;entered=true;editing=false;show();$('changeProfile').focus();};
 $('setupCancel').onclick=()=>{if(entered){editing=false;show();$('changeProfile').focus();}};$('changeProfile').onclick=()=>openSetup(true);
 
-function drawLesson(){if(classroom){drawAssigned();return;}const lessons=L.beginner,progress=lessons.map(l=>({lesson:l,mask:L.loadProgress(l),n:L.count(l,L.loadProgress(l))}));const next=progress.find(x=>x.n<x.lesson.steps.length)||null,done=progress.reduce((n,x)=>n+x.n,0),total=lessons.reduce((n,l)=>n+l.steps.length,0);$('heroTitle').textContent=next?next.lesson.title:'You finished these lessons!';$('heroDescription').textContent=next?next.lesson.objective:'Choose a lesson to practice again, or explore Free Practice.';$('lessonProgress').max=next?next.lesson.steps.length:total;$('lessonProgress').value=next?next.n:done;$('lessonProgressText').textContent=(next?next.n:done)+' of '+(next?next.lesson.steps.length:total)+' steps';$('continueLesson').textContent=next?(next.n?'▶ Continue lesson →':'▶ Start lesson →'):'Review lessons →';$('continueLesson').href=next?L.lessonURL(next.lesson,p.instrument):'lessons.html';$('overallProgress').textContent=done+' of '+total+' lesson activities completed in this tab.';drawTrophies(progress);$('progressRows').replaceChildren();for(const x of progress){const row=el('div','ub-progress-row');row.append(el('span','',x.lesson.title),el('span','',x.n+' / '+x.lesson.steps.length));$('progressRows').append(row);}}
+function lessonArt(step){
+ if(!step)return null;
+ const key=({note:'activity-note',finger:'activity-finger',rhythm:'activity-rhythm-'+step.mode,play:'activity-play',listen:({detect:'activity-pitch-detect',echo:'activity-melody-echo',puzzle:'activity-melody-puzzle'})[step.mode],song:'activity-song',space:'activity-space',compose:'activity-compose'})[step.a];
+ return key&&window.UBDesignArt?.[key];
+}
+function lessonName(x){return x.title||x.lesson.title;}
+function lessonLink(x){return classroom?assignedURL(x):L.lessonURL(x.lesson,p.instrument);}
+function lessonSegments(x){const host=el('div','ub-lesson-segments');host.setAttribute('aria-label',x.n+' of '+x.lesson.steps.length+' activities completed');for(let i=0;i<x.lesson.steps.length;i++){const done=L.completed(x.lesson,x.mask,i),seg=el('span','ub-lesson-segment'+(done?' done':''));seg.setAttribute('aria-hidden','true');host.append(seg);}return host;}
+function stateLabel(x){return x.n===x.lesson.steps.length?'✓ Complete':x.n?'In progress':'Not started';}
+function stateClass(x){return x.n===x.lesson.steps.length?' complete':x.n?' underway':' waiting';}
+function emptyView(text,href,label){const box=el('div','ub-view-empty');box.append(el('span','ub-empty-symbol','♫'),el('p','',text));if(href){const link=el('a','ub-view-link',label);link.href=href;box.append(link);}return box;}
+function lessonRow(x,index,next,showAction=true){
+ const card=el('article','ub-lesson-row'+stateClass(x)+(x===next?' is-next':''));
+ const art=el('div','ub-lesson-art'),src=lessonArt(x.lesson.steps.find(s=>lessonArt(s)));
+ if(src){const img=el('img');img.src=src;img.alt='';art.append(img);}else{const icon=el('span','','♫');icon.setAttribute('aria-hidden','true');art.append(icon);}
+ const copy=el('div','ub-lesson-copy'),top=el('div','ub-lesson-meta'),tag=el('span','ub-lesson-state'+stateClass(x),stateLabel(x));top.append(el('span','ub-lesson-index','LESSON '+(index+1)),tag);if(x===next)top.append(el('span','ub-next-label','UP NEXT'));
+ copy.append(top,el('h3','',lessonName(x)));if(showAction&&x.lesson.objective)copy.append(el('p','ub-lesson-objective',x.lesson.objective));
+ const meter=el('div','ub-lesson-meter');meter.append(lessonSegments(x),el('span','ub-lesson-count',x.n+' / '+x.lesson.steps.length+' activities'));copy.append(meter);card.append(art,copy);
+ if(showAction){const link=el('a','ub-lesson-action'+(x===next?' primary':''),x.n===x.lesson.steps.length?'Practice again →':x.n?'Continue →':'Start lesson →');link.href=lessonLink(x);card.append(link);}
+ return card;
+}
+function drawLesson(){
+ if(classroom){drawAssigned();return;}
+ const progress=L.beginner.map(l=>{const mask=L.loadProgress(l);return {lesson:l,mask,n:L.count(l,mask)};}),next=progress.find(x=>x.n<x.lesson.steps.length)||null,done=progress.reduce((n,x)=>n+x.n,0),total=progress.reduce((n,l)=>n+l.lesson.steps.length,0);
+ $('heroTitle').textContent=next?next.lesson.title:'You finished these lessons!';$('heroDescription').textContent=next?next.lesson.objective:'Choose a lesson to practice again, or explore Free Practice.';$('lessonProgress').max=next?next.lesson.steps.length:total;$('lessonProgress').value=next?next.n:done;$('lessonProgressText').textContent=(next?next.n:done)+' of '+(next?next.lesson.steps.length:total)+' steps';$('continueLesson').textContent=next?(next.n?'▶ Continue lesson →':'▶ Start lesson →'):'Review lessons →';$('continueLesson').href=next?L.lessonURL(next.lesson,p.instrument):'lessons.html';
+ drawProgress(progress);drawTrophies(progress);
+}
 function drawAssigned(){
- const progress=classroom.assignments.map(a=>{const lesson=a.kind==='activity'?L.unpack(a.config):L.templateLesson(a.lessonId);if(!lesson)return null;const m=a.kind==='activity'?(a.completedMask??(a.mask===3?L.allMask(lesson):0)):a.mask;return {...a,lesson,n:L.count(lesson,m)};}).filter(Boolean);
+ const progress=classroom.assignments.map(a=>{const lesson=a.kind==='activity'?L.unpack(a.config):L.templateLesson(a.lessonId);if(!lesson)return null;const mask=a.kind==='activity'?(a.completedMask??(a.mask===3?L.allMask(lesson):0)):a.mask;return {...a,lesson,mask,n:L.count(lesson,mask)};}).filter(Boolean);
  const next=progress.find(a=>a.n<a.lesson.steps.length),done=progress.reduce((n,a)=>n+a.n,0),total=progress.reduce((n,a)=>n+a.lesson.steps.length,0);
  $('heroTitle').textContent=next?next.title:progress.length?'You finished your assignments!':'No assignments yet';$('homeLessonProgress').hidden=!next&&!progress.length;
  $('heroDescription').textContent=next?next.lesson.objective:progress.length?'All caught up! Your teacher will assign your next lesson.':'Your next lesson will appear here when your teacher assigns it.';
  $('lessonProgress').max=next?next.lesson.steps.length:Math.max(1,total);$('lessonProgress').value=next?next.n:done;$('lessonProgressText').textContent=(next?next.n:done)+' of '+(next?next.lesson.steps.length:total)+' '+(next?.kind==='activity'?'activities completed':'steps completed');
  $('continueLesson').textContent=next?(next.n?'▶ Continue lesson →':'▶ Start lesson →'):'Review assignments →';$('continueLesson').href=next?assignedURL(next):'#assignments';$('continueLesson').hidden=!next&&!progress.length;
- $('overallProgress').textContent=done+' of '+total+' assigned learning steps completed.';$('progressRows').replaceChildren();$('assignmentRows').replaceChildren();
- if(!progress.length)$('assignmentRows').append(el('p','','No assignments yet.'));
- for(const a of progress){const row=el('div','ub-progress-row'),copy=el('div');copy.append(el('strong','',a.title),el('small','',a.n===a.lesson.steps.length?'✓ Complete':a.n?'In progress':'Not started'));const link=el('a','',a.n===a.lesson.steps.length?'Practice again →':a.n?'Continue →':'Start lesson →');link.href=assignedURL(a);row.append(copy,link);$('assignmentRows').append(row);const pr=el('div','ub-progress-row');pr.append(el('span','',a.title),el('span','',a.n+' / '+a.lesson.steps.length));$('progressRows').append(pr);}
- drawTrophies(progress);
+ const rows=$('assignmentRows');rows.replaceChildren();
+ if(!progress.length)rows.append(emptyView('No lessons assigned yet. Your teacher will add your next lesson here.'));
+ else {
+  for(const [label,list] of [['Ready to play',progress.filter(x=>x.n<x.lesson.steps.length)],['Completed lessons',progress.filter(x=>x.n===x.lesson.steps.length)]]){
+   if(!list.length)continue;const group=el('div','ub-lesson-group');group.append(el('h3','ub-group-label',label));for(const x of list)group.append(lessonRow(x,progress.indexOf(x),next));rows.append(group);
+  }
+ }
+ drawProgress(progress);drawTrophies(progress);
 }
-function drawTrophies(progress){const earned=progress.filter(x=>x.n===x.lesson.steps.length).length;$('trophyCount').textContent=earned+' of '+progress.length+' lesson trophies earned';$('trophyList').replaceChildren();for(const x of progress){const won=x.n===x.lesson.steps.length,card=el('a','ub-trophy-item'+(won?' earned':''));card.href=classroom?assignedURL(x):L.lessonURL(x.lesson,p.instrument,won);const symbol=el('span','trophy-medal',won?'🏆':'☆');symbol.setAttribute('aria-hidden','true');const copy=el('span');copy.append(el('strong','',x.lesson.title),el('small','',won?'Earned!':x.n+' of '+x.lesson.steps.length+' steps'));card.append(symbol,copy);$('trophyList').append(card);}}
+function drawProgress(progress){
+ const done=progress.reduce((n,x)=>n+x.n,0),total=progress.reduce((n,x)=>n+x.lesson.steps.length,0),complete=progress.filter(x=>x.n===x.lesson.steps.length).length,started=progress.filter(x=>x.n>0&&x.n<x.lesson.steps.length).length,pct=total?Math.round(done/total*100):0;
+ $('overallProgress').textContent=done+' of '+total+' activities complete';
+ $('overallPercent').textContent=total?pct+'%':'—';$('overallRing').style.setProperty('--completion',pct+'%');$('overallRing').setAttribute('aria-label',total?pct+' percent of activities complete':'No activities assigned');
+ const metrics=$('progressMetrics');metrics.replaceChildren();for(const [value,label,kind] of [[complete,'Lessons completed','complete'],[started,'In progress','underway'],[progress.length-complete-started,'Not started','waiting']]){const box=el('div','ub-progress-metric '+kind);box.append(el('strong','',String(value)),el('span','',label));metrics.append(box);}
+ const rows=$('progressRows');rows.replaceChildren();if(!progress.length)rows.append(emptyView('Your progress will appear here as you work on lessons.'));else for(const [i,x] of progress.entries())rows.append(lessonRow(x,i,null,false));
+}
+function drawTrophies(progress){
+ const earned=progress.filter(x=>x.n===x.lesson.steps.length).length;
+ $('trophyCount').textContent=earned+' of '+progress.length+' trophies earned';
+ const host=$('trophyList');host.replaceChildren();
+ if(!progress.length){host.append(emptyView('Your trophies will appear here when you finish lessons.'));return;}
+ for(const [label,list] of [['Your trophies',progress.filter(x=>x.n===x.lesson.steps.length)],['Trophies to earn',progress.filter(x=>x.n<x.lesson.steps.length)]]){
+  if(!list.length)continue;const group=el('section','ub-trophy-group');group.append(el('h3','ub-group-label',label));const grid=el('div','ub-trophy-grid');
+  for(const x of list){const won=x.n===x.lesson.steps.length,card=el('a','ub-trophy-card'+(won?' earned':' locked'));card.href=lessonLink(x);const medal=el('div','ub-trophy-emblem');medal.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="ub-trophy-disc"/><path d="M31 26H69V48Q69 64 50 66Q31 64 31 48Z" class="ub-trophy-cup"/><path d="M31 32H19V40Q19 55 33 55M69 32H81V40Q81 55 67 55M50 66V79M35 82H65" class="ub-trophy-outline"/><path d="m50 36 4 8 9 1-7 7 2 9-8-4-8 4 2-9-7-7 9-1Z" class="ub-trophy-star"/></svg>';
+  card.append(medal,el('strong','',lessonName(x)),el('span','ub-trophy-status',won?'✓ Earned':x.n+' of '+x.lesson.steps.length+' activities'));grid.append(card);}
+  group.append(grid);host.append(group);
+ }
+}
 function drawActivities(){
  const grid=$('categoryButtons');grid.replaceChildren();
  for(const g of groups){

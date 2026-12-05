@@ -107,3 +107,59 @@ body.ub-dashboard[data-student-view=trophies] .ub-bottom,body.ub-dashboard[data-
 body.ub-dashboard[data-student-view=practice] #practice .ub-section-title,body.ub-dashboard[data-student-view=assignments] #assignments .ub-section-title{margin-top:0}
 body.ub-dashboard[data-student-view=home] #nextLessonHero{margin-top:0}
 body.ub-dashboard #greeting:focus{outline:none}
+
+/* Student destination views — clear cards, real progress, shared brand. */
+.ub-dashboard .ub-student-view{min-width:0;margin:0;display:grid;gap:16px}
+.ub-dashboard .ub-view-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0}
+.ub-dashboard .ub-view-heading h2{margin:0;font-size:23px;letter-spacing:-.45px;line-height:1.2}
+.ub-dashboard .ub-view-heading p{margin:4px 0 0;font-size:15px;color:#53647a}
+.ub-dashboard .ub-view-heading a,.ub-dashboard .ub-view-link{font-size:14px;font-weight:750;color:#1554a5;text-decoration:none}
+.ub-dashboard .ub-view-refresh{font-size:14px;min-height:40px;padding:7px 11px}
+.ub-dashboard .ub-lesson-list,.ub-dashboard .ub-lesson-group{display:grid;gap:10px;min-width:0}
+.ub-dashboard .ub-lesson-group+.ub-lesson-group{margin-top:12px}
+.ub-dashboard .ub-group-label{margin:3px 0 2px;font-size:18px;font-weight:800;color:#14263e}
+.ub-dashboard .ub-lesson-row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:14px;background:#fff;border:1px solid #d6dfe9;border-radius:15px;padding:13px;box-shadow:0 2px 5px #14263e08;min-width:0}
+.ub-dashboard .ub-lesson-row.is-next{border:2px solid #d57b1d;box-shadow:0 3px 8px #14263e12;padding:12px}
+.ub-dashboard .ub-lesson-row.complete{border-color:#b6d9c9}
+.ub-dashboard .ub-lesson-art{width:76px;height:76px;display:grid;place-items:center;overflow:hidden;border-radius:13px;background:#e5eef8;color:#2459c4;font-size:39px;font-weight:850}
+.ub-dashboard .ub-lesson-art img{width:100%;height:100%;object-fit:contain}
+.ub-dashboard .ub-lesson-copy{display:grid;gap:5px;min-width:0}
+.ub-dashboard .ub-lesson-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ub-dashboard .ub-lesson-index{color:#53647a;font-size:10px;letter-spacing:.09em;font-weight:800}
+.ub-dashboard .ub-lesson-state,.ub-dashboard .ub-next-label{font-size:11px;font-weight:750;line-height:1.3;border-radius:5px;padding:3px 7px}
+.ub-dashboard .ub-lesson-state.complete{background:#dff3e9;color:#14643c}.ub-dashboard .ub-lesson-state.underway{background:#fff0d0;color:#855000}.ub-dashboard .ub-lesson-state.waiting{background:#edf1f6;color:#52677c}
+.ub-dashboard .ub-next-label{color:#8b4300;background:#ffe8c8;letter-spacing:.06em}
+.ub-dashboard .ub-lesson-copy h3{font-size:clamp(18px,2vw,23px);line-height:1.22;margin:0;overflow-wrap:anywhere}
+.ub-dashboard .ub-lesson-objective{font-size:14px;color:#53647a;margin:0;line-height:1.35;overflow-wrap:anywhere}
+.ub-dashboard .ub-lesson-meter{display:flex;align-items:center;gap:10px;min-width:0;margin-top:4px}
+.ub-dashboard .ub-lesson-segments{display:flex;flex:1;gap:4px;max-width:250px;min-width:45px}
+.ub-dashboard .ub-lesson-segment{height:8px;flex:1;min-width:0;border-radius:8px;background:#dce5ef}
+.ub-dashboard .ub-lesson-segment.done{background:#00805e}
+.ub-dashboard .ub-lesson-count{font-size:12px;color:#52677c;font-weight:650;white-space:nowrap}
+.ub-dashboard .ub-lesson-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #b8cce0;border-radius:10px;background:#f0f5fb;color:#14263e;font-size:14px;font-weight:750;text-decoration:none;white-space:nowrap}
+.ub-dashboard .ub-lesson-action.primary{background:#ff8200;color:#14263e;border-color:#d76b00;box-shadow:none;padding:8px 12px}
+.ub-dashboard .ub-lesson-action:hover{border-color:#2459c4;background:#e4eefb}.ub-dashboard .ub-lesson-action.primary:hover{background:#ff9a35}
+.ub-dashboard .ub-achievement-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;border-radius:18px;padding:20px 24px;background:linear-gradient(120deg,#14263e,#1e3e65);color:#fff;min-height:132px;box-shadow:0 3px 8px #14263e1a}
+.ub-dashboard .ub-achievement-copy{min-width:0}.ub-dashboard .ub-achievement-copy .ub-eyebrow{color:#ffda75;font-size:11px;letter-spacing:.12em}
+.ub-dashboard .ub-achievement-copy h2{font-size:clamp(23px,3.2vw,35px);line-height:1.15;margin:5px 0;letter-spacing:-.6px}
+.ub-dashboard .ub-achievement-copy p{font-size:14px;margin:5px 0 0;color:#e4edf9}
+.ub-dashboard .ub-achievement-emblem{width:110px;height:110px;flex:none}.ub-dashboard .ub-achievement-emblem svg{width:100%;height:100%}
+.ub-dashboard .ub-trophy-list,.ub-dashboard .ub-trophy-group{display:grid;gap:12px;margin:0}
+.ub-dashboard .ub-trophy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px}
+.ub-dashboard .ub-trophy-card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:15px 10px;text-align:center;text-decoration:none;border:1px solid #c8d5e2;border-radius:15px;background:white;color:#14263e;min-width:0}
+.ub-dashboard .ub-trophy-card.earned{background:linear-gradient(145deg,#fffdf5,#fff0c7);border-color:#d8b45e;box-shadow:0 3px 0 #d8b45e55}
+.ub-dashboard .ub-trophy-card:hover{border-color:#2459c4}
+.ub-dashboard .ub-trophy-emblem{width:98px;height:98px}.ub-dashboard .ub-trophy-emblem svg{width:100%;height:100%;overflow:visible}
+.ub-dashboard .ub-trophy-disc{fill:#e8eef6;stroke:#c2d0df;stroke-width:2}.ub-dashboard .ub-trophy-cup{fill:#a8b8ca;stroke:#8c9fb4;stroke-width:2}.ub-dashboard .ub-trophy-outline{fill:none;stroke:#a8b8ca;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.ub-dashboard .ub-trophy-star{fill:#f0f4fa}
+.ub-dashboard .earned .ub-trophy-disc{fill:#ffe29a;stroke:#d6a545}.ub-dashboard .earned .ub-trophy-cup{fill:#ffc34c;stroke:#c88922}.ub-dashboard .earned .ub-trophy-outline{stroke:#e9a52c}.ub-dashboard .earned .ub-trophy-star{fill:#fff4c8}
+.ub-dashboard .ub-trophy-card strong{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.ub-dashboard .ub-trophy-status{color:#52677c;font-size:12px;font-weight:650}.ub-dashboard .earned .ub-trophy-status{color:#14643c}
+.ub-dashboard .ub-overall-ring{width:96px;height:96px;flex:none;position:relative;display:grid;place-items:center;background:conic-gradient(#42ce95 var(--completion,0%),#ffffff26 0);border-radius:50%}
+.ub-dashboard .ub-overall-ring:before{content:"";position:absolute;inset:9px;background:#1e3e65;border-radius:50%}
+.ub-dashboard .ub-overall-ring span{position:relative;font-size:23px;font-weight:850;color:#fff}
+.ub-dashboard .ub-progress-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ub-dashboard .ub-progress-metric{display:grid;gap:2px;background:white;border:1px solid #d6dfe9;border-top:3px solid #8396ad;padding:12px 15px;border-radius:12px}
+.ub-dashboard .ub-progress-metric.complete{border-top-color:#00805e}.ub-dashboard .ub-progress-metric.underway{border-top-color:#ff8200}
+.ub-dashboard .ub-progress-metric strong{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.ub-dashboard .ub-progress-metric span{font-size:13px;color:#52677c;line-height:1.3}
+.ub-dashboard #myProgress .ub-lesson-row{grid-template-columns:58px minmax(0,1fr)}.ub-dashboard #myProgress .ub-lesson-art{width:58px;height:58px}.ub-dashboard #myProgress .ub-lesson-copy h3{font-size:18px}
+.ub-dashboard .ub-view-empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:28px 18px;border:1px dashed #a9bbce;border-radius:15px;background:#fff;color:#52677c;font-size:15px}.ub-dashboard .ub-view-empty p{margin:0}.ub-dashboard .ub-empty-symbol{font-size:37px;color:#2459c4}
+@media(max-width:760px){.ub-dashboard .ub-lesson-row{grid-template-columns:58px minmax(0,1fr);gap:10px;padding:10px}.ub-dashboard .ub-lesson-row.is-next{padding:9px}.ub-dashboard .ub-lesson-art{width:58px;height:58px}.ub-dashboard .ub-lesson-action{grid-column:2;justify-self:stretch}.ub-dashboard .ub-lesson-meter{flex-wrap:wrap;gap:4px 8px}.ub-dashboard .ub-achievement-hero{padding:15px;min-height:110px}.ub-dashboard .ub-achievement-emblem{width:78px;height:78px}.ub-dashboard .ub-overall-ring{width:74px;height:74px}.ub-dashboard .ub-overall-ring:before{inset:7px}.ub-dashboard .ub-overall-ring span{font-size:19px}.ub-dashboard .ub-progress-metric{padding:10px}.ub-dashboard .ub-progress-metric strong{font-size:23px}.ub-dashboard .ub-progress-metric span{font-size:11px}.ub-dashboard .ub-trophy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ub-dashboard .ub-trophy-emblem{width:82px;height:82px}}
