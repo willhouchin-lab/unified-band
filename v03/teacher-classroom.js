@@ -22,8 +22,9 @@ function profileButton(s,c){
  const b=button(s.alias+(s.revoked_at?' (revoked)':''),async()=>{profileReturn=view==='skills'?'skills':'students';profile=await api({action:'student-profile',classId:c.id,studentId:s.id});view='profile';render();});b.className='teacher-student-link';b.setAttribute('aria-label','View learning profile for '+s.alias);return b;
 }
 function resultLabel(r){return ({note:'Note Detective',finger:({note:'Note to Fingering',finger:'Fingering to Note',build:'Build the Fingering'})[r.mode],rhythm:r.mode==='echo'?'Rhythm Echo':'Rhythm Detective',listen:({detect:'Pitch Detective',echo:'Pitch Echo',puzzle:'Melody Puzzle'})[r.mode],play:'Melody Challenge'})[r.activity]||r.activity;}
-function drawPitchAnalysis(section,rows){
- section.append(el('h3','Pitch-level analysis'),node('p','caption','First responses in Note Detective and Finger Finder. Results reflect the instrument, task and supports used; small samples are not evidence of mastery.'));
+function drawPitchAnalysis(section,rows,domain='all'){
+ rows=rows.filter(r=>domain==='all'||r.activity===(domain==='finger'?'finger':'note'));
+ section.append(el('h3',domain==='finger'?'Fingering details':'Pitch details'),node('p','caption','First responses by activity, instrument and support conditions. Small samples are not evidence of mastery.'));
  if(!profile.pitchDetailsEnabled){section.append(node('p','notice','Apply migration 0008 to enable detailed pitch analysis. Existing results remain available.'));return;}
  const data=[];
  for(const r of rows){if(!['note','finger'].includes(r.activity)||!r.pitch_evidence)continue;try{for(const [degree,flags,answer,count] of JSON.parse(r.pitch_evidence))data.push({r,degree,flags,answer,count});}catch{}}
@@ -119,32 +120,82 @@ function drawTrends(section,rows){
  }
  draw();
 }
+function overviewCards(host,domains,isClass,openDomain){
+ const grid=node('div','teacher-overview-grid'),colors=['#eb2427','#f6851f','#fbed1b','#8cc63f','#00805e'],rhythmGlyph=['♩','♫','\uE4E5','\uE1D3','\uE4E4'];
+ const fmt=v=>v===null?'—':Math.round(v)+'%';
+ for(const d of domains){
+  const card=node('article','teacher-overview-card domain-'+d.id),head=node('div','teacher-overview-card-head'),icon=node('span','teacher-overview-icon',d.id==='pitch'?'♪':d.id==='rhythm'?'♩':'●'),copy=node('div','teacher-overview-title');
+  icon.setAttribute('aria-hidden','true');copy.append(el('h3',d.title),node('small','caption',d.subtitle));head.append(icon,copy);
+  const score=node('div','teacher-overview-score');score.append(el('strong',fmt(d.percent)),node('span','caption',d.percent===null?'No evidence yet':isClass?d.assessed+' of '+d.total+' students assessed':d.n+' of '+d.d+' matched'));
+  const meter=el('progress');meter.max=100;meter.value=d.percent??0;meter.setAttribute('aria-label',d.title+' recorded match rate');if(d.percent===null)meter.hidden=true;
+  const items=node('div','teacher-overview-items');
+  for(const [i,v] of d.items.entries()){
+   const item=node('div','teacher-overview-item'),label=node('div','teacher-overview-item-label');
+   if(d.id==='rhythm'){const sym=node('span','teacher-overview-glyph'+(i>=2?' bravura':''),rhythmGlyph[i]);sym.setAttribute('aria-hidden','true');label.append(sym);}else{const swatch=node('span','teacher-overview-dot');swatch.style.background=colors[i];swatch.setAttribute('aria-hidden','true');label.append(swatch);}
+   label.append(el('span',v.label));const value=node('strong',v.percent===null?'teacher-overview-unassessed':'',fmt(v.percent)),sample=node('small','caption',v.percent===null?'Not assessed':isClass?v.assessed+'/'+v.total+' students':v.n+'/'+v.d+' matched');item.append(label,value,sample);items.append(item);
+  }
+  const action=el('button','View '+d.title.toLowerCase()+' details →');action.type='button';action.className='teacher-overview-link';action.onclick=()=>openDomain(d.id);
+  card.append(head,score,meter,items,action);grid.append(card);
+ }
+ host.append(grid);
+}
+function drillPanel(host,items){
+ const panel=node('div','teacher-overview-drill'),header=node('div','teacher-overview-drill-head'),title=el('h3',''),close=el('button','Close details'),body=node('div','teacher-overview-drill-body');
+ title.tabIndex=-1;close.type='button';close.onclick=()=>{panel.hidden=true;body.replaceChildren();last?.focus();};header.append(title,close);panel.append(header,body);panel.hidden=true;host.append(panel);let last=null;
+ return function open(id){const item=items.find(x=>x.id===id);if(!item)return;last=document.activeElement;title.textContent=item.label;body.replaceChildren();item.render(body);panel.hidden=false;title.focus();};
+}
+function lazyDetails(host,label,render){const d=el('details'),s=el('summary',label),body=node('div','teacher-overview-extra-body');d.className='teacher-overview-extra';d.append(s,body);d.addEventListener('toggle',()=>{if(d.open&&!body.dataset.ready){render(body);body.dataset.ready='1';}});host.append(d);}
+function drawClassSkills(section,c,active){
+ section.classList.add('teacher-overview-section');
+ const heading=node('div','teacher-overview-heading'),copy=node('div','');copy.append(el('h2','Classroom skills'),node('p','caption','A quick look at how your students are doing.'));heading.append(copy,anchor('+ Create activity','teacher-studio.html?classId='+encodeURIComponent(c.id),'teacher-action primary'));section.append(heading);
+ if(!classSkills||classSkills.classId!==c.id){section.append(node('p','notice','Refresh the classroom to load the skills report.'));return;}
+ if(!classSkills.resultsEnabled){section.append(node('p','notice','Performance history is not enabled. Apply migration 0007.'));return;}
+ const all=classSkills.results.filter(r=>active.some(s=>s.id===r.student_id)),overview=window.UBSkillOverview.classroom(active,all),main=node('div','teacher-overview-main');section.append(main);
+ const covered=overview.learners.filter(l=>l.domains.some(d=>d.percent!==null)).length;
+ main.append(node('p','teacher-overview-context',active.length+' active students · '+covered+' with detailed skill evidence'));
+ const drillHost=node('div','teacher-overview-drill-host');const open=drillPanel(drillHost,[...window.UBSkillOverview.domains.map(d=>({id:d.id,label:d.title+' · detailed report',render:body=>drawClassSkillDetails(body,c,active,d.id)})),{id:'all',label:'Activity reports and reinforcement',render:body=>drawClassSkillDetails(body,c,active)}]);
+ overviewCards(main,overview.summary,true,open);main.append(node('p','caption teacher-overview-note','Broad practice match rates across recorded supports and tasks. Class averages weight each assessed student equally. Fingerings use each student’s current instrument; blank means no detailed evidence.'),drillHost);
+ const students=node('div','teacher-overview-roster'),row=node('div','section-heading');row.append(el('h3','Students at a glance'));students.append(row);
+ if(!active.length)students.append(node('p','empty','No active students yet.'));else{
+  const {wrap,body}=table(['Student','Pitches','Rhythms','Fingerings']);wrap.classList.add('teacher-overview-table');
+  for(const l of overview.learners){const tr=el('tr'),identity=node('div','teacher-overview-student');identity.append(profileButton(l.student,c),node('small','caption',l.student.instrument||'Instrument not selected'));cell(tr,identity);for(const d of l.domains){const v=node('div','teacher-overview-table-value');v.append(el('strong',d.percent===null?'—':Math.round(d.percent)+'%'),node('small','caption',d.percent===null?'No evidence':d.d+' items'));cell(tr,v);}body.append(tr);}students.append(wrap);
+ }section.append(students);
+ const advanced=el('button','Open all activity reports and reinforcement →');advanced.type='button';advanced.className='teacher-overview-link teacher-overview-advanced';advanced.onclick=()=>open('all');section.append(advanced,node('p','caption teacher-overview-note','Latest '+classSkills.limitPerStudent+' runs per active student. Open a detailed report to compare supports, tempos, individual activities and review thresholds.'));
+}
 function renderProfile(section,c,assignments){
  const s=profile.student,rows=profile.results,assigned=assignments.filter(a=>applies(a,s)),complete=assigned.filter(a=>mask(a,s)===3).length;
  const top=node('div','teacher-profile-heading'),copy=node('div','teacher-profile-copy'),identity=node('div','teacher-profile-icon',({'Trumpet':'🎺','Alto saxophone':'🎷','Flute':'♪','Violin':'🎻'})[s.instrument]||'♫');
  identity.setAttribute('aria-hidden','true');copy.append(node('div','eyebrow','STUDENT LEARNING PROFILE'),el('h2','Student '+s.alias),node('p','caption',(s.instrument||'Instrument not selected')+' · '+c.label+(s.revoked_at?' · Access revoked':'')));top.append(identity,copy,button(profileReturn==='skills'?'← Classroom skills':'← Student roster',async()=>{if(profileReturn==='skills')classSkills=await api({action:'class-skills',classId:c.id});view=profileReturn;profile=null;render();}));section.append(top);
- const metrics=node('div','metrics teacher-profile-metrics');for(const [n,label] of [[complete+' / '+assigned.length,'Assignments completed'],[profile.count,'Recorded activity runs'],[rows.length?rows.filter(r=>r.activity==='play'?r.pitch>=r.goal&&r.rhythm>=r.goal:r.correct*100>=r.goal*r.total).length+' / '+rows.length:'—','Recent runs meeting goal']]){const m=node('div','metric');m.append(el('strong',String(n)),el('span',label));metrics.append(m);}section.append(metrics);
- if(!s.revoked_at){const link=anchor('+ Create targeted activity','teacher-studio.html?classId='+encodeURIComponent(c.id)+'&studentId='+encodeURIComponent(s.id),'teacher-action primary');section.append(link);}
- if(!profile.resultsEnabled){section.append(node('p','notice','Performance history is not enabled. Apply database migration 0007 to start recording results. Existing completion tracking still works.'));return;}
- if(!rows.length){section.append(node('p','empty','No scored activity results yet. Complete an assigned quiz or Melody Challenge to see performance here.'));drawTrends(section,rows);drawPitchAnalysis(section,rows);drawRhythmAnalysis(section,rows);return;}
- section.append(el('h3','Activity performance'),node('p','caption','Most recent 100 completed runs, including retries. These are virtual activity results, not a grade or a measure of physical instrument proficiency.'));
+ section.classList.add('teacher-overview-section');
+ const bar=node('div','teacher-profile-overview-bar'),status=node('div','teacher-overview-context');
+ status.textContent=complete+' of '+assigned.length+' assignments completed · '+profile.count+' recorded runs';bar.append(status);
+ if(!s.revoked_at)bar.append(anchor('+ Create targeted activity','teacher-studio.html?classId='+encodeURIComponent(c.id)+'&studentId='+encodeURIComponent(s.id),'teacher-action primary'));section.append(bar);
+ if(!profile.resultsEnabled){section.append(node('p','notice','Performance history is not enabled. Apply database migration 0007. Existing completion tracking still works.'));return;}
+ const main=node('div','teacher-overview-main');main.append(el('h3','Skills at a glance'));section.append(main);
+ const drillHost=node('div','teacher-overview-drill-host'),open=drillPanel(drillHost,[{id:'pitch',label:'Pitch recognition · detailed report',render:body=>drawPitchAnalysis(body,rows,'pitch')},{id:'rhythm',label:'Rhythm · detailed report',render:body=>drawRhythmAnalysis(body,rows)},{id:'finger',label:'Fingerings · detailed report',render:body=>drawPitchAnalysis(body,rows,'finger')}]);
+ overviewCards(main,window.UBSkillOverview.student(rows,s.instrument),false,open);main.append(node('p','caption teacher-overview-note','Broad first-response match rates across recorded supports and tasks. Fingerings reflect the current instrument. Blank means no detailed evidence; these are practice results, not physical instrument proficiency.'),drillHost);
+ const extras=node('div','teacher-overview-extras');extras.append(el('h3','More about learning'));
+ lazyDetails(extras,'Performance over time',body=>drawTrends(body,rows));
+ lazyDetails(extras,'Activity scores and goals',section=>{if(!rows.length){section.append(node('p','empty','No scored runs yet.'));return;}
+ section.append(el('h3','Activity performance'),node('p','caption','Recorded run scores, including retries. These may mix supports and task settings.'));
  const skills=node('div','teacher-skill-list'),groups=new Map();
  function add(label,n,d){const v=groups.get(label)||{n:0,d:0,runs:0};v.n+=n;v.d+=d;v.runs++;groups.set(label,v);}
  for(const r of rows){if(r.activity==='play'){add('Melody Challenge · melody',r.pitch,100);add('Melody Challenge · rhythm',r.rhythm,100);}else add(resultLabel(r),r.correct,r.total);}
  for(const [label,v] of groups){const pct=Math.round(v.n/v.d*100),row=node('div','teacher-skill-row'),head=node('div','teacher-skill-heading'),meter=el('progress');head.append(el('strong',label),node('span','',pct+'%'));meter.max=100;meter.value=pct;meter.setAttribute('aria-label',label+' accuracy');row.append(head,meter,node('small','caption',v.runs+' recorded '+(v.runs===1?'run':'runs')+(label.startsWith('Melody Challenge')?' · mean accuracy':' · first-attempt accuracy')));skills.append(row);}section.append(skills);
- drawTrends(section,rows);
- drawPitchAnalysis(section,rows);
- drawRhythmAnalysis(section,rows);
+
+ });
+ lazyDetails(extras,'Recent activity history',section=>{if(!rows.length){section.append(node('p','empty','No recorded runs yet.'));return;}
  section.append(el('h3','Recent activity'));
  const {wrap,body}=table(['Activity','Assignment','Result','Goal','Recorded (UTC)']);for(const r of rows){const tr=el('tr'),passed=r.activity==='play'?r.pitch>=r.goal&&r.rhythm>=r.goal:r.correct*100>=r.goal*r.total;cell(tr,el('strong',resultLabel(r)));cell(tr,document.createTextNode(r.title+' · Activity '+(r.step+1)));cell(tr,document.createTextNode(r.activity==='play'?'Melody '+r.pitch+'% · Rhythm '+r.rhythm+'%':r.correct+' / '+r.total+' ('+Math.round(r.correct/r.total*100)+'%)'));cell(tr,node('span','state '+(passed?'state-3':'state-1'),r.goal+'% · '+(passed?'Met':'Practice')));cell(tr,document.createTextNode(r.created_at));body.append(tr);}section.append(wrap);
+ });section.append(extras,node('p','caption teacher-overview-note','Latest 100 recorded runs. Earlier scores without detailed evidence remain available in activity scores and history.'));
 }
-function drawClassSkills(section,c,active){
+function drawClassSkillDetails(section,c,active,domain='all'){
  const T=window.UBPerformanceTrends,K=window.UBClassSkills,P=window.UBTargetedPractice;
- section.append(el('h2','Classroom skills'),node('p','caption','Formative practice evidence from active demo students. Compare similar tasks and supports; an unassessed skill is not a low score.'));
+ section.append(node('p','caption','Compare similar tasks and supports, then plan reinforcement for selected students.'));
  if(!classSkills||classSkills.classId!==c.id){section.append(node('p','notice','Refresh the classroom to load the skills report.'));return;}
  if(!classSkills.resultsEnabled){section.append(node('p','notice','Performance history is not enabled. Apply migration 0007.'));return;}
- const all=classSkills.results.filter(r=>active.some(s=>s.id===r.student_id));
- section.append(node('p','caption','Up to the latest '+classSkills.limitPerStudent+' runs per active student · '+all.length+' of '+classSkills.totalRuns+' recorded runs included. Revoked accounts excluded.'));
+ const domainSpec=window.UBSkillOverview.domains.find(d=>d.id===domain);const all=classSkills.results.filter(r=>active.some(s=>s.id===r.student_id)&&(!domainSpec||domainSpec.activities.includes(r.activity)));
+ section.append(node('p','caption','Up to the latest '+classSkills.limitPerStudent+' runs per active student · '+all.length+' runs in this view. Revoked accounts excluded.'));
  if(!all.length){section.append(node('p','empty','No scored activity results yet. Assign a scored activity and have students complete a run.'));return;}
  const keys=[...new Set(all.map(K.activityKey))],filters=node('div','teacher-trend-filters'),host=node('div','teacher-class-skill-report'),controls={};
  let activity=keys[0],instrument='',task='',detail='',condition='',days=0,threshold=70;
