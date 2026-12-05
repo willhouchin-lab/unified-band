@@ -64,7 +64,8 @@ function validateResult(step,raw){
  if(!Number.isInteger(raw.correct)||raw.total!==settings[0]||![3,5,10,15,20].includes(raw.total)||raw.correct<0||raw.correct>raw.total)return null;
  return {activity,mode,goal,correct:raw.correct,total:raw.total,pitch:null,rhythm:null};
 }
-function customProgress(a){const total=JSON.parse(a.config)[3].length,all=(1<<total)-1,completedMask=a.completed_mask==null?(a.mask===3?all:0):a.completed_mask&all;return {id:a.id,title:a.title,config:a.config,kind:'activity',mask:a.mask,total,completedMask};}
+async function rewardReady(db,activity){const q=await db.prepare('PRAGMA table_info('+(activity?'ub_activity_assignments':'ub_assignments')+')').all();return q.results.some(c=>c.name==='reward');}
+function customProgress(a){const total=JSON.parse(a.config)[3].length,all=(1<<total)-1,completedMask=a.completed_mask==null?(a.mask===3?all:0):a.completed_mask&all;return {id:a.id,title:a.title,config:a.config,kind:'activity',reward:a.reward??'star',mask:a.mask,total,completedMask};}
 export async function onRequest({request,env}){
  const db=env.DB,secret=env.UB_TEACHER_SECRET;
  if(!db||typeof secret!=='string'||secret.length<32)return reply(503,{error:'Student access is not configured.'});
@@ -95,10 +96,11 @@ export async function onRequest({request,env}){
   if(!s)return reply(401,{error:'Student sign-in required.'},cookie('',0));
   const lessonTargets=await targetReady(db),activityTargets=await targetReady(db,true),stepTracking=await stepTrackingReady(db);
   if(request.method==='GET'){
-   const rows=await db.prepare('SELECT a.id,a.lesson_id,COALESCE(p.step_mask,0) AS step_mask FROM ub_assignments a LEFT JOIN ub_progress p ON p.assignment_id=a.id AND p.student_id=? AND p.class_id=a.class_id WHERE a.class_id=?'+(lessonTargets?' AND (a.target_student_id IS NULL OR a.target_student_id=?)':'')+' ORDER BY a.created_at,a.id').bind(...(lessonTargets?[s.id,s.class_id,s.id]:[s.id,s.class_id])).all();
+   const lessonRewards=await rewardReady(db,false),activityRewards=await rewardReady(db,true);
+   const rows=await db.prepare('SELECT a.id,a.lesson_id,COALESCE(p.step_mask,0) AS step_mask'+(lessonRewards?',a.reward':'')+' FROM ub_assignments a LEFT JOIN ub_progress p ON p.assignment_id=a.id AND p.student_id=? AND p.class_id=a.class_id WHERE a.class_id=?'+(lessonTargets?' AND (a.target_student_id IS NULL OR a.target_student_id=?)':'')+' ORDER BY a.created_at,a.id').bind(...(lessonTargets?[s.id,s.class_id,s.id]:[s.id,s.class_id])).all();
    let custom=[];
-   if(await activitiesReady(db)){const ar=await db.prepare('SELECT a.id,a.title,a.config,COALESCE(p.step_mask,0) AS mask'+(stepTracking?',p.completed_mask':',NULL AS completed_mask')+' FROM ub_activity_assignments a LEFT JOIN ub_activity_progress p ON p.assignment_id=a.id AND p.student_id=? AND p.class_id=a.class_id WHERE a.class_id=?'+(activityTargets?' AND (a.target_student_id IS NULL OR a.target_student_id=?)':'')+' ORDER BY a.created_at,a.id').bind(...(activityTargets?[s.id,s.class_id,s.id]:[s.id,s.class_id])).all();custom=ar.results.map(customProgress);}
-   return reply(200,{student:{alias:s.alias,instrument:s.instrument,avatarId:s.avatar_id},activityStepTracking:stepTracking,activityResults:await resultsReady(db),assignments:[...rows.results.map(a=>({id:a.id,lessonId:a.lesson_id,title:lessons[a.lesson_id],mask:a.step_mask})),...custom]});
+   if(await activitiesReady(db)){const ar=await db.prepare('SELECT a.id,a.title,a.config,COALESCE(p.step_mask,0) AS mask'+(stepTracking?',p.completed_mask':',NULL AS completed_mask')+(activityRewards?',a.reward':'')+' FROM ub_activity_assignments a LEFT JOIN ub_activity_progress p ON p.assignment_id=a.id AND p.student_id=? AND p.class_id=a.class_id WHERE a.class_id=?'+(activityTargets?' AND (a.target_student_id IS NULL OR a.target_student_id=?)':'')+' ORDER BY a.created_at,a.id').bind(...(activityTargets?[s.id,s.class_id,s.id]:[s.id,s.class_id])).all();custom=ar.results.map(customProgress);}
+   return reply(200,{student:{alias:s.alias,instrument:s.instrument,avatarId:s.avatar_id},activityStepTracking:stepTracking,activityResults:await resultsReady(db),assignments:[...rows.results.map(a=>({id:a.id,lessonId:a.lesson_id,title:lessons[a.lesson_id],reward:a.reward??'star',mask:a.step_mask})),...custom]});
   }
   if(b.action==='logout'){
    await db.prepare('DELETE FROM ub_sessions WHERE token_hash=? AND student_id=?').bind(await hash(token(request)),s.id).run();

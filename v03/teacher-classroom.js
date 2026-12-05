@@ -315,18 +315,19 @@ function render(){
    else{try{records=UBTeachingLibrary.read().filter(x=>x.kind==='lesson').map(x=>({...x,lesson:UBLessons.unpack(x.payload.lesson)}));excluded=records.filter(x=>!x.lesson||x.lesson.music).length;records=records.filter(x=>x.lesson&&!x.lesson.music&&x.lesson.steps.length>=1&&x.lesson.steps.length<=8).sort((a,b)=>a.title.localeCompare(b.title));options=records.map(x=>[x.id,(x.folder?x.folder+' / ':'')+x.title+' ('+x.lesson.steps.length+(x.lesson.steps.length===1?' activity)':' activities)')]);}catch(e){libraryError=e.message||'Unable to read your teaching library.';}}
    const empty=resourceSource==='curriculum'?'All curriculum lessons assigned':'No assignable saved lessons';
    if(!options.some(([id])=>id===selectedResource))selectedResource=options[0]?.[0]||'';
-   const pick=select(resourceSource==='library'?'Choose saved resource':'Choose curriculum lesson',options.length?options:[['',empty]],selectedResource,v=>{selectedResource=v;});pick.disabled=!options.length;
+   let reward='star';const rewardHost=node('div','ub-reward-picker');function updateReward(){const l=resourceSource==='library'?records.find(x=>x.id===selectedResource)?.lesson:UBLessons.templateLesson(selectedResource);UBRewards.picker(rewardHost,l?.steps.length||2,reward,v=>{reward=v;},resourceSource==='library'?data.activityRewards:data.lessonRewards);}
+   const pick=select(resourceSource==='library'?'Choose saved resource':'Choose curriculum lesson',options.length?options:[['',empty]],selectedResource,v=>{selectedResource=v;updateReward();});pick.disabled=!options.length;
    const l2=node('label','field');l2.append(el('span',resourceSource==='library'?'Saved resource':'Lesson'),pick);controls.append(l2);
    const assign=button('Assign lesson',async()=>{
     if(!pick.value)return;
     if(resourceSource==='library'){
      const record=UBTeachingLibrary.find(pick.value),l=record?.kind==='lesson'?UBLessons.unpack(record.payload.lesson):null;
      if(!l||l.music||!l.steps.length)throw Error('This saved resource is no longer assignable. Refresh your library.');
-     await api({action:'assign-activity',classId:c.id,studentId:target.value||null,config:UBLessons.pack(l)});
-    }else await api({action:'assign',classId:c.id,lessonId:pick.value,studentId:target.value||null});
+     await api({action:'assign-activity',classId:c.id,studentId:target.value||null,config:UBLessons.pack(l),reward});
+    }else await api({action:'assign',classId:c.id,lessonId:pick.value,studentId:target.value||null,reward});
     await refresh();
    },true);
-   assign.disabled=!options.length||(resourceSource==='library'&&(!data.activityReady||!!recipient&&!data.activityTargets));controls.append(assign);
+   assign.disabled=!options.length||(resourceSource==='library'&&(!data.activityReady||!!recipient&&!data.activityTargets));controls.append(assign);section.append(rewardHost);updateReward();
    if(resourceSource==='library'){
     section.append(anchor('Open My Teaching Library →','teaching-library.html','studio-action'));
     if(libraryError)section.append(node('p','caption',libraryError));

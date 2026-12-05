@@ -97,14 +97,14 @@ function drawProgress(progress){
  const rows=$('progressRows');rows.replaceChildren();if(!progress.length)rows.append(emptyView('Your progress will appear here as you work on lessons.'));else for(const [i,x] of progress.entries())rows.append(lessonRow(x,i,null,false));
 }
 function drawTrophies(progress){
- const earned=progress.filter(x=>x.n===x.lesson.steps.length).length;
- $('trophyCount').textContent=earned+' of '+progress.length+' trophies earned';
+ progress=progress.filter(x=>UBRewards.choice(x.reward)!=='none');const earned=progress.filter(x=>x.n===x.lesson.steps.length).length;
+ $('trophyCount').textContent=earned+' of '+progress.length+' rewards earned';
  const host=$('trophyList');host.replaceChildren();
- if(!progress.length){host.append(emptyView('Your trophies will appear here when you finish lessons.'));return;}
- for(const [label,list] of [['Your trophies',progress.filter(x=>x.n===x.lesson.steps.length)],['Trophies to earn',progress.filter(x=>x.n<x.lesson.steps.length)]]){
+ if(!progress.length){host.append(emptyView('Your trophies and badges will appear here when you finish rewarded assignments.'));return;}
+ for(const [label,list] of [['Your rewards',progress.filter(x=>x.n===x.lesson.steps.length)],['Rewards to earn',progress.filter(x=>x.n<x.lesson.steps.length)]]){
   if(!list.length)continue;const group=el('section','ub-trophy-group');group.append(el('h3','ub-group-label',label));const grid=el('div','ub-trophy-grid');
-  for(const x of list){const won=x.n===x.lesson.steps.length,card=el('a','ub-trophy-card'+(won?' earned':' locked'));card.href=lessonLink(x);const medal=el('div','ub-trophy-emblem');medal.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="ub-trophy-disc"/><path d="M31 26H69V48Q69 64 50 66Q31 64 31 48Z" class="ub-trophy-cup"/><path d="M31 32H19V40Q19 55 33 55M69 32H81V40Q81 55 67 55M50 66V79M35 82H65" class="ub-trophy-outline"/><path d="m50 36 4 8 9 1-7 7 2 9-8-4-8 4 2-9-7-7 9-1Z" class="ub-trophy-star"/></svg>';
-  card.append(medal,el('strong','',lessonName(x)),el('span','ub-trophy-status',won?'✓ Earned':x.n+' of '+x.lesson.steps.length+' activities'));grid.append(card);}
+  for(const x of list){const won=x.n===x.lesson.steps.length,card=el('a','ub-trophy-card'+(won?' earned':' locked'));card.href=lessonLink(x);const medal=el('div','ub-trophy-emblem');medal.innerHTML=UBRewards.artwork(x.reward,x.lesson.steps.length);
+  card.append(medal,el('strong','',lessonName(x)),el('span','ub-trophy-status',won?'✓ '+(x.lesson.steps.length===1?'Badge':'Trophy')+' earned':x.n+' of '+x.lesson.steps.length+' activities'));grid.append(card);}
   group.append(grid);host.append(group);
  }
 }
