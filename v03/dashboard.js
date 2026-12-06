@@ -128,18 +128,20 @@ function saveSettings(){settingsUI();drawActivities();$('saved').textContent=S.s
 $('tempoDown').onclick=()=>{p=S.normalize({...p,tempo:String(Math.max(50,+p.tempo-5))});saveSettings();};$('tempoUp').onclick=()=>{p=S.normalize({...p,tempo:String(Math.min(120,+p.tempo+5))});saveSettings();};for(const k of settings)$(k).addEventListener('change',()=>{p=S.normalize({...p,[k]:$(k).checked});saveSettings();});$('reset').onclick=()=>{p={...S.defaults,instrument:p.instrument};saveSettings();};
 function route(focus=false){
  const hash=location.hash||'',match=hash.match(/^#practice-(read|listen|play|create)$/);category=match?match[1]:null;
- const target=match?'practice':hash==='#supports'||hash==='#settings'||hash==='#vocabulary'?'settings':hash==='#practice'?'practice':hash==='#trophies'?'trophies':hash==='#myProgress'?'myProgress':hash==='#assignments'&&classroom?'assignments':'home';
+ const target=match?'practice':hash==='#supports'||hash==='#settings'||hash==='#vocabulary'?'settings':hash==='#practice'?'practice':hash==='#arcade'?'arcade':hash==='#trophies'?'trophies':hash==='#myProgress'?'myProgress':hash==='#assignments'&&classroom?'assignments':'home';
  const hero=$('nextLessonHero'),bottom=$('studentProgressViews');
  hero.hidden=target!=='home';
  $('assignments').hidden=target!=='assignments';
  $('practice').hidden=target!=='practice';
+ $('arcade').hidden=target!=='arcade';
+ $('pitchRunnerLink').href=S.link('pitch-runner.html',p);
  bottom.hidden=target!=='trophies'&&target!=='myProgress';
  $('trophies').hidden=target!=='trophies';
  $('myProgress').hidden=target!=='myProgress';
  $('settings').hidden=target!=='settings';
  $('dashboardPrivacy').hidden=target!=='settings';
  document.body.dataset.studentView=target;
- const headings={home:'Welcome, '+player+'!',assignments:'My Assignments',practice:'Free Practice',trophies:'Trophy Case',myProgress:'My Progress',settings:'Settings'};
+ const headings={home:'Welcome, '+player+'!',assignments:'My Assignments',practice:'Free Practice',arcade:'Arcade',trophies:'Trophy Case',myProgress:'My Progress',settings:'Settings'};
  $('greeting').textContent=headings[target];
  for(const a of document.querySelectorAll('.ub-nav > a')){const h=a.getAttribute('href'),active=target==='home'?h==='student.html':target==='settings'?h==='#settings'||h==='#supports':h==='#'+target;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  if(target==='practice')drawActivities();
