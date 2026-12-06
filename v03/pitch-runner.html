@@ -391,7 +391,7 @@ main .overlay[data-screen="title"] #go{width:min(76%,260px);min-height:54px;font
 <div class="group tempo-options"><span>TEMPO ♩</span><div class="tempo-option-row"><button data-bpm="80" aria-pressed="false">40</button><button data-bpm="100" aria-pressed="true">50</button><button data-bpm="120" aria-pressed="false">60</button></div></div>
 <div class="group map-options"><button id="openWorldMap" class="map-art-button" aria-label="Choose a level on the world map"><span class="map-art-scenery" aria-hidden="true"></span><strong>WORLD MAP</strong></button></div>
 
-<div class="group"><span>SOUND</span><button id="menuSound" aria-pressed="true">On</button></div><div class="group notation-options"><span>NOTATION SUPPORTS</span><button id="noteColors" aria-pressed="true">Colors</button><button id="noteLabels" aria-pressed="true">Solfège hints</button></div><div class="settings-utility" id="restartGroup"><button class="utility-button restart-button" id="restart" aria-label="Restart" title="Restart"><svg class="utility-icon" aria-hidden="true" focusable="false"><use href="#v6-restart"/></svg></button><span>Restart</span></div><div class="settings-crystals" aria-hidden="true"></div><details class="credits"><summary>Credits</summary><p>Original electronic groove and local instrument recordings. Bass: <a href="https://github.com/freepats/lately-bass" target="_blank" rel="noopener noreferrer">FreePats Lately Bass</a> (Yingchun Soul, CC0).</p></details></aside></details><a class="arcade-return" href="student.html#arcade"><span aria-hidden="true">‹</span> Arcade</a></div></header>
+<div class="group"><span>SOUND</span><button id="menuSound" aria-pressed="true">On</button></div><div class="group notation-options"><span>NOTATION SUPPORTS</span><button id="noteColors" aria-pressed="true">Colors</button><button id="noteLabels" aria-pressed="true">Solfège hints</button></div><div class="settings-utility" id="restartGroup"><button class="utility-button restart-button" id="restart" aria-label="Restart" title="Restart"><svg class="utility-icon" aria-hidden="true" focusable="false"><use href="#v6-restart"/></svg></button><span>Restart</span></div><div class="settings-crystals" aria-hidden="true"></div><details class="credits"><summary>Credits</summary><p>Original electronic groove and local instrument recordings. Bass: <a href="https://github.com/freepats/lately-bass" target="_blank" rel="noopener noreferrer">FreePats Lately Bass</a> (Yingchun Soul, CC0).</p></details></aside></details><a class="arcade-return" id="arcadeReturn" href="student.html#arcade"><span aria-hidden="true">‹</span> Arcade</a></div></header>
 <section class="cabinet" aria-label="Pitch Runner game">
 <svg class="hud-art-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
 <defs>
@@ -521,6 +521,8 @@ main .overlay[data-screen="title"] #go{width:min(76%,260px);min-height:54px;font
 <script>
 "use strict";
 const world=PITCH_RUNNER_WORLD;
+const isEmbedded=new URLSearchParams(location.search).get("embedded")==="1"&&window.parent!==window;
+if(isEmbedded){document.documentElement.classList.add("embedded-arcade");const back=document.getElementById("arcadeReturn");back.target="_parent";back.addEventListener("click",e=>{try{window.parent.location.hash="#arcade";e.preventDefault()}catch{}})}
 const levelAt=n=>world.levels[n-1];
 const currentLevel=()=>levelAt(level);
 const arrangement=()=>world.arrangements[currentLevel().arrangement];
