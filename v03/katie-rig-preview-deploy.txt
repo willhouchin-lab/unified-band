@@ -1,0 +1,3 @@
+Katie rig preview deployment refresh — 2026-12-05.
+Preview route: /v03/katie-rig-test.html
+This file triggers a fresh branch deployment without modifying the playable game.

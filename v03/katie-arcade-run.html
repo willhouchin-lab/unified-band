@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Katie arcade run motion test · Unified Band</title>
+<style>
+body{margin:0;background:#090f27;color:#eef7ff;font:16px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:24px}h1{margin-bottom:4px}p{color:#b8c9e2}section{background:#14213d;border:1px solid #45618a;border-radius:16px;padding:16px}svg{display:block;width:100%;max-height:520px}button,input{accent-color:#69eedb}button{padding:10px 16px;background:#253d66;color:white;border:1px solid #7da3ce;border-radius:8px;cursor:pointer}label{display:inline-flex;align-items:center;gap:8px;margin:8px 14px 8px 0}small{color:#a9bbd5}#character{transform-origin:0 0}#runner{transform-box:view-box}.joint{fill:#f3c76b;stroke:#432c65;stroke-width:2}.suit{fill:#e8eaf4;stroke:#283456;stroke-width:3}.orange{fill:#ffad47;stroke:#283456;stroke-width:3}.dark{fill:#4a4b8c;stroke:#283456;stroke-width:3}
+</style>
+<main><h1>Katie — energetic arcade run</h1><p>Unified Band · Crystal Moon · pose-driven animation experiment · original game unchanged</p>
+<section><svg viewBox="0 0 640 400" role="img" aria-label="Katie astronaut running with articulated arms and legs"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#17244c"/><stop offset="1" stop-color="#4a367a"/></linearGradient></defs><rect width="640" height="400" fill="url(#sky)"/><circle cx="530" cy="65" r="39" fill="#b5d9f6" opacity=".65"/><path d="M0 355 Q170 315 310 355 T640 347 V400 H0" fill="#292a57"/><path d="M0 345 H640" stroke="#8eabed" stroke-width="3"/>
+<g id="runner" transform="translate(320 0)">
+<g id="back-leg" transform="translate(0 209)"><path class="dark" d="M-10 0 H12 V57 H-9Z"/><g id="back-shin" transform="translate(0 55)"><rect class="suit" x="-10" y="-3" width="20" height="49" rx="8"/><path class="orange" d="M-11 37 H14 L24 48 Q24 56 13 56 H-16Z"/></g><circle class="joint" r="12"/></g>
+<g id="back-arm" transform="translate(0 134)"><rect class="dark" x="-10" y="-1" width="20" height="43" rx="10"/><g id="back-forearm" transform="translate(0 39)"><rect class="suit" x="-9" y="-2" width="18" height="37" rx="9"/><circle class="dark" cy="35" r="11"/></g><circle class="joint" r="10"/></g>
+<path class="dark" d="M-38 132 Q-62 148 -53 203 L-34 217 L-13 194 L-18 150Z"/>
+<path class="suit" d="M-24 115 Q0 104 27 119 L32 203 Q0 221 -29 203Z"/><path class="orange" d="M-25 152 H31 V166 H-25Z"/><circle cx="1" cy="145" r="12" fill="#44e5e4" stroke="#fff" stroke-width="4"/>
+<g id="front-leg" transform="translate(0 209)"><path class="suit" d="M-12 0 H12 V58 H-10Z"/><g id="front-shin" transform="translate(0 55)"><rect class="suit" x="-10" y="-3" width="20" height="49" rx="8"/><path class="orange" d="M-11 37 H14 L24 48 Q24 56 13 56 H-16Z"/></g><circle class="joint" r="12"/></g>
+<g id="head" transform="translate(0 94)"><path d="M-27 -20 Q-43 -66 -12 -76 Q21 -91 31 -56 L26 -13Z" fill="#28213d"/><circle cx="-24" cy="-59" r="20" fill="#38243a"/><circle cx="-44" cy="-53" r="15" fill="#38243a"/><circle cx="-19" cy="-76" r="14" fill="#38243a"/><ellipse cx="0" cy="-43" rx="37" ry="43" fill="#d3ecff" fill-opacity=".2" stroke="#6de8ff" stroke-width="5"/><ellipse cx="3" cy="-39" rx="26" ry="32" fill="#a75e3e"/><path d="M-19 -56 Q-4 -76 23 -53" fill="none" stroke="#30223b" stroke-width="13"/><circle cx="17" cy="-39" r="3.5" fill="#1c1c2d"/><path d="M12 -22 Q20 -17 25 -24" fill="none" stroke="#532e2c" stroke-width="2"/><rect class="orange" x="-42" y="-54" width="13" height="26" rx="6"/></g>
+<g id="front-arm" transform="translate(0 134)"><rect class="suit" x="-11" y="-1" width="22" height="43" rx="10"/><g id="front-forearm" transform="translate(0 39)"><rect class="suit" x="-9" y="-2" width="18" height="37" rx="9"/><circle class="dark" cy="35" r="11"/></g><circle class="joint" r="11"/></g>
+</g></svg>
+<div><button id="toggle">Pause</button><label>Speed <input id="speed" type="range" min="0.15" max="1.5" value="1" step=".05"><output id="speedout">1.00×</output></label><label><input type="checkbox" id="guides"> Joint guides</label></div>
+<small>Arcade run experiment: keyed contact, compression, launch, flight and recovery poses, with secondary head motion. Temporary rig artwork.</small></section>
+<script>
+const ids=['front-leg','back-leg','front-shin','back-shin','front-arm','back-arm','front-forearm','back-forearm','runner','head'];
+const e=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
+let playing=true,phase=0,last=0;
+const speed=document.getElementById('speed'),toggle=document.getElementById('toggle');
+toggle.onclick=()=>{playing=!playing;toggle.textContent=playing?'Pause':'Play'};
+speed.oninput=()=>document.getElementById('speedout').textContent=Number(speed.value).toFixed(2)+'×';
+document.getElementById('guides').onchange=ev=>document.querySelectorAll('.joint').forEach(j=>j.style.opacity=ev.target.checked?1:0);
+document.querySelectorAll('.joint').forEach(j=>j.style.opacity=0);
+// One complete cycle is two alternating steps. Each pose encodes hips, knees,
+// shoulders, elbows, vertical displacement, lean and head lag.
+// Contact -> compression -> launch -> flight -> recovery, mirrored for step two.
+const first=[
+[0,   -43,24, 15,62,  35,-43, -75,-66, 0,9,0],
+[.09, -29,33, 29,69,  46,-51, -78,-62, 7,12,-2],
+[.19,  16,-50, 16,25, -35,46, -68,-76,-15,16,3],
+[.30,  47,-63, 52,12, -51,53, -65,-72,-29,14,5],
+[.41,  24,-21, 75,45, -23,24, -76,-68,-20,10,2],
+[.50, -43,24, 15,62,  35,-43, -75,-66, 0,9,0]
+];
+const keys=first.concat(first.slice(1).map(k=>[k[0]+.5,k[2],k[1],k[4],k[3],k[6],k[5],k[8],k[7],k[9],k[10],k[11]]));
+function smooth(t){return t*t*(3-2*t)}
+function pose(p){let a=keys[0],b=keys[keys.length-1];for(let i=0;i<keys.length-1;i++){if(p>=keys[i][0]&&p<=keys[i+1][0]){a=keys[i];b=keys[i+1];break}}
+const f=smooth(Math.max(0,Math.min(1,(p-a[0])/(b[0]-a[0]||1))));return a.map((v,i)=>v+(b[i]-v)*f)}
+function render(t){
+if(!last)last=t;const dt=Math.min(.05,(t-last)/1000);last=t;
+if(playing)phase=(phase+dt*1.5*Number(speed.value))%1;
+const p=pose(phase);
+const leg=(id,a)=>e[id].setAttribute('transform','translate(0 209) rotate('+a+')');
+const arm=(id,a)=>e[id].setAttribute('transform','translate(0 134) rotate('+a+')');
+leg('front-leg',p[1]);leg('back-leg',p[2]);
+e['front-shin'].setAttribute('transform','translate(0 55) rotate('+p[3]+')');
+e['back-shin'].setAttribute('transform','translate(0 55) rotate('+p[4]+')');
+arm('front-arm',p[5]);arm('back-arm',p[6]);
+e['front-forearm'].setAttribute('transform','translate(0 39) rotate('+p[7]+')');
+e['back-forearm'].setAttribute('transform','translate(0 39) rotate('+p[8]+')');
+e.runner.setAttribute('transform','translate(320 '+(12+p[9])+') rotate('+p[10]+' 0 170)');
+e.head.setAttribute('transform','translate(0 '+(94+p[11])+') rotate('+(-p[10]*.18)+' 0 -25)');
+requestAnimationFrame(render)}
+requestAnimationFrame(render);
+</script></main></html>
