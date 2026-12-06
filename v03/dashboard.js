@@ -30,7 +30,7 @@ async function refreshClassroom(){if(!classroom||refreshing||editing)return;refr
 $('refreshAssignments').onclick=refreshClassroom;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 function button(text,click){const b=el('button','',text);b.type='button';b.onclick=click;return b;}
-function openSetup(edit=false){editing=edit;draft={name:player,instrument:classroom&&!editing&&!classroom.student.instrument?'':p.instrument,avatar};$('displayName').value=draft.name;$('dashboard').hidden=true;$('welcome').hidden=false;drawSetup();$('setupTitle').focus();}
+function openSetup(edit=false){clearArcadePlayer();editing=edit;draft={name:player,instrument:classroom&&!editing&&!classroom.student.instrument?'':p.instrument,avatar};$('displayName').value=draft.name;$('dashboard').hidden=true;$('welcome').hidden=false;drawSetup();$('setupTitle').focus();}
 function previewSetup(){if(!draft)return;$('setupPreviewName').textContent=$('displayName').value.trim()||'Your nickname';$('setupPreviewInstrument').textContent=draft.instrument?icons[draft.instrument]+' '+draft.instrument:'Choose your instrument';const character=P.find(draft.avatar),pic=$('setupPreviewAvatar');$('setupPreviewCharacter').textContent=character?character.name:'Choose your avatar';if(character)P.image(pic,character.id);else{pic.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="23" r="12" fill="currentColor"/><path d="M10 57V50a22 22 0 0 1 44 0v7Z" fill="currentColor"/></svg>';pic.setAttribute('aria-label','No avatar selected');}}
 $('displayName').addEventListener('input',previewSetup);
 function drawSetup(){
@@ -126,22 +126,35 @@ function drawActivities(){
 function settingsUI(){S.apply(p,Object.fromEntries(settings.map(k=>[k,k])));$('chips').replaceChildren();for(let d=0;d<5;d++){const n=UB.pitch(d,p.instrument),on=S.pitches(p.pitches).includes(d),b=button((on?'✓ ':'')+n.solfege,()=>{const next=S.toggle(p,d);if(next===p){$('pitchHelp').textContent='Keep at least one note selected.';return;}p=next;saveSettings();$('chips').children[d].focus();});b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',n.solfege);b.style.background=on?n.color:'white';b.style.color=on&&d===4?'white':'#111';$('chips').append(b);}$('rhythmButtons').replaceChildren();for(const t of S.rhythmTypes){const on=S.rhythms(p.rhythms).includes(t),b=button('',()=>{const next=S.toggleRhythm(p,t);if(next===p){$('pitchHelp').textContent='Keep at least one sounding rhythm selected.';return;}p=next;saveSettings();$('rhythmButtons').children[S.rhythmTypes.indexOf(t)].focus();});b.innerHTML='<span class="rhythm-setting-symbol" aria-hidden="true">'+({ta:'♩',tadi:'♫',rest:'&#58597;',half:'&#xE1D3;',halfrest:'&#58596;'})[t]+'</span> '+S.rhythmNames[t]+(on?' ✓':'');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',S.rhythmNames[t]);$('rhythmButtons').append(b);}$('tempoValue').textContent=p.tempo;$('tempoDown').disabled=+p.tempo===50;$('tempoUp').disabled=+p.tempo===120;}
 function saveSettings(){settingsUI();drawActivities();$('saved').textContent=S.save(store,p)?'Practice settings saved on this device.':'Settings travel with activity links.';}
 $('tempoDown').onclick=()=>{p=S.normalize({...p,tempo:String(Math.max(50,+p.tempo-5))});saveSettings();};$('tempoUp').onclick=()=>{p=S.normalize({...p,tempo:String(Math.min(120,+p.tempo+5))});saveSettings();};for(const k of settings)$(k).addEventListener('change',()=>{p=S.normalize({...p,[k]:$(k).checked});saveSettings();});$('reset').onclick=()=>{p={...S.defaults,instrument:p.instrument};saveSettings();};
+function clearArcadePlayer(){
+ const host=$('arcadePlayer');if(host.firstChild)host.replaceChildren();host.hidden=true;
+}
+function renderArcadePlayer(playing){
+ const host=$('arcadePlayer');$('arcadeGames').hidden=playing;
+ if(!playing){clearArcadePlayer();return;}
+ host.hidden=false;
+ const url=S.link('pitch-runner.html',p)+'&embedded=1';
+ if(host.firstElementChild?.getAttribute('src')===url)return;
+ const frame=document.createElement('iframe');frame.title='Pitch Runner';frame.className='ub-arcade-frame';frame.setAttribute('allow','autoplay');frame.setAttribute('src',url);host.replaceChildren(frame);
+}
 function route(focus=false){
  const hash=location.hash||'',match=hash.match(/^#practice-(read|listen|play|create)$/);category=match?match[1]:null;
- const target=match?'practice':hash==='#supports'||hash==='#settings'||hash==='#vocabulary'?'settings':hash==='#practice'?'practice':hash==='#arcade'?'arcade':hash==='#trophies'?'trophies':hash==='#myProgress'?'myProgress':hash==='#assignments'&&classroom?'assignments':'home';
+ const playing=hash==='#arcade-pitch-runner';
+ const target=match?'practice':hash==='#supports'||hash==='#settings'||hash==='#vocabulary'?'settings':hash==='#practice'?'practice':(hash==='#arcade'||playing)?'arcade':hash==='#trophies'?'trophies':hash==='#myProgress'?'myProgress':hash==='#assignments'&&classroom?'assignments':'home';
  const hero=$('nextLessonHero'),bottom=$('studentProgressViews');
  hero.hidden=target!=='home';
  $('assignments').hidden=target!=='assignments';
  $('practice').hidden=target!=='practice';
  $('arcade').hidden=target!=='arcade';
- $('pitchRunnerLink').href=S.link('pitch-runner.html',p);
+ document.body.dataset.arcadePlaying=String(playing);
+ renderArcadePlayer(playing);
  bottom.hidden=target!=='trophies'&&target!=='myProgress';
  $('trophies').hidden=target!=='trophies';
  $('myProgress').hidden=target!=='myProgress';
  $('settings').hidden=target!=='settings';
  $('dashboardPrivacy').hidden=target!=='settings';
  document.body.dataset.studentView=target;
- const headings={home:'Welcome, '+player+'!',assignments:'My Assignments',practice:'Free Practice',arcade:'Arcade',trophies:'Trophy Case',myProgress:'My Progress',settings:'Settings'};
+ const headings={home:'Welcome, '+player+'!',assignments:'My Assignments',practice:'Free Practice',arcade:playing?'Pitch Runner':'Arcade',trophies:'Trophy Case',myProgress:'My Progress',settings:'Settings'};
  $('greeting').textContent=headings[target];
  for(const a of document.querySelectorAll('.ub-nav > a')){const h=a.getAttribute('href'),active=target==='home'?h==='student.html':target==='settings'?h==='#settings'||h==='#supports':h==='#'+target;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  if(target==='practice')drawActivities();
