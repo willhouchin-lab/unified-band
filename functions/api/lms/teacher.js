@@ -83,6 +83,13 @@ export async function onRequest({request,env}){
   const session=await teacher(db,request);
   if(!session)return reply(401,{error:'Teacher sign-in required.'},cookie('',0));
   const tid=session.teacher_id;
+  // Recover reusable teaching content only; no student or classroom records are returned.
+  if(request.method==='GET'&&new URL(request.url).searchParams.get('resource')==='assigned-lessons'){
+   if(!await activitiesReady(db))return reply(200,{configs:[],truncated:false});
+   const rows=await db.prepare('SELECT DISTINCT a.config FROM ub_activity_assignments a JOIN ub_classes c ON c.id=a.class_id WHERE c.teacher_id=? ORDER BY a.config LIMIT 201').bind(tid).all();
+   const configs=rows.results.slice(0,200).map(r=>activityConfig(r.config)?.config).filter(Boolean);
+   return reply(200,{configs,truncated:rows.results.length>200,invalid:Math.min(rows.results.length,200)-configs.length});
+  }
   if(request.method==='GET'){
    const lessonTargets=await targetReady(db),activityTargets=await targetReady(db,true),lessonRewards=await rewardReady(db,false),activityRewards=await rewardReady(db,true);
    const [classes,students,assignments,progress]=await db.batch([
