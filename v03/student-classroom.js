@@ -14,6 +14,7 @@ const initial=()=>{
  return {classes:[{id:CID,label:"Demo Beginning Band"}],students,assignments,progress,results}
 };
 let memory=initial();
+try{if(localStorage.getItem("ub-teaching-library-v1")===null)localStorage.setItem("ub-teaching-library-v1",JSON.stringify({version:1,items:[{kind:"lesson",title:"Meet DO, RE and MI",payload:{lesson:demoConfig},id:"showcase-lesson-1",folder:"Demo curriculum",updated:Date.now()}]}))}catch{}
 function read(){try{const raw=localStorage.getItem(K);if(raw)return JSON.parse(raw);localStorage.setItem(K,JSON.stringify(memory))}catch{}return memory}
 function save(d){memory=d;try{localStorage.setItem(K,JSON.stringify(d))}catch{}}
 function active(d){let id;try{id=sessionStorage.getItem(SC)}catch{}return d.students.find(s=>s.id===id&&!s.revoked_at)||d.students.find(s=>!s.revoked_at)}
@@ -60,7 +61,7 @@ async function handle(url,opts){
  if(action==="activity-result"){
  const step=a.kind==="activity"?JSON.parse(a.config)[3][b.step]:null,score=b.score;if(!step||!score)return fail("No matching demo activity");
  if(!d.results.some(r=>r.attempt_id===b.attemptId&&r.student_id===s.id)){
- const q=step[10]||[10,70,1],row={student_id:s.id,assignment_id:a.id,title:a.title,step:b.step,attempt_id:b.attemptId,activity:step[0],mode:step[2],correct:Number.isInteger(score.correct)?score.correct:null,total:Number.isInteger(score.total)?score.total:null,pitch:Number.isInteger(score.pitch)?score.pitch:null,rhythm:Number.isInteger(score.rhythm)?score.rhythm:null,goal:q[1],instrument:s.instrument,created_at:new Date().toISOString(),task_settings:[step[5],step[6],step[7]]};
+ const q=step[10]||[10,70,1],row={student_id:s.id,assignment_id:a.id,title:a.title,step:b.step,attempt_id:b.attemptId,activity:step[0],mode:step[2],correct:Number.isInteger(score.correct)?score.correct:null,total:Number.isInteger(score.total)?score.total:null,pitch:Number.isInteger(score.pitch)?score.pitch:null,rhythm:Number.isInteger(score.rhythm)?score.rhythm:null,goal:q[1],instrument:s.instrument,created_at:new Date().toISOString(),task_settings:[step[5],step[6],step[7]],pitch_evidence:Array.isArray(score.pitchEvidence)?JSON.stringify(score.pitchEvidence):null,rhythm_evidence:Array.isArray(score.rhythmEvidence)?JSON.stringify(score.rhythmEvidence):null};
  d.results.unshift(row);save(d);
  }return reply({ok:true,demo:true})}
  return fail("This action is not included in the showcase.",409)
