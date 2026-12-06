@@ -16,8 +16,19 @@ const UBTeachingLibrary=(()=>{
  function duplicate(resourceId,store=storage()){const x=find(resourceId,store);if(!x)throw Error('Resource not found');const title=x.title.slice(0,63)+' (copy)',payload=x.kind==='music'?{...x.payload,music:I.pack({...I.unpack(x.payload.music),title})}:{lesson:L.pack({...L.unpack(x.payload.lesson),title})};return save(x.kind,payload,null,x.folder,store);}
  function remove(resourceId,store=storage()){const items=read(store);if(!items.some(x=>x.id===resourceId))throw Error('Resource not found');return write(items.filter(x=>x.id!==resourceId),store);}
  function merge(raw,store=storage()){const incoming=decode(raw),items=read(store);let added=0,skipped=0;for(const x of incoming){if(items.some(y=>y.kind===x.kind&&y.folder===x.folder&&JSON.stringify(y.payload)===JSON.stringify(x.payload))){skipped++;continue;}items.push({...x,id:items.some(y=>y.id===x.id)?id(items):x.id});added++;}write(items,store);return {added,skipped};}
+ // Import assignment snapshots atomically, deduplicating by content even across collections.
+ function recoverAssigned(configs,store=storage()){
+  if(!Array.isArray(configs)||configs.length>limit)throw Error('Invalid recovery response');
+  const items=read(store);let added=0,skipped=0,invalid=0;
+  for(const config of configs){
+   let resource;try{resource=canonical('lesson',{lesson:config});}catch{invalid++;continue;}
+   if(items.some(x=>x.kind==='lesson'&&x.payload.lesson===resource.payload.lesson)){skipped++;continue;}
+   items.push({...resource,id:id(items),folder:'Recovered lessons',updated:Date.now()});added++;
+  }
+  if(added)write(items,store);return {added,skipped,invalid};
+ }
  function category(x){return x.kind==='music'?'Music':L.unpack(x.payload.lesson).steps.length===1?'Activities':'Lessons';}
  function editor(x){return (x.kind==='music'?'music-designer.html':'teacher-studio.html')+'?library='+encodeURIComponent(x.id);}
  function share(x,adventure=false){if(x.kind==='lesson')return 'lessons.html'+L.hash(L.unpack(x.payload.lesson));const song=I.unpack(x.payload.music),p=x.payload.p;return I.link(adventure?'space-adventure.html':'song-library.html',p,song,x.payload.part,p.tempo);}
- return {limit,maxBytes,storage,read,write,encode,decode,find,save,rename,duplicate,remove,merge,category,editor,share};
+ return {limit,maxBytes,storage,read,write,encode,decode,find,save,rename,duplicate,remove,merge,recoverAssigned,category,editor,share};
 })();if(typeof module!=='undefined')module.exports=UBTeachingLibrary;
