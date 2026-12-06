@@ -1,3 +1,68 @@
+/* Educator showcase only. In-browser fictional classroom; no real API or credential access. */
+(function(){
+if(typeof window==="undefined"||window.UBDemo)return;
+window.UBDemo=true;
+const K="ub-educator-showcase-v1",SC="ub-showcase-student",CID="demo-class";
+const titles={"make-a-sound":"Make a Sound","sound-and-silence":"Sound and Silence","two-sounds-per-beat":"Two Sounds per Beat"};
+const demoConfig="[1,\"Meet DO, RE and MI\",\"Read pitches, connect fingerings and play a short melody.\",[[\"note\",\"any\",\"\",\"\",\"all\",\"0,1,2\",\"ta\",60,109,\"Find DO, RE and MI.\",[5,70,1]],[\"finger\",\"any\",\"note\",\"\",\"all\",\"0,1,2\",\"ta\",60,111,\"Match notes to fingerings.\",[5,70,1]],[\"play\",\"any\",\"\",\"\",\"all\",\"0,1,2\",\"ta,tadi\",60,111,\"Play the melody.\"]]]";
+const initial=()=>{
+ const students=[["A1","Flute","business-frog"],["B2","Trumpet","headphones"],["C3","Alto saxophone","pigeon"],["D4","Violin","dragon"]].map(([alias,instrument,avatar_id],i)=>({id:"demo-"+(i+1),class_id:CID,alias,instrument,avatar_id,revoked_at:null,pin:"1234"}));
+ const assignments=[{id:"demo-assignment-1",class_id:CID,lesson_id:"make-a-sound",target_student_id:null,reward:"star"},{id:"demo-assignment-2",class_id:CID,kind:"activity",title:"Meet DO, RE and MI",config:demoConfig,target_student_id:null,reward:"star"},{id:"demo-assignment-3",class_id:CID,lesson_id:"sound-and-silence",target_student_id:null,reward:"star"}];
+ const progress=students.flatMap((s,i)=>[{student_id:s.id,assignment_id:assignments[0].id,step_mask:i<3?3:1,completed_mask:i<3?3:1},{student_id:s.id,assignment_id:assignments[1].id,step_mask:i===1?3:0,completed_mask:i===1?7:i===0?1:0}]);
+ const results=students.flatMap((s,i)=>["note","finger","rhythm"].flatMap((activity,j)=>[0,1,2].map((run)=>({student_id:s.id,assignment_id:assignments[1].id,title:"Meet DO, RE and MI",step:j,activity,mode:activity==="finger"?"note":activity==="rhythm"?"detect":"",correct:Math.min(10,5+i+run+(j===0?1:0)),total:10,pitch:"0,1,2",rhythm:"ta,tadi",goal:70,instrument:s.instrument,created_at:Math.floor(Date.now()/1000)-(3-run)*86400,task_settings:["0,1,2","ta,tadi",60]}))));
+ return {classes:[{id:CID,label:"Demo Beginning Band"}],students,assignments,progress,results}
+};
+let memory=initial();
+function read(){try{const raw=localStorage.getItem(K);if(raw)return JSON.parse(raw);localStorage.setItem(K,JSON.stringify(memory))}catch{}return memory}
+function save(d){memory=d;try{localStorage.setItem(K,JSON.stringify(d))}catch{}}
+function active(d){let id;try{id=sessionStorage.getItem(SC)}catch{}return d.students.find(s=>s.id===id&&!s.revoked_at)||d.students.find(s=>!s.revoked_at)}
+function choose(id){try{sessionStorage.setItem(SC,id)}catch{}}
+const flags={activityReady:true,lessonTargets:true,activityTargets:true,lessonRewards:true,activityRewards:true,pinVaultReady:true};
+function publicStudent(s){const {pin,...safe}=s;return safe}
+function applicable(a,s){return a.class_id===s.class_id&&(!a.target_student_id||a.target_student_id===s.id)}
+const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json"}});
+const fail=(error,status=400)=>reply({error},status);
+const id=()=>crypto.randomUUID();
+function getProgress(d,s,a){return d.progress.find(x=>x.student_id===s.id&&x.assignment_id===a.id)}
+function studentView(d,s){return {student:{alias:s.alias,instrument:s.instrument,avatarId:s.avatar_id},activityStepTracking:true,activityResults:true,assignments:d.assignments.filter(a=>applicable(a,s)).map(a=>{const p=getProgress(d,s,a),base={id:a.id,title:a.kind==="activity"?a.title:titles[a.lesson_id],reward:a.reward,mask:p?.step_mask||0};return a.kind==="activity"?{...base,config:a.config,kind:"activity",total:JSON.parse(a.config)[3].length,completedMask:p?.completed_mask||0}:{...base,lessonId:a.lesson_id}})}}
+function assign(d,b,target){const base={id:id(),class_id:b.classId,target_student_id:target||null,reward:b.reward??"star"};if(b.action==="assign"){if(!titles[b.lessonId])throw Error("Choose a lesson");d.assignments.push({...base,lesson_id:b.lessonId})}else{const c=JSON.parse(b.config);if(c[0]!==1||!Array.isArray(c[3])||!c[3].length||c[3].length>8)throw Error("Choose a valid activity");d.assignments.push({...base,kind:"activity",title:String(c[1]).slice(0,70),config:b.config})}}
+async function handle(url,opts){
+ const d=read();let b={};try{b=opts?.body?JSON.parse(opts.body):{}}catch{return fail("Invalid demo request")}
+ const teacher=url.pathname==="/api/lms/teacher",student=url.pathname==="/api/lms/student";
+ if(!teacher&&!student)return fail("This service is disabled in the demo.",403);
+ const action=b.action;
+ if(teacher){
+  if(!action){if(url.searchParams.get("resource")==="assigned-lessons")return reply({configs:[...new Set(d.assignments.filter(a=>a.kind==="activity").map(a=>a.config))],truncated:false,invalid:0});return reply({...flags,classes:d.classes,students:d.students.map(publicStudent),assignments:d.assignments.map(({config,...a})=>a),progress:d.progress,lessons:titles})}
+  if(action==="login"||action==="logout")return reply({ok:true});
+  if(action==="create-class"){const c={id:id(),label:String(b.label||"Demo class").slice(0,80)};d.classes.push(c);save(d);return reply({ok:true,id:c.id})}
+  const c=d.classes.find(c=>c.id===b.classId);if(!c)return fail("Demo classroom not found.",404);
+  const s=d.students.find(s=>s.id===b.studentId&&s.class_id===c.id);
+  if(action==="class-skills"){const results=d.results.filter(r=>d.students.some(s=>s.id===r.student_id&&s.class_id===c.id&&!s.revoked_at));return reply({classId:c.id,resultsEnabled:true,pitchDetailsEnabled:false,rhythmDetailsEnabled:false,limitPerStudent:30,totalRuns:results.length,results})}
+  if(action==="student-profile"){if(!s)return fail("Demo student not found.",404);const results=d.results.filter(r=>r.student_id===s.id);return reply({student:publicStudent(s),resultsEnabled:true,pitchDetailsEnabled:false,rhythmDetailsEnabled:false,results,count:results.length})}
+  if(action==="add-student"){const alias=Array.from({length:260},(_,i)=>String.fromCharCode(65+Math.floor(i/10))+i%10).find(a=>!d.students.some(s=>s.alias===a));const n={id:id(),class_id:c.id,alias,instrument:null,avatar_id:null,revoked_at:null,pin:"1234"};d.students.push(n);save(d);return reply({ok:true,alias,code:n.pin})}
+  if(action==="show-pin"||action==="rotate-code"){if(!s)return fail("Demo student not found.",404);if(action==="rotate-code"){s.pin=s.pin==="1234"?"4321":"1234";s.revoked_at=null;save(d)}return reply({ok:true,alias:s.alias,code:s.pin})}
+  if(action==="revoke-student"||action==="remove-student"){if(!s)return fail("Demo student not found.",404);if(action==="revoke-student")s.revoked_at=Date.now();else{d.students=d.students.filter(x=>x.id!==s.id);d.assignments=d.assignments.filter(x=>x.target_student_id!==s.id);d.progress=d.progress.filter(x=>x.student_id!==s.id);d.results=d.results.filter(x=>x.student_id!==s.id)}save(d);return reply({ok:true})}
+  if(["assign","assign-activity","assign-activity-group"].includes(action)){try{const targets=action==="assign-activity-group"?b.studentIds:[b.studentId];for(const target of targets)assign(d,b,target);save(d);return reply({ok:true,count:targets.length})}catch(e){return fail(e.message)}}
+  if(action==="remove-assignment"){d.assignments=d.assignments.filter(x=>x.id!==b.assignmentId||x.class_id!==c.id);d.progress=d.progress.filter(x=>x.assignment_id!==b.assignmentId);d.results=d.results.filter(x=>x.assignment_id!==b.assignmentId);save(d);return reply({ok:true})}
+  return fail("This action is not included in the showcase.",409)
+ }
+ let s=active(d);
+ if(action==="login"){const n=d.students.find(x=>x.alias===String(b.alias).toUpperCase()&&!x.revoked_at&&x.pin===String(b.pin));if(!n)return fail("Use a fictional demo ID and PIN shown in the teacher workspace.",401);choose(n.id);return reply({ok:true})}
+ if(action==="logout"){choose("demo-1");return reply({ok:true})}
+ if(!s)return fail("Reset the showcase to restore the fictional roster.",401);
+ if(!action)return reply(studentView(d,s));
+ if(action==="profile"){s.instrument=b.instrument;s.avatar_id=b.avatarId;save(d);return reply({ok:true})}
+ const a=d.assignments.find(x=>x.id===b.assignmentId&&applicable(x,s));if(!a)return fail("Demo assignment not found.",404);
+ let p=getProgress(d,s,a);if(!p){p={student_id:s.id,assignment_id:a.id,step_mask:0,completed_mask:0};d.progress.push(p)}
+ if(action==="progress"){p.step_mask|=1<<Number(b.step);p.completed_mask=p.step_mask;save(d);return reply({ok:true,mask:p.step_mask})}
+ if(action==="activity-step"||action==="activity-progress"){const total=JSON.parse(a.config)[3].length,all=(1<<total)-1;p.completed_mask|=action==="activity-step"?1<<Number(b.step):all;p.step_mask=p.completed_mask===all?3:1;save(d);return reply({ok:true,mask:p.step_mask,completedMask:p.completed_mask,total})}
+ if(action==="activity-result"){return reply({ok:true,demo:true})}
+ return fail("This action is not included in the showcase.",409)
+}
+const original=window.fetch.bind(window);window.fetch=(input,options)=>{const url=new URL(typeof input==="string"?input:input.url||String(input),location.href);if(url.origin===location.origin&&url.pathname.startsWith("/api/"))return Promise.resolve(handle(url,options)).catch(()=>fail("Demo action unavailable."));return original(input,options)};
+window.UBDemoReset=()=>{try{localStorage.removeItem(K);localStorage.removeItem("ub-teaching-library-v1");sessionStorage.removeItem(SC);for(const k of Object.keys(localStorage))if(k.startsWith("unified-band-pitch-runner")||k.startsWith("pitch-runner-answer-mode"))localStorage.removeItem(k)}catch{}location.href="/v03/demo.html"};
+window.addEventListener("DOMContentLoaded",()=>{if(window.parent!==window||location.pathname.endsWith("/demo.html"))return;const badge=document.createElement("a");badge.href="/v03/demo.html";badge.textContent="DEMO · TOUR HOME";badge.setAttribute("aria-label","Demo tour home, fictional data only");Object.assign(badge.style,{position:"fixed",bottom:"4px",right:"4px",zIndex:9999,background:"#14263e",color:"#fff",font:"700 10px system-ui",letterSpacing:".04em",padding:"5px 8px",borderRadius:"6px",textDecoration:"none"});document.body.append(badge)});
+})();
 /* Student settings and exact-pitch practice logic. No student data. */
 const UBStudent=(()=>{
 const defaults={instrument:'Trumpet',pitches:'0,1,2',rhythm:'2',rhythms:'ta,tadi,rest',staff:'full',color:true,labels:true,finger:true,audio:true,rhythmLabels:false,pulse:true,metro:true,tempo:'80'},values={instrument:['Trumpet','Alto saxophone','Flute','Violin'],rhythm:['1','2'],staff:['full'],tempo:Array.from({length:15},(_,i)=>String(50+5*i))},key='unified-band-practice-v1',names=['DO','RE','MI','FA','SOL'];
