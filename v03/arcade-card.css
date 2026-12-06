@@ -18,3 +18,23 @@ position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(9
 .ub-arcade-copy p{margin:0;color:#cbdcf4;font-size:15px;line-height:1.4}
 .ub-arcade-play{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:9px;background:#a4e8f0;color:#162b42;font-weight:850;margin-top:6px}
 @media(prefers-reduced-motion:reduce){.ub-arcade-card{transition:none}.ub-arcade-card:hover{transform:none}}
+
+/* Pitch Runner stays within the dashboard; leaving the route unloads the iframe. */
+#arcadeGames[hidden],#arcadePlayer[hidden]{display:none!important}
+.ub-arcade-player{width:100%;min-width:0;min-height:0;display:flex;flex:1;overflow:hidden;border-radius:12px;background:#101a32}
+.ub-arcade-frame{display:block;border:0;width:100%;height:100%;min-width:0;min-height:0;flex:1;background:#0b1227}
+body.ub-dashboard[data-arcade-playing="true"] .ub-main{display:flex;flex-direction:column;min-height:0;height:100vh;height:100dvh;max-height:100dvh;padding:8px 10px 10px;overflow:hidden}
+body.ub-dashboard[data-arcade-playing="true"] .ub-top{margin:0 0 6px;min-height:42px;flex:0 0 auto}
+body.ub-dashboard[data-arcade-playing="true"] .ub-top h1{font-size:clamp(20px,2.2vw,28px)}
+body.ub-dashboard[data-arcade-playing="true"] .ub-profile{padding:0!important;min-height:38px}
+body.ub-dashboard[data-arcade-playing="true"] .ub-profile .ub-avatar{width:34px;height:34px;min-width:34px}
+body.ub-dashboard[data-arcade-playing="true"] #arcade{display:flex;flex:1 1 0;min-height:0;min-width:0}
+@media(min-width:761px){
+ body.ub-dashboard[data-arcade-playing="true"] .ub-nav{height:100dvh;overflow-y:auto;overscroll-behavior:contain;gap:clamp(4px,1.3dvh,14px);padding-block:clamp(10px,2dvh,26px)}
+ body.ub-dashboard[data-arcade-playing="true"] .ub-nav>a{min-height:40px;padding-block:8px}
+}
+@media(max-width:760px){
+ body.ub-dashboard[data-arcade-playing="true"] .ub-main{height:auto;max-height:none;overflow:visible;padding:6px}
+ body.ub-dashboard[data-arcade-playing="true"] .ub-arcade-player{height:max(360px,65dvh);flex:0 0 auto}
+ body.ub-dashboard[data-arcade-playing="true"] #arcade{flex:0 0 auto}
+}
