@@ -5,17 +5,50 @@ window.UBDemo=true;
 const K="ub-educator-showcase-v1",SC="ub-showcase-student",CID="demo-class";
 const titles={"make-a-sound":"Make a Sound","sound-and-silence":"Sound and Silence","two-sounds-per-beat":"Two Sounds per Beat"};
 const demoConfig="[1,\"Meet DO, RE and MI\",\"Read pitches, connect fingerings and play a short melody.\",[[\"note\",\"any\",\"\",\"\",\"all\",\"0,1,2\",\"ta\",60,109,\"Find DO, RE and MI.\",[5,70,1]],[\"finger\",\"any\",\"note\",\"\",\"all\",\"0,1,2\",\"ta\",60,111,\"Match notes to fingerings.\",[5,70,1]],[\"play\",\"any\",\"\",\"\",\"all\",\"0,1,2\",\"ta,tadi\",60,111,\"Play the melody.\"]]]";
+const reviewConfig=JSON.stringify([1,"Five-note and rhythm review","Practice DO through SOL, five rhythm types, and instrument fingerings.",[
+ ["note","any","","","all","0,1,2,3,4","ta",60,109,"Identify each note.",[10,70,1]],
+ ["finger","any","note","","all","0,1,2,3,4","ta",60,111,"Match each note to its fingering.",[10,70,1]],
+ ["rhythm","any","detect","","all","0,1,2,3,4","ta,tadi,rest,half,halfrest",60,111,"Read and match rhythmic patterns.",[10,70,1]]
+]]);
+function seedFullEvidence(students,assignment){
+ const targets=["0000","1111","0202","3535","4500"],wrong=["1000","0111","0002","0035","3500"];
+ return students.flatMap((s,i)=>["note","finger","rhythm"].flatMap((activity,j)=>[2,1,0].map(run=>{
+  const step=j,mode=activity==="finger"?"note":activity==="rhythm"?"detect":"",count=10;
+  const matches=Array.from({length:count},(_,q)=>{
+   const degree=q%5,base=[89,83,77,68,59][degree];
+   const chance=Math.min(97,Math.max(25,base+([3,-8,2,7][i%4]||0)+run*4-(activity==="finger"?6:0)));
+   return (q*43+i*17+j*23+run*31+degree*7+19)%100<chance
+  });
+  const row={student_id:s.id,assignment_id:assignment.id,title:assignment.title,step,activity,mode,correct:matches.filter(Boolean).length,total:count,pitch:null,rhythm:null,goal:70,instrument:s.instrument,created_at:new Date(Date.now()-(3-run)*86400000-j*60000).toISOString(),task_settings:activity==="rhythm"?["0,1,2,3,4","ta,tadi,rest,half,halfrest",60]:["0,1,2,3,4","ta",60]};
+  if(activity==="rhythm")row.rhythm_evidence=JSON.stringify(matches.map((ok,q)=>[targets[q%5],ok?targets[q%5]:wrong[q%5],0,1,60]));
+  else{const counts=new Map();matches.forEach((ok,q)=>{const degree=q%5,answer=ok?degree:(degree+1)%5,key=[degree,1,answer].join(",");counts.set(key,(counts.get(key)||0)+1)});row.pitch_evidence=JSON.stringify([...counts].map(([key,n])=>[...key.split(",").map(Number),n]));}
+  return row;
+ })));
+}
+function upgradeSeed(d){
+ if(d.seedVersion===2)return d;
+ // Upgrade only the fictional seed; preserve visitor-created lessons and scored attempts.
+ const originalStudents=d.students.filter(s=>s.class_id===CID&&/^demo-[1-4]$/.test(s.id)&&s.instrument&&!s.revoked_at);
+ if(d.classes.some(c=>c.id===CID)&&originalStudents.length){
+  let review=d.assignments.find(a=>a.id==="demo-assignment-4");
+  if(!review){review={id:"demo-assignment-4",class_id:CID,kind:"activity",title:"Five-note and rhythm review",config:reviewConfig,target_student_id:null,reward:"star"};d.assignments.push(review)}
+  d.results=d.results.filter(r=>r.attempt_id||!(r.assignment_id==="demo-assignment-2"||r.assignment_id===review.id));
+  d.results.push(...seedFullEvidence(originalStudents,review));
+  for(const s of originalStudents)if(!d.progress.some(p=>p.assignment_id===review.id&&p.student_id===s.id))d.progress.push({student_id:s.id,assignment_id:review.id,step_mask:3,completed_mask:7});
+ }
+ d.seedVersion=2;return d;
+}
 const initial=()=>{
  const students=[["A1","Flute","business-frog"],["B2","Trumpet","headphones"],["C3","Alto saxophone","pigeon"],["D4","Violin","dragon"]].map(([alias,instrument,avatar_id],i)=>({id:"demo-"+(i+1),class_id:CID,alias,instrument,avatar_id,revoked_at:null,pin:"1234"}));
  const assignments=[{id:"demo-assignment-1",class_id:CID,lesson_id:"make-a-sound",target_student_id:null,reward:"star"},{id:"demo-assignment-2",class_id:CID,kind:"activity",title:"Meet DO, RE and MI",config:demoConfig,target_student_id:null,reward:"star"},{id:"demo-assignment-3",class_id:CID,lesson_id:"sound-and-silence",target_student_id:null,reward:"star"}];
- const progress=students.flatMap((s,i)=>[{student_id:s.id,assignment_id:assignments[0].id,step_mask:i<3?3:1,completed_mask:i<3?3:1},{student_id:s.id,assignment_id:assignments[1].id,step_mask:i===1?3:0,completed_mask:i===1?7:i===0?1:0}]);
- const results=students.flatMap((s,i)=>["note","finger","rhythm"].flatMap((activity,j)=>[0,1,2].map((run)=>({student_id:s.id,assignment_id:assignments[1].id,title:"Meet DO, RE and MI",step:j,activity,mode:activity==="finger"?"note":activity==="rhythm"?"detect":"",correct:Math.min(10,5+i+run+(j===0?1:0)),total:10,pitch:"0,1,2",rhythm:"ta,tadi",goal:70,instrument:s.instrument,created_at:new Date(Date.now()-(3-run)*86400000).toISOString(),task_settings:["0,1,2","ta,tadi",60]}))));
- for(const r of results){if(r.activity==="rhythm"){const target="0120",wrong="0100";r.rhythm_evidence=JSON.stringify(Array.from({length:r.total},(_,i)=>[target,i<r.correct?target:wrong,0,1,60]));}else{r.pitch_evidence=JSON.stringify(Array.from({length:r.total},(_,i)=>[i%3,1,i<r.correct?i%3:(i+1)%3,1]));}r.pitch=null;r.rhythm=null;}
- return {classes:[{id:CID,label:"Demo Beginning Band"}],students,assignments,progress,results}
+ const progress=students.flatMap((s,i)=>[{student_id:s.id,assignment_id:assignments[0].id,step_mask:i<3?3:1,completed_mask:i<3?3:1},{student_id:s.id,assignment_id:assignments[1].id,step_mask:i===1?3:i===0?1:0,completed_mask:i===1?7:i===0?1:0}]);
+ const results=[];
+ return upgradeSeed({classes:[{id:CID,label:"Demo Beginning Band"}],students,assignments,progress,results})
+
 };
 let memory=initial();
 try{if(localStorage.getItem("ub-teaching-library-v1")===null)localStorage.setItem("ub-teaching-library-v1",JSON.stringify({version:1,items:[{kind:"lesson",title:"Meet DO, RE and MI",payload:{lesson:demoConfig},id:"showcase-lesson-1",folder:"Demo curriculum",updated:Date.now()}]}))}catch{}
-function read(){try{const raw=localStorage.getItem(K);if(raw)return JSON.parse(raw);localStorage.setItem(K,JSON.stringify(memory))}catch{}return memory}
+function read(){try{const raw=localStorage.getItem(K);if(raw){const parsed=JSON.parse(raw),was=parsed.seedVersion;if(was!==2){upgradeSeed(parsed);localStorage.setItem(K,JSON.stringify(parsed))}return parsed}localStorage.setItem(K,JSON.stringify(memory))}catch{}return memory}
 function save(d){memory=d;try{localStorage.setItem(K,JSON.stringify(d))}catch{}}
 function active(d){let id;try{id=sessionStorage.getItem(SC)}catch{}return d.students.find(s=>s.id===id&&!s.revoked_at)||d.students.find(s=>!s.revoked_at)}
 function choose(id){try{sessionStorage.setItem(SC,id)}catch{}}
