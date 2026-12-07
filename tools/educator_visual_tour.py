@@ -44,6 +44,19 @@ def snap(page,item):
   page.locator(".teacher-overview-grid").wait_for(state="visible",timeout=10000)
   assert page.locator(".teacher-overview-item").count()==15, "Expected all 15 skill cells"
   assert page.locator(".teacher-overview-unassessed").count()==0, "Missing skill evidence"
+  # Frame the full skills report instead of cutting off lower rows.
+  page.set_viewport_size({"width":1440,"height":1020})
+  page.wait_for_timeout(200)
+  heading=page.locator(".teacher-profile-heading" if num=="09a" else ".teacher-overview-heading")
+  heading.evaluate("(el)=>window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-85))")
+  page.wait_for_timeout(200)
+  bottom=page.locator(".teacher-overview-grid").evaluate("(el)=>el.getBoundingClientRect().bottom")
+  if bottom>1010:
+   page.set_viewport_size({"width":1440,"height":max(1020,int(bottom+35))})
+   page.wait_for_timeout(200)
+  assert page.locator(".teacher-overview-grid").evaluate("(el)=>el.getBoundingClientRect().bottom<=innerHeight"), "Skills report cropped"
+ else:
+  page.set_viewport_size({"width":1440,"height":900})
  if num=="02a":
   assert page.locator("#activitySteps article").count()==3, "Lesson sequence did not load"
   assert page.locator("#activitySteps article.done").count()==1, "Lesson completion marker missing"
