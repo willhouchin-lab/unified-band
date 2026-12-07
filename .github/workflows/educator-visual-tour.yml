@@ -1,0 +1,27 @@
+name: Educator visual tour
+on:
+  push:
+    branches: [demo/educator-showcase]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright reportlab pillow
+      - run: python -m playwright install --with-deps chromium
+      - name: Capture the demonstration UI
+        run: |
+          python -m http.server 8765 > /tmp/showcase-http.log 2>&1 &
+          python tools/educator_visual_tour.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unified-band-visual-tour
+          path: showcase-output/
+          if-no-files-found: error
