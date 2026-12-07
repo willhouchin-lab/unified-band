@@ -11,9 +11,10 @@ OUT=Path("showcase-output"); OUT.mkdir(exist_ok=True)
 PAGES=[
  ("01","Educator showcase","Two connected experiences for accessible instrumental learning.","demo.html","body .cards",["Student experience: structured lessons, free practice and Arcade.","Teacher workspace: lesson design, assignments and formative evidence."]),
  ("02","Student dashboard","An individualized path from the next assignment to independent practice.","student.html?classroom=1","#dashboard:not([hidden])",["Instrument and avatar identify the learner's current profile.","Lessons show completion and lead students into assigned activities."]),
- ("02a","Student lesson","See the activities in an assigned lesson and how completion is tracked.","assigned-activity.html?id=demo-assignment-2&playerId=A1","#work:not([hidden])",["The activity sequence and clear directions organize the student's next steps.","Completed activities are marked; students can practice them again."]),
+ ("02a","Student lesson","See the activities in an assigned lesson and how completion is tracked.","assigned-activity.html?id=demo-assignment-2&playerId=Maya","#work:not([hidden])",["The activity sequence and clear directions organize the student's next steps.","Completed activities are marked; students can practice them again."]),
  ("03","Free Practice","Read, Listen, Play and Create: independent access to musical skills.","student.html?classroom=1#practice","#practice:not([hidden])",["Students choose activities by musical purpose.","Practice settings carry into each activity."]),
  ("04","Note Detective","Connect staff position, solfège and note recognition.","student-note.html?instrument=Flute&pitches=0%2C1%2C2","body",["Students identify notes on the unified staff.","Color and optional audio supports can be adjusted."]),
+ ("04a","Finger Finder","Connect staff notation to instrument-specific fingering.","student-fingering.html?instrument=Flute&mode=note&pitches=0%2C1%2C2","body",["Match notes to fingerings using the shared musical vocabulary."]),
  ("05","Rhythm Echo","Listen and reproduce short rhythmic patterns.","student-rhythm.html?instrument=Flute&mode=echo&rhythms=ta%2Ctadi%2Crest","body",["Rhythm practice supports repeated attempts.","Students work with quarter notes, paired eighths and rests."]),
  ("06","Melody Maker","Create musical ideas using the accessible notation system.","melody-maker.html?instrument=Flute","body",["Students place rhythms and pitches on a staff.","Playback connects the written composition to sound."]),
  ("07","Pitch Runner","An interactive arcade game reinforcing pitch recognition.","student.html?classroom=1#arcade-pitch-runner",".ub-arcade-frame",["Choose a level and answer using solfège or instrument fingerings.","The arcade stays within the student dashboard."]),
@@ -37,13 +38,15 @@ def snap(page,item):
   page.get_by_role("button",name="Skills",exact=True).click(timeout=10000)
   page.wait_for_timeout(700)
  if num=="09a":
-  page.get_by_role("button",name="View learning profile for A1",exact=True).first.click(timeout=10000)
+  page.get_by_role("button",name="View learning profile for Maya",exact=True).first.click(timeout=10000)
   page.locator(".teacher-profile-heading").wait_for(state="visible",timeout=10000)
   page.wait_for_timeout(500)
  if num in ("09","09a"):
   page.locator(".teacher-overview-grid").wait_for(state="visible",timeout=10000)
   assert page.locator(".teacher-overview-item").count()==15, "Expected all 15 skill cells"
   assert page.locator(".teacher-overview-unassessed").count()==0, "Missing skill evidence"
+  if num=="09":
+   assert "8 active students" in page.locator(".teacher-overview-context").first.inner_text(), "Expected eight fictional learners"
   # Frame the full skills report instead of cutting off lower rows.
   page.set_viewport_size({"width":1440,"height":1020})
   page.wait_for_timeout(200)
@@ -60,6 +63,8 @@ def snap(page,item):
  if num=="02a":
   assert page.locator("#activitySteps article").count()==3, "Lesson sequence did not load"
   assert page.locator("#activitySteps article.done").count()==1, "Lesson completion marker missing"
+ if num=="04a":
+  page.wait_for_timeout(500)
  if num=="07":
   frame=page.frame_locator(".ub-arcade-frame")
   frame.locator("#go").wait_for(state="visible",timeout=12000)
