@@ -10,13 +10,15 @@ const reviewConfig=JSON.stringify([1,"Five-note and rhythm review","Practice DO 
  ["finger","any","note","","all","0,1,2,3,4","ta",60,111,"Match each note to its fingering.",[10,70,1]],
  ["rhythm","any","detect","","all","0,1,2,3,4","ta,tadi,rest,half,halfrest",60,111,"Read and match rhythmic patterns.",[10,70,1]]
 ]]);
+const seedRoster=[["Maya","Flute","business-frog"],["Jordan","Trumpet","headphones"],["Sofia","Alto saxophone","pigeon"],["Eli","Violin","dragon"],["Amara","Trumpet","capybara"],["Leo","Flute","ghost"],["Nico","Violin","tv-robot"],["Zoe","Alto saxophone","disco-ball"]];
+const makeSeedStudents=()=>seedRoster.map(([alias,instrument,avatar_id],i)=>({id:"demo-"+(i+1),class_id:CID,alias,instrument,avatar_id,revoked_at:null,pin:"1234"}));
 function seedFullEvidence(students,assignment){
  const targets=["0000","1111","0202","3535","4500"],wrong=["1000","0111","0002","0035","3500"];
  return students.flatMap((s,i)=>["note","finger","rhythm"].flatMap((activity,j)=>[2,1,0].map(run=>{
   const step=j,mode=activity==="finger"?"note":activity==="rhythm"?"detect":"",count=10;
   const matches=Array.from({length:count},(_,q)=>{
    const degree=q%5,base=[89,83,77,68,59][degree];
-   const chance=Math.min(97,Math.max(25,base+([3,-8,2,7][i%4]||0)+run*4-(activity==="finger"?6:0)));
+   const chance=Math.min(97,Math.max(25,base+([3,-8,2,7,-3,12,-12,5][i%8]||0)+run*4-(activity==="finger"?6:0)));
    return (q*43+i*17+j*23+run*31+degree*7+19)%100<chance
   });
   const row={student_id:s.id,assignment_id:assignment.id,title:assignment.title,step,activity,mode,correct:matches.filter(Boolean).length,total:count,pitch:null,rhythm:null,goal:70,instrument:s.instrument,created_at:new Date(Date.now()-(3-run)*86400000-j*60000).toISOString(),task_settings:activity==="rhythm"?["0,1,2,3,4","ta,tadi,rest,half,halfrest",60]:["0,1,2,3,4","ta",60]};
@@ -26,9 +28,16 @@ function seedFullEvidence(students,assignment){
  })));
 }
 function upgradeSeed(d){
- if(d.seedVersion===2)return d;
+ if(d.seedVersion===3)return d;
  // Upgrade only the fictional seed; preserve visitor-created lessons and scored attempts.
- const originalStudents=d.students.filter(s=>s.class_id===CID&&/^demo-[1-4]$/.test(s.id)&&s.instrument&&!s.revoked_at);
+ if(d.classes.some(c=>c.id===CID)){
+  for(const seed of makeSeedStudents()){
+   const found=d.students.find(s=>s.id===seed.id);
+   if(found)found.alias=seed.alias;
+   else if(!d.students.some(s=>s.alias.toLowerCase()===seed.alias.toLowerCase()))d.students.push(seed);
+  }
+ }
+ const originalStudents=d.students.filter(s=>s.class_id===CID&&/^demo-[1-8]$/.test(s.id)&&s.instrument&&!s.revoked_at);
  if(d.classes.some(c=>c.id===CID)&&originalStudents.length){
   let review=d.assignments.find(a=>a.id==="demo-assignment-4");
   if(!review){review={id:"demo-assignment-4",class_id:CID,kind:"activity",title:"Five-note and rhythm review",config:reviewConfig,target_student_id:null,reward:"star"};d.assignments.push(review)}
@@ -36,10 +45,10 @@ function upgradeSeed(d){
   d.results.push(...seedFullEvidence(originalStudents,review));
   for(const s of originalStudents)if(!d.progress.some(p=>p.assignment_id===review.id&&p.student_id===s.id))d.progress.push({student_id:s.id,assignment_id:review.id,step_mask:3,completed_mask:7});
  }
- d.seedVersion=2;return d;
+ d.seedVersion=3;return d;
 }
 const initial=()=>{
- const students=[["A1","Flute","business-frog"],["B2","Trumpet","headphones"],["C3","Alto saxophone","pigeon"],["D4","Violin","dragon"]].map(([alias,instrument,avatar_id],i)=>({id:"demo-"+(i+1),class_id:CID,alias,instrument,avatar_id,revoked_at:null,pin:"1234"}));
+ const students=makeSeedStudents();
  const assignments=[{id:"demo-assignment-1",class_id:CID,lesson_id:"make-a-sound",target_student_id:null,reward:"star"},{id:"demo-assignment-2",class_id:CID,kind:"activity",title:"Meet DO, RE and MI",config:demoConfig,target_student_id:null,reward:"star"},{id:"demo-assignment-3",class_id:CID,lesson_id:"sound-and-silence",target_student_id:null,reward:"star"}];
  const progress=students.flatMap((s,i)=>[{student_id:s.id,assignment_id:assignments[0].id,step_mask:i<3?3:1,completed_mask:i<3?3:1},{student_id:s.id,assignment_id:assignments[1].id,step_mask:i===1?3:i===0?1:0,completed_mask:i===1?7:i===0?1:0}]);
  const results=[];
@@ -48,7 +57,7 @@ const initial=()=>{
 };
 let memory=initial();
 try{if(localStorage.getItem("ub-teaching-library-v1")===null)localStorage.setItem("ub-teaching-library-v1",JSON.stringify({version:1,items:[{kind:"lesson",title:"Meet DO, RE and MI",payload:{lesson:demoConfig},id:"showcase-lesson-1",folder:"Demo curriculum",updated:Date.now()}]}))}catch{}
-function read(){try{const raw=localStorage.getItem(K);if(raw){const parsed=JSON.parse(raw),was=parsed.seedVersion;if(was!==2){upgradeSeed(parsed);localStorage.setItem(K,JSON.stringify(parsed))}return parsed}localStorage.setItem(K,JSON.stringify(memory))}catch{}return memory}
+function read(){try{const raw=localStorage.getItem(K);if(raw){const parsed=JSON.parse(raw),was=parsed.seedVersion;if(was!==3){upgradeSeed(parsed);localStorage.setItem(K,JSON.stringify(parsed))}return parsed}localStorage.setItem(K,JSON.stringify(memory))}catch{}return memory}
 function save(d){memory=d;try{localStorage.setItem(K,JSON.stringify(d))}catch{}}
 function active(d){let id;try{id=sessionStorage.getItem(SC)}catch{}return d.students.find(s=>s.id===id&&!s.revoked_at)||d.students.find(s=>!s.revoked_at)}
 function choose(id){try{sessionStorage.setItem(SC,id)}catch{}}
@@ -74,7 +83,7 @@ async function handle(url,opts){
   const s=d.students.find(s=>s.id===b.studentId&&s.class_id===c.id);
   if(action==="class-skills"){const results=d.results.filter(r=>d.students.some(s=>s.id===r.student_id&&s.class_id===c.id&&!s.revoked_at));return reply({classId:c.id,resultsEnabled:true,pitchDetailsEnabled:true,rhythmDetailsEnabled:true,limitPerStudent:30,totalRuns:results.length,results})}
   if(action==="student-profile"){if(!s)return fail("Demo student not found.",404);const results=d.results.filter(r=>r.student_id===s.id);return reply({student:publicStudent(s),resultsEnabled:true,pitchDetailsEnabled:true,rhythmDetailsEnabled:true,results,count:results.length})}
-  if(action==="add-student"){const alias=Array.from({length:260},(_,i)=>String.fromCharCode(65+Math.floor(i/10))+i%10).find(a=>!d.students.some(s=>s.alias===a));const n={id:id(),class_id:c.id,alias,instrument:null,avatar_id:null,revoked_at:null,pin:"1234"};d.students.push(n);save(d);return reply({ok:true,alias,code:n.pin})}
+  if(action==="add-student"){const alias=["Avery","Sam","Riley","Taylor","Kai","Morgan","Quinn","Casey","Alex","Jamie",...Array.from({length:100},(_,i)=>"Demo "+(i+9))].find(a=>!d.students.some(s=>s.alias.toLowerCase()===a.toLowerCase()));const n={id:id(),class_id:c.id,alias,instrument:null,avatar_id:null,revoked_at:null,pin:"1234"};d.students.push(n);save(d);return reply({ok:true,alias,code:n.pin})}
   if(action==="show-pin"||action==="rotate-code"){if(!s)return fail("Demo student not found.",404);if(action==="rotate-code"){s.pin=s.pin==="1234"?"4321":"1234";s.revoked_at=null;save(d)}return reply({ok:true,alias:s.alias,code:s.pin})}
   if(action==="revoke-student"||action==="remove-student"){if(!s)return fail("Demo student not found.",404);if(action==="revoke-student")s.revoked_at=Date.now();else{d.students=d.students.filter(x=>x.id!==s.id);d.assignments=d.assignments.filter(x=>x.target_student_id!==s.id);d.progress=d.progress.filter(x=>x.student_id!==s.id);d.results=d.results.filter(x=>x.student_id!==s.id)}save(d);return reply({ok:true})}
   if(["assign","assign-activity","assign-activity-group"].includes(action)){try{const targets=action==="assign-activity-group"?b.studentIds:[b.studentId];for(const target of targets)assign(d,b,target);save(d);return reply({ok:true,count:targets.length})}catch(e){return fail(e.message)}}
@@ -82,7 +91,7 @@ async function handle(url,opts){
   return fail("This action is not included in the showcase.",409)
  }
  let s=active(d);
- if(action==="login"){const n=d.students.find(x=>x.alias===String(b.alias).toUpperCase()&&!x.revoked_at&&x.pin===String(b.pin));if(!n)return fail("Use a fictional demo ID and PIN shown in the teacher workspace.",401);choose(n.id);return reply({ok:true})}
+ if(action==="login"){const n=d.students.find(x=>x.alias.toLowerCase()===String(b.alias).trim().toLowerCase()&&!x.revoked_at&&x.pin===String(b.pin));if(!n)return fail("Use a fictional demo ID and PIN shown in the teacher workspace.",401);choose(n.id);return reply({ok:true})}
  if(action==="logout"){choose("demo-1");return reply({ok:true})}
  if(!s)return fail("Reset the showcase to restore the fictional roster.",401);
  if(!action)return reply(studentView(d,s));
